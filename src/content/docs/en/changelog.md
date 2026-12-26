@@ -101,6 +101,7 @@ Released December 27, 2026
 **Libraries**
 
 - Scan your libraries after upgrading to correct wrong Chinese season numbers. Favorites and watch progress are kept. If season or episode numbers conflict, FYMS keeps the existing items and writes the reason to the log.
+- If you save scraped metadata to the media folder, images written by 1.10.0 have no record of where they came from, so FYMS may keep them as if they were yours. To replace them, turn on **Also replace existing NFO files and images in the folder** when you scrape a title again.
 - Existing titles have no region. Go to **Metadata → Probe & backfill → Backfill** and select **Start backfill** under **Backfill regions**.
 
 **Downloads**
@@ -113,6 +114,7 @@ Released December 27, 2026
 
 - Requests from regular users no longer return server paths, data directories or node details. This includes `Locations` in `/Library/VirtualFolders`, the directories in `/System/Info` and `Path` for external subtitles. Administrators and API keys aren’t affected.
 - Getting similar titles requires signing in. `/Tags` returns only tags the user can see.
+- Requesting `/Users/Me` with an API key now returns 403 instead of 401. To read a user, put the user ID in the path.
 - The `group_items` field of notification subscriptions is gone. It never did anything. Programs that still send it won’t get an error.
 
 ## 1.10.0
