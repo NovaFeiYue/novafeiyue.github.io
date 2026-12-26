@@ -89,7 +89,7 @@ Released December 27, 2026
 - The first start runs 57 database updates, up to number 243. The website isn’t available until they finish. Don’t force the container to stop. FYMS then builds indexes in the background, so with large libraries some pages are slow the first time.
 - To go back to 1.10.0, restore the database backup you made before upgrading.
 - If you run several nodes, upgrade all of them to this version. If you use plugins, `FYMS_PLUGIN_SECRET_KEY` must be the same on every node.
-- The image is now `%fyms-image%`. The old address, `%fyms-old-image%`, is still updated, so you can upgrade without changing it.
+- The image is now `%fyms-image%`. Versions already published at the old address, `%fyms-old-image%`, still work, but we suggest switching. Change only the `image` line.
 
 **Settings and interface**
 

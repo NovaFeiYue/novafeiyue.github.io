@@ -7,7 +7,9 @@ description: 檢查新版本、備份資料庫、升級映像檔，以及退回�
 
 ## 檢查新版本
 
-開啟「系統 → 維護 → 檢查更新」，點選「檢查更新」。頁面會顯示目前版本和最新版本。檢查穩定版還是開發版，在「設定 → 資料保留與備份排程」的「更新通道」中選擇。
+開啟「系統 → 維護 → 檢查更新」，點選「檢查更新」。1.10.0 及更早的版本只有簡體中文介面，這個分頁叫「<span lang="zh-CN">应用更新</span>」。頁面會顯示目前版本和最新版本。檢查穩定版還是開發版，在「設定 → 資料保留與備份排程」的「更新通道」中選擇。
+
+1.10.0 及更早的版本預設在舊的映像檔位址尋找新版本，可能查不到。是否有新版本，以[更新日誌](../../changelog/)為準。
 
 升級之前，閱讀[更新日誌](../../changelog/)中各版本的「升級注意事項」。
 
@@ -26,6 +28,8 @@ ls -lh fyms-db.dump
 
 ## 升級
 
+`image` 仍是 `%fyms-old-image%` 時，先[更換映像檔位址](#更換映像檔位址)。然後執行：
+
 ```bash
 docker compose pull fyms
 docker compose up -d --wait fyms
@@ -39,11 +43,13 @@ docker compose up -d --wait fyms
 
 ### 更換映像檔位址
 
-FYMS 的映像檔位址現在是 `%fyms-image%`。舊位址 `%fyms-old-image%` 會繼續更新，不更換也能正常升級。想要更換時，只修改 `docker-compose.yml` 中 `fyms` 服務的 `image` 一行：
+FYMS 的映像檔位址現在是 `%fyms-image%`。舊位址 `%fyms-old-image%` 中已發布的版本仍可使用，建議換成新位址，只修改 `docker-compose.yml` 中 `fyms` 服務的 `image` 一行：
 
 ```yaml
     image: %fyms-image%:latest
 ```
+
+如果 `environment` 中有 `FYMS_UPDATE_IMAGE_REPO`，並且指向舊位址，把它也改成 `%fyms-image%`，否則檢查更新時仍會查詢舊位址。
 
 然後執行上面的兩條升級指令。資料和設定不受影響。
 

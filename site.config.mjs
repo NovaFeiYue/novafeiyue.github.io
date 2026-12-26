@@ -9,7 +9,7 @@ const gateway = {
   // 网关最新的正式版，发布后改这里
   latest: { version: '2.1.0', date: '2026-12-27' },
   image: 'novafeiyue/gateway',
-  // 以前的镜像地址，继续更新，升级文档里会提到
+  // 以前的镜像地址，已发布的版本仍可使用，升级文档里会提到
   oldImage: 'renzhengfei/emby-gateway',
   releases: 'https://github.com/NovaFeiYue/feiyue-gateway/releases',
   issues: 'https://github.com/NovaFeiYue/feiyue-gateway/issues',

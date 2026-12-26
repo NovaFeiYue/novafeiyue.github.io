@@ -7,7 +7,9 @@ description: 检查新版本、备份数据库、升级镜像，以及回退到�
 
 ## 检查新版本
 
-打开「系统 → 维护 → 检查更新」，点击「检查更新」。页面会显示当前版本和最新版本。检查稳定版还是开发版，在「设置 → 数据保留与备份计划」的「更新通道」中选择。
+打开「系统 → 维护 → 检查更新」，点击「检查更新」。1.10.0 及更早的版本中，这个页签叫「应用更新」。页面会显示当前版本和最新版本。检查稳定版还是开发版，在「设置 → 数据保留与备份计划」的「更新通道」中选择。
+
+1.10.0 及更早的版本默认在旧的镜像地址查找新版本，可能查不到。是否有新版本，以[更新日志](../../changelog/)为准。
 
 升级之前，阅读[更新日志](../../changelog/)中各版本的「升级注意事项」。
 
@@ -26,6 +28,8 @@ ls -lh fyms-db.dump
 
 ## 升级
 
+`image` 仍是 `%fyms-old-image%` 时，先[更换镜像地址](#更换镜像地址)。然后运行：
+
 ```bash
 docker compose pull fyms
 docker compose up -d --wait fyms
@@ -39,11 +43,13 @@ docker compose up -d --wait fyms
 
 ### 更换镜像地址
 
-FYMS 的镜像地址现在是 `%fyms-image%`。旧地址 `%fyms-old-image%` 继续更新，不更换也能正常升级。想要更换时，只修改 `docker-compose.yml` 中 `fyms` 服务的 `image` 一行：
+FYMS 的镜像地址现在是 `%fyms-image%`。旧地址 `%fyms-old-image%` 中已发布的版本仍可使用，建议换成新地址，只修改 `docker-compose.yml` 中 `fyms` 服务的 `image` 一行：
 
 ```yaml
     image: %fyms-image%:latest
 ```
+
+如果 `environment` 中有 `FYMS_UPDATE_IMAGE_REPO`，并且指向旧地址，把它也改成 `%fyms-image%`，否则检查更新时仍会查询旧地址。
 
 然后运行上面的两条升级命令。数据和设置不受影响。
 

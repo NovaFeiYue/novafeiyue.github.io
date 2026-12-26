@@ -7,7 +7,9 @@ You upgrade FYMS by hand on the host: back up the database, pull the new image a
 
 ## Check for a new version
 
-Go to **System → Maintenance → Updates** and select **Check for updates**. The page shows your version and the latest one. To check for stable or nightly builds, change **Update channel** under **Settings → Retention & backup plans**.
+Go to **System → Maintenance → Updates** and select **Check for updates**. Versions up to 1.10.0 have only a Chinese interface, where this tab is called <span lang="zh-CN">应用更新</span>. The page shows your version and the latest one. To check for stable or nightly builds, change **Update channel** under **Settings → Retention & backup plans**.
+
+Versions up to 1.10.0 look for updates at the old image address by default and may not find any. Check the [changelog](../../changelog/) to see what the latest version is.
 
 Before you upgrade, read the upgrade notes for each version in the [changelog](../../changelog/).
 
@@ -26,6 +28,8 @@ This is a full copy of the database, for rolling back. The backups you create un
 
 ## Upgrade
 
+If `image` is still `%fyms-old-image%`, [change the image address](#change-the-image-address) first. Then run:
+
 ```bash
 docker compose pull fyms
 docker compose up -d --wait fyms
@@ -39,11 +43,13 @@ When the command returns, sign in, check the version number and your libraries, 
 
 ### Change the image address
 
-The FYMS image is now `%fyms-image%`. The old address, `%fyms-old-image%`, still gets updates, so you can keep it and upgrade as usual. To switch, change only the `image` line of the `fyms` service in `docker-compose.yml`:
+The FYMS image is now `%fyms-image%`. Versions already published at the old address, `%fyms-old-image%`, still work, but we suggest switching. Change only the `image` line of the `fyms` service in `docker-compose.yml`:
 
 ```yaml
     image: %fyms-image%:latest
 ```
+
+If `environment` contains `FYMS_UPDATE_IMAGE_REPO` with the old address, change it to `%fyms-image%` too. Otherwise FYMS keeps checking the old address for updates.
 
 Then run the two upgrade commands above. Your data and settings aren’t affected.
 
