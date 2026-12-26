@@ -145,4 +145,4 @@ When you’re done, continue with [First-time setup](../first-run/) and add your
 | `data/logs: permission denied` appears in the logs | FYMS can’t write to `data`. The container still starts, but logs, images and backups can’t be saved. Run the first command in step 4 again, then `docker compose restart fyms` |
 | The setup page says no setup token is configured | `FYMS_SETUP_TOKEN` is missing from `.env` or shorter than 32 characters. Add it and run `docker compose up -d` |
 
-If you’re still stuck, open an issue on [GitHub](https://github.com/NovaFeiYue/fyms-site/issues) and include the output of `docker compose logs fyms`. Remove passwords, domains and IP addresses first.
+If you’re still stuck, open an issue on [GitHub](https://github.com/NovaFeiYue/novafeiyue.github.io/issues) and include the output of `docker compose logs fyms`. Remove passwords, domains and IP addresses first.

@@ -145,4 +145,4 @@ ssh -L 8961:127.0.0.1:8961 用户名@服务器地址
 | 日志中出现 `data/logs: permission denied` | `data` 目录没有写入权限。容器仍能启动，但日志、图片和备份无法保存。重新执行第 4 步的第一条命令，然后运行 `docker compose restart fyms` |
 | 创建管理员时提示没有配置安装令牌 | `.env` 中缺少 `FYMS_SETUP_TOKEN`，或长度不足 32 位。补上后运行 `docker compose up -d` |
 
-如果仍然无法解决，在 [GitHub Issues](https://github.com/NovaFeiYue/fyms-site/issues) 提交问题，并附上 `docker compose logs fyms` 的输出。提交前删除其中的密码、域名和 IP 地址。
+如果仍然无法解决，在 [GitHub Issues](https://github.com/NovaFeiYue/novafeiyue.github.io/issues) 提交问题，并附上 `docker compose logs fyms` 的输出。提交前删除其中的密码、域名和 IP 地址。

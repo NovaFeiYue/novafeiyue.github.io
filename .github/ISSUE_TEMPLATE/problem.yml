@@ -3,7 +3,7 @@ description: 装不上、扫不到、放不了，或者哪里和文档写的不�
 body:
   - type: markdown
     attributes:
-      value: 先看一眼[常见问题](https://novafeiyue.github.io/fyms-site/faq/)，也许已经有答案。
+      value: 先看一眼[常见问题](https://novafeiyue.github.io/faq/)，也许已经有答案。
   - type: input
     id: version
     attributes:

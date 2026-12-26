@@ -1,9 +1,9 @@
 # FYMS 官网和文档
 
-[FYMS](https://novafeiyue.github.io/fyms-site/)（FeiYue Media Server）是自建的媒体服务器，管理电影、剧集和音乐，支持 Emby 客户端，免费使用。这个仓库存放官网和文档。
+[FYMS](https://novafeiyue.github.io/)（FeiYue Media Server）是自建的媒体服务器，管理电影、剧集和音乐，支持 Emby 客户端，免费使用。这个仓库存放官网和文档。
 
-- 安装和使用：[novafeiyue.github.io/fyms-site](https://novafeiyue.github.io/fyms-site/)
-- 遇到问题、有建议：[提一个 Issue](https://github.com/NovaFeiYue/fyms-site/issues)
+- 安装和使用：[novafeiyue.github.io](https://novafeiyue.github.io/)
+- 遇到问题、有建议：[提一个 Issue](https://github.com/NovaFeiYue/novafeiyue.github.io/issues)
 - 写插件：[fyms-plugins](https://github.com/NovaFeiYue/fyms-plugins)
 
 ## 改文档

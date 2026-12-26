@@ -17,15 +17,15 @@ const gateway = {
   group: 'https://t.me/EmbyGateway',
 }
 // 换域名或搬到根目录时只改这里。末尾保留斜杠。
-const site = new URL('https://novafeiyue.github.io/fyms-site/')
+const site = new URL('https://novafeiyue.github.io/')
 
 export default {
   released: false,
   latest: { version: '1.10.0', date: '2026-12-23' },
   origin: site.origin,
   base: site.pathname.replace(/\/$/, ''),
-  repo: 'https://github.com/NovaFeiYue/fyms-site',
-  issues: 'https://github.com/NovaFeiYue/fyms-site/issues',
+  repo: 'https://github.com/NovaFeiYue/novafeiyue.github.io',
+  issues: 'https://github.com/NovaFeiYue/novafeiyue.github.io/issues',
   plugins: 'https://github.com/NovaFeiYue/fyms-plugins',
   image: 'novafeiyue/fyms',
   oldImage: 'renzhengfei/fyms',
