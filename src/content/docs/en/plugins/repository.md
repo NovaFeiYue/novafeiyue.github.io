@@ -60,6 +60,8 @@ This creates `dist/index.json` and `dist/icons/`. Names, descriptions, icons and
 | `urls` | Download addresses, tried in order, up to 5. They can be relative to the index or full URLs on another site. If the index is on the public internet, they can’t point to local addresses |
 | `sha256` | Optional. Used to verify the download. Skipped if missing |
 | `changelog` | Changes shown with the update |
+| `i18n` | Since 1.8, optional translated `name` and `description` fields from the manifest |
+| `changelogI18n` | Translated version notes, keyed by locale. `fp index` reads `CHANGELOG.<locale>.md` |
 
 | Limit | Maximum |
 | --- | --- |

@@ -17,8 +17,13 @@ const DIFFERENT = []
 const simplified = new Set(readFileSync('scripts/simplified.txt', 'utf8').trim())
 // 大陆说法。繁中里出现就是漏翻
 const mainland = /視頻|軟件|硬件|網絡(?!卡)|信息|默認|服務器|用戶(?!端)|設置|登錄|質量|文檔|插件|菜單|鼠標|屏幕|數據(?!機)|緩存|內存|磁盤|硬盤|網盤|端口|域名(?!稱)|反饋|刮削|元數據|字符|字節|歌單|劇集/
+// 插件示例把三种语言的消息放在同一份清单里，各语言页面都要保留这些原文。
+const demoMessages = /接口 \{version\}，内容语言 \{lang\}|API \{version\}，內容語言 \{lang\}/g
 // 本来就要写原文的：[页面, 文字]。命令行工具只有简中输出，FYMS 按这几个简体字识别文件夹，「音流」是 App 的名字
 const VERBATIM = [
+  ['plugins/api/', demoMessages],
+  ['plugins/quickstart/', demoMessages],
+  ['plugins/quickstart/', /連線正常，目錄裡有 1 部作品|"(?:接口示例|媒体与备份|登录|API 示範|媒體與備份|登入|示例)"/g],
   ['plugins/quickstart/', /请求|返回|字节|连接正常，目录里有 1 部作品|示例剧|用法：fyms plugin|错误|提醒/g],
   ['guide/libraries/', /「特别篇」/g],
   ['plugins/api/', /「(?:动画|动漫|番剧)」/g],

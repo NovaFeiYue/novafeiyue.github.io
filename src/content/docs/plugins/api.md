@@ -6,7 +6,33 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 
 本页说明插件接口各字段的含义和限制。完整的字段定义在类型文件 [index.d.ts](https://github.com/NovaFeiYue/fyms-plugins/tree/main/sdk/index.d.ts) 中，编辑器会读取它并提供代码补全。
 
-当前接口版本为 1.3。所有扩展点都处于试验阶段，字段可能调整。使用标注为「需要接口 1.3」的功能时，在清单中声明 `"host": ">=1.3"`，1.1 和 1.2 同理。没有使用这些功能时声明 `>=1.0`，插件可以在旧版 FYMS 上安装。
+当前宿主接口为 1.8。清单的 `engines.host` 指定插件能运行的最低版本，例如 `"host": ">=1.8"`。扩展点的 `api` 仍填 `1`。如果插件在旧版会跳过新功能，可以声明较低的宿主版本。扩展点仍在试验中，字段可能调整。
+
+## 接口版本
+
+| 版本 | 新增内容 |
+| --- | --- |
+| 1.0 | 弹幕、刮削源、备份存储，顶层方法和基础宿主函数 |
+| 1.1 | 在线源、`crypto.hmac`、`notAsked` 和限速桶的 `minGapMs` |
+| 1.2 | 音乐源、账号和全局变量 `credential`，二进制请求与响应、手动重定向、字节处理、压缩和加解密函数 |
+| 1.3 | AI、音乐源的 `image`、`perInstance`、`fillOnly` 和歌手别名 |
+| 1.4 | 音乐视频（MV）的搜索、详情、歌手列表和播放地址，新增 `mv` 和 `resolveMv` |
+| 1.5 | 登录时使用 WebSocket，新增 `ws` 权限和函数。二维码过期时返回 `expired` |
+| 1.6 | 带账号的普通调用成功后，可以在结果顶层返回新的 `credential` |
+| 1.7 | `ctx.host`、登录表单的 `submit` 和 `action`，支持不含输入框的表单 |
+| 1.8 | 多语言清单和说明文件、`i18n.<语言>.messages`、`fyms.t` 及 `ctx.language` |
+
+[离线示例](../quickstart/#离线示例)包含七个扩展点的完整清单、实现和逐项调用参数。下表中的权限适用于各扩展点的所有方法。
+
+| 方法 | 权限与限制 |
+| --- | --- |
+| `test`, `migrate`, `fyms.t`, `store`, `html` | 本地操作无须额外权限。`store` 使用当前配置的配额 |
+| `danmaku`, `metadata`, `ai`, `backup.target` | 声明相应的 `provides`。请求和文件传输地址须获准访问。`metadata.status` 只能读存储，不能联网 |
+| `source` | 本次调用允许访问 `site.endpoint`，存储按站点隔离 |
+| `music` | `auth` 按方法设置，MV 用 `mv.auth`，写入需声明 `write` 并登录。音频、视频和封面域名也要授权 |
+| `account` | 由管理员登录。只有 `start` 和 `poll` 能使用获准的 WebSocket |
+
+所有方法中的 `http.fetch` 都遵守[网站和内网权限](../permissions/)。本地计算、编解码和日志函数不需要额外权限。
 
 ## 安装包
 
@@ -20,7 +46,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 | `CHANGELOG.md` | 更新记录。每个版本一节，标题为版本号，新版本在前 |
 | `icon.png` | 插件图标，参见「图标」一节 |
 
-安装包不超过 5 MB。
+安装包最大 5 MiB，解压后最多 20 MiB，最多 64 个文件。
 
 ## 图标
 
@@ -72,6 +98,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 | `limits.buckets` | 限速桶。`everyMs` 为平均请求间隔，`burst` 为允许连续请求的次数，`minGapMs` 为两次请求的最小间隔（可选，需要接口 1.1）。没有指定限速桶的请求使用名为 `default` 的桶 |
 | `dataVersion` | `store` 中数据的版本。数据格式变化时加 1，并实现 `migrate` 方法 |
 | `replacedBy` | 可选。插件已合并到另一个插件时，填写新插件的 `id`。「发现」中不再显示旧插件，已安装的可以继续使用，并提示用户更换。旧版 FYMS 会忽略这个字段 |
+| `i18n` | 1.8 起按语言提供界面文字和消息，见[多种语言](#多种语言) |
 
 ## 设置项
 
@@ -104,12 +131,46 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 
 没有填写并且没有默认值的设置项，不会出现在 `config` 中。
 
+## 多种语言
+
+接口 1.8 的 `fyms.t(code, text, values?)` 返回字符串。`code` 是固定的消息编号，`text` 是缺少译文时显示的原文。`values` 是占位符到字符串、数字或字符串数组的映射。函数不需要权限。
+
+```js
+const message = fyms.t('ready', 'API {version}, content language {lang}',
+  { version: ctx.host, lang: ctx.language || 'zh-CN' })
+```
+
+把译文写在 `plugin.json` 的 `i18n` 下，语言为 `zh-CN`、`zh-TW` 或 `en`。例如下面的片段和离线示例的 `test` 配合使用。
+
+```json
+{
+  "i18n": {
+    "zh-CN": { "messages": { "ready": "接口 {version}，内容语言 {lang}" } },
+    "zh-TW": { "messages": { "ready": "API {version}，內容語言 {lang}" } }
+  }
+}
+```
+
+| 每种语言下的字段 | 对应的文字 |
+| --- | --- |
+| `name`, `description` | 名称和说明，译文分别最多 60 和 300 个字符 |
+| `settings.<key>`, `fields.<key>` | 设置项和在线站点字段的 `label`、`help`、`placeholder` 和 `options.<value>` |
+| `permissions.http`, `permissions.anyHost` | 按原顺序列出各组的理由，任意网站的理由单独写 |
+| `provides.<type>`, `browse.<node>` | 扩展点和音乐浏览入口的 `label` |
+| `messages.<code>` | 最多 500 个字符的纯文本。缺少编号或参数时显示原文 |
+
+- 编号以小写字母开头，只用小写字母、数字、下划线和点。用字面量，便于 `fp check` 检查。原文用 `{count}`，译文还支持 `{count:number}` 和 `{count|song|songs}`。
+- 界面按用户语言显示提示、按钮和错误。`ctx.language` 是服务器选择的内容语言，用于向上游请求片名等资料。保留用户和上游提供的名字。
+- `fp dev` 显示的 `message_i18n` 由 FYMS 生成。可把返回的字符串交给 `new Error` 或 `store`，不要比较、截断或用作键。用完整的句子，把其他消息作为参数传入。登录 `state`、日志和网络请求只保留原文。
+- 旧版忽略 `i18n`。要兼容旧版，先判断 `typeof fyms === 'undefined'`，没有时自行替换原文中的占位符。`i18n` 同一层的键不要只用大小写区分。
+- `README.en.md`、`README.zh-TW.md`、`CHANGELOG.en.md` 和 `CHANGELOG.zh-TW.md` 与原文一起打包。更新记录用版本号作标题，`fp check` 会提示缺少的译文。
+
 ## 方法的参数和返回值
 
 ```js
 definePlugin({
-  danmaku: { search(q, ctx) { /* …… */ } },
-  test(q, ctx) { /* …… */ },
+  danmaku: { search(q, ctx) { return { ok: true, data: { items: [] } } } },
+  test(q, ctx) { return { ok: true, data: { message: ctx.host || 'OK' } } },
 })
 ```
 
@@ -121,11 +182,14 @@ definePlugin({
 | `deadlineMs` | 返回的截止时间，Unix 毫秒。超时后调用会被中止 |
 | `attempt` | 第几次尝试 |
 | `instanceId`、`callId` | 配置和本次调用的标识 |
+| `host` | 1.7 起提供的宿主接口版本字符串，如 `1.8` |
+| `language` | 1.8 起提供的服务器内容语言 |
+| `account` | 带账号调用时为 `{ id, scope }`，从 1.2 起提供 |
 
 方法返回以下两种结果之一，也可以使用 `async` 函数：
 
 ```js
-return { ok: true, data: 内容 }
+return { ok: true, data: { items: [] } }
 return { ok: false, error: { code: 'not_found', message: '给用户看的说明' } }
 ```
 
@@ -142,6 +206,7 @@ throw Object.assign(new Error('访问令牌不对'), { code: 'auth_required' })
 | `cache` | `{ store, maxAgeSec }`，内容可以缓存的位置和时间。`store` 为 `none`、`memory` 或 `disk`。弹幕的 `fetch` 和音乐源会使用这个字段。弹幕只有设为 `disk` 时才会保存，最长 30 天；没有设置时保存 7 天，新片保存 6 小时 |
 | `degraded` | 为真时，表示结果来自备用方式，稍后可以重试 |
 | `warnings` | 提醒信息的数组 |
+| `credential` | 1.6 起返回完整的新凭据，见账号一节 |
 
 ## 错误代码
 
@@ -165,7 +230,7 @@ throw Object.assign(new Error('访问令牌不对'), { code: 'auth_required' })
 ## 顶层方法
 
 - `test(q, ctx)`：用户点击「测试连接」时调用，需要在 20 秒内返回。成功时 `data` 为 `{ message: '连接正常' }`。这个方法应当发送一次真实的请求，能够检测出密钥错误。如果这份配置登录过账号，会同时提供 `credential`，应当能够检测出登录失效。
-- `migrate(q, ctx)`：`dataVersion` 增加后，升级时使用新版本的代码为每份配置调用一次，`q` 为 `{ from, to }`。在方法中使用 `store` 读取旧数据并写入新数据。失败时不会升级，旧数据保持不变。
+- `migrate(q, ctx)`：`dataVersion` 增加后，升级时使用新版本的代码为每份配置调用一次，`q` 为 `{ from, to }`。在方法中使用 `store` 读取旧数据并写入新数据。失败时不会升级，旧数据保持不变。 成功时返回 `{ ok: true, data: null }`。
 
 ## 扩展点
 
@@ -365,8 +430,9 @@ FYMS 按需请求曲库的内容，不会获取整个曲库，也不会自动翻
 | `auth` | 各方法是否需要账号：`none`（默认）、`optional`、`required`。写操作始终需要账号，不需要声明 |
 | `write` | 支持的写操作：`favorite.track`、`favorite.album`、`favorite.artist`、`favorite.playlist`、`playlist.create`、`playlist.delete`、`playlist.add`、`playlist.remove` |
 | `lyrics` | 支持的歌词类型，不提供歌词时省略 |
+| `mv` | 1.4 起支持 MV，必须实现 `resolveMv` |
 | `links` | 支持解析的网站链接，格式与网站权限相同 |
-| `maxCache` | 缓存时间的上限，用户只能缩短。没有设置 `audioDays` 时，音频不会保存到磁盘 |
+| `maxCache` | `audioDays` 省略或为 0 时音频不落盘，指定后管理员可选择一直保留。其他上限只能缩短 |
 
 `auth` 为 `none` 的方法，FYMS 调用时不提供账号，结果可以由所有用户共用。不登录也可以使用的方法，应当尽量设为 `none`。
 
@@ -381,12 +447,13 @@ FYMS 按需请求曲库的内容，不会获取整个曲库，也不会自动翻
 | `home`、`charts` | 推荐和全部榜单，返回 `sections` |
 | `playlists`、`artists`、`albums`、`tracks` | 歌单广场、歌手、新碟、新歌，分类通过 `filters` 提供 |
 | `radios` | 电台 |
-| `my.liked`、`my.playlists`、`my.albums`、`my.artists`、`my.daily`、`my.recent`、`my.radio` | 账号的个人内容，`auth` 必须设为 `required`。默认只有管理员可以看到 |
+| `my.liked`、`my.playlists`、`my.albums`、`my.artists`、`my.daily`、`my.recent`、`my.radio` | 个人内容必须设为 `auth: "required"`。默认对所有人隐藏，管理员可选仅自己或所有人可见 |
 
 | 方法 | 何时需要实现 | 时限 |
 | --- | --- | --- |
 | `search`、`get`、`children`、`resolve` | `types` 不为空，并且没有设置 `fillOnly` | 8、10、10、8 秒 |
 | `browse`、`lyrics`、`parseLink` | 声明了对应的选项 | 10、10、8 秒 |
+| `resolveMv` | 声明 `mv` | 8 秒 |
 | `searchAll`、`suggest`、`hot`、`getTracks`、`match`、`image` | 可选 | 5、5、5、15、8、5 秒 |
 | `favorite`、`isFavorite`、`playlistCreate`、`playlistDelete`、`playlistAdd`、`playlistRemove` | 声明了对应的 `write` | 10 秒 |
 
@@ -395,7 +462,37 @@ FYMS 按需请求曲库的内容，不会获取整个曲库，也不会自动翻
 - FYMS 先调用 `match`，根据歌名、歌手和时长查找歌曲，从结果中选择同一首，再用它的 `ref` 调用 `lyrics`。因此 `match` 的结果必须包含 `artists` 和 `durationMs`，时长相差 3 秒以内才视为同一首。
 - 本地歌曲缺少歌词时，按照管理员设置的顺序查询各个来源。在线歌曲只有在自己的来源没有歌词时，才会查询仅补充歌词和封面的来源。
 - 能够补充专辑封面和歌手图片时，在 `search` 中声明 `album`、`artist`，并实现 `search` 方法。
-- 不能声明 `browse`、`links`、`write`、`perInstance`。
+- 不能声明 `mv`, `browse`、`links`、`write`、`perInstance`。
+
+`ref` = `{ type, id }`，`target` = `{ ref, hint? }`，`entity` 至少包含 `ref` 和 `title`。下表列出 `q` 和成功时的 `data`，问号表示可选。除 `image`（1.3）和 `resolveMv`（1.4）外，以下方法从 1.2 起提供。
+
+| 方法 | 参数 | 返回值 |
+| --- | --- | --- |
+| `search` | `{ query, type, limit, cursor? }` | `{ items: entity[], next?, total?, filters?, sorts? }` |
+| `searchAll` | `{ query, limit }` | `{ best?, tracks?, albums?, artists?, playlists? }` |
+| `suggest` | `{ query }` | `{ items: string[] }` |
+| `hot` | `{}` | `{ items: [{ text, note? }] }` |
+| `get` | `target` | `entity` |
+| `getTracks` | `{ items: [{ id, hint? }] }` | `{ items: entity[], missing?: string[] }` |
+| `children` | `{ ref, relation, limit, cursor?, sort?, filters? }` | `{ items: entity[], next?, total?, filters?, sorts? }` |
+| `browse` | `{ node, limit, cursor?, filters? }` | `{ items?, sections?, next?, total?, filters? }` |
+| `resolve` | `{ ref, hint?, tier, exclude? }` | `{ variants: [{ key, tier, label, url }], available?, denied?, hint? }` |
+| `resolveMv` | `{ ref, hint?, height, exclude? }` | `{ variants: [{ key, height, url, label?, codec?, size?, headers?, expiresAt? }], available?, denied? }` |
+| `image` | `{ url }` | `{ url, headers? }` |
+| `lyrics` | `target` | `{ documents: [{ role, lang?, timing, lrc?, lines?, offsetMs? }], instrumental? }` |
+| `match` | `{ items: [{ title, artists, album?, durationMs?, isrc?, aliases? }] }` | `{ results: [{ items: entity[] }] }` |
+| `parseLink` | `{ url, cursor? }` | `{ ref }`, `{ list }`, `null` |
+| `isFavorite` | `{ items: target[] }` | `{ ids: string[] }` |
+| `favorite` | `{ items: target[], on }` | `{ done: string[], failed?, retryAfterMs? }` |
+| `playlistCreate` | `{ title, description? }` | `{ ref }` |
+| `playlistDelete` | `{ ref }` | `null` |
+| `playlistAdd`, `playlistRemove` | `{ ref, items: target[] }` | `{ done: string[], failed?, retryAfterMs? }` |
+
+**MV**（1.4）
+
+1. 在 `options` 中设置 `"mv": { "search": true, "auth": "optional" }`。`types` 必须包含 `track`，不能启用 `fillOnly`。不要在 `types`、`search` 或 `auth` 中再添加 `mv`，旧版会拒绝安装。`mv.auth` 只控制 `resolveMv`，默认 `none`。
+2. 歌曲的 `mv` 填视频编号。`get` 用 `{ type: 'mv', id }` 取详情，返回 `title`、`artists`、`cover`、`durationMs`、`releaseDate`、`playCount`，不能播放时标记 `access: 'unavailable'`。歌手的 `children` 使用 `relation: 'mvs'`。只有启用 `mv.search` 才会收到 `type: 'mv'` 的搜索。
+3. 默认关闭播放，管理员按来源指定最高分辨率。`resolveMv` 在 8 秒内按分辨率从高到低返回不超过 `height` 的选项，跳过 `exclude` 中的 `key`。仅支持能按 `Range` 读取的 H.264 MP4。`available` 列出所有清晰度，无法播放时返回空 `variants` 和 `denied`。
 
 参数和返回值的全部字段见类型文件中以 `Music` 开头的部分。实现时的要求：
 
@@ -409,7 +506,7 @@ FYMS 按需请求曲库的内容，不会获取整个曲库，也不会自动翻
 - `variants[].key` 必须固定。同一首歌曲的同一个 `key` 必须对应相同的内容，缓存根据它识别。`variants[].cache` 设为 `{ "store": "disk", "maxAgeSec": … }` 时，音频才会保存到磁盘。
 - 逐字歌词使用 `lines`，每个字的 `startMs` 从歌曲开头计算。普通歌词直接使用 `lrc`。
 - 某一种请求被限制时，把恢复时间保存到 `store`，抛出 `rate_limited` 并设置 `notAsked: true`，这样只影响本次调用。没有设置 `notAsked` 时会暂停整份配置，所有用户都无法播放。
-- 写操作只由管理员手动触发，FYMS 不会自动重试，插件也不要重试。
+- 写操作由管理员发起。只允许继续发送已标记 `later` 的未发送项。
 
 ### 账号 `account` 第 1 版
 
@@ -430,7 +527,7 @@ FYMS 按需请求曲库的内容，不会获取整个曲库，也不会自动翻
 | `status` | `{}` | `{ state, profile? }`，`state` 为 `ok`、`limited` 或 `expired` |
 | `logout`（可选） | `{}` | `null` |
 
-登录步骤的格式为 `{ step, state?, message?, qr?, form?, pollAfterMs?, expiresAt?, credential?, profile? }`：
+登录步骤的格式为 `{ step, state?, message?, qr?, form?, submit?, action?, pollAfterMs?, expiresAt?, expired?, credential?, profile? }`：
 
 | `step` | 含义 |
 | --- | --- |
@@ -441,8 +538,12 @@ FYMS 按需请求曲库的内容，不会获取整个曲库，也不会自动翻
 | `failed` | 登录失败，在 `message` 中说明原因 |
 
 - `state` 会在下一次 `poll` 时原样传回，只保存在服务器上，不会发送给浏览器。不要把它保存在 `store` 中，因为可能有两个用户同时登录。
-- **`credential` 可以是任意 JSON 对象，最大 16 KB。** FYMS 加密保存，调用时通过全局变量 `credential` 读取。它是只读的，只有 `poll` 和 `refresh` 返回的内容会被保存。设置 `expiresAt`（Unix 毫秒）后，FYMS 会在有效期剩余三分之一时调用 `refresh`；需要自行指定时间时，设置 `refreshAfter`。
-- 其他方法抛出 `auth_expired` 时，FYMS 先刷新凭据，再重试一次原来的调用，此时 `ctx.attempt` 为 2。插件不要在其他方法中自行刷新凭据。
+- `state` 是最长 8 KiB 的字符串。一次登录最多 15 分钟，轮询默认每 2 秒一次，`pollAfterMs` 限制在 1000 到 30000 之间。二维码过期时返回 `{ step: 'failed', expired: true, message: 'Expired' }`，1.5 起页面自动换码。
+- 1.7 起，`submit` 指定主按钮文字，填写后允许 `form: []`。点击时 `poll` 收到 `input: {}`，自动轮询不带 `input`。旧版没有 `ctx.host`，需提供至少一个输入框。
+- `action: { key: 'resend', label: 'Retry', waitMs: 60000 }` 添加次按钮，点击时只提交 `{ resend: '1' }`。等待时间最多 10 分钟。两种按钮原文最多 12 个字符，译文最多 30 个。只有收到 `input` 时才发送验证码，避免自动轮询重复发送。
+- 1.6 起，普通调用从上游收到更新的登录信息时，返回 `{ ok: true, data, credential: { ...credential, ...changes } }`。`changes` 只含变动的字段，合并后必须是完整凭据。只有本次带账号且成功时才保存。10 秒内只保存第一次，期间账号已更换或续期则丢弃。不改变账号资料和续期时间。
+- **`credential` 可以是任意 JSON 对象，最大 16 KB。** FYMS 加密保存，调用时通过全局变量 `credential` 读取。它是只读的。设置 `expiresAt`（Unix 毫秒）后，FYMS 会在有效期剩余三分之一时调用 `refresh`；需要自行指定时间时，设置 `refreshAfter`。
+- 其他方法抛出 `auth_expired` 时，FYMS 先刷新凭据，再重试一次原来的调用，此时 `ctx.attempt` 为 2。插件不要在其他方法中自行刷新凭据。 音乐源的 `resolve` 设为 `optional` 时，续期失败后会尝试不带账号播放。
 - **只有对方明确表示凭据失效时，`refresh` 才能抛出 `auth_required`**，账号会被标记为需要重新登录。网络故障时抛出 `unavailable`，FYMS 会在一小时后重试。
 - `ctx.account` 的格式为 `{ id, scope }`。重新登录后 `id` 会改变，`store` 中与账号有关的内容需要相应更新。
 - 日志和错误信息中的凭据会自动隐藏，但插件仍然不应主动输出凭据。
@@ -451,12 +552,14 @@ FYMS 按需请求曲库的内容，不会获取整个曲库，也不会自动翻
 
 ### `http.fetch(url, options?)`
 
+使用入门模板的 `catalog` 设置，调试本机示例时加 `-lan`。
+
 ```js
-const response = http.fetch('https://api.example.com/items', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ page: 1 }),
-  bucket: 'api',
+const response = http.fetch(config.catalog, {
+  method: 'GET',
+  headers: { Accept: 'application/json' },
+  bucket: 'default',
+  redirect: 'manual',
   timeoutMs: 10000,
 })
 ```
@@ -469,7 +572,7 @@ const response = http.fetch('https://api.example.com/items', {
 - 默认的 `User-Agent` 与普通浏览器相同。网站要求标明客户端时，在 `headers` 中设置 `User-Agent`。
 - 返回的 `headers` 使用标准的大小写，例如 `response.headers['Content-Type']`。
 - 获取图片等二进制内容时，设置 `encoding: 'base64'` 得到 base64 文本，设置 `encoding: 'bytes'` 得到 `Uint8Array`。`body` 也可以直接使用 `Uint8Array`。后两种用法需要接口 1.2。
-- 默认跟随重定向。重定向到其他网站时（域名或端口不同，或从 https 变为 http），只发送 `Accept`、`User-Agent`、`Range`、`Content-Type` 和手动设置的 `Referer` 等描述内容的请求头，不发送 `Authorization`、`Cookie`、`X-API-Key` 等。设置 `redirect: 'manual'` 时直接返回 3xx 响应，由插件读取 `Location` 和 `Set-Cookie`，需要接口 1.2。
+- 默认跟随重定向。重定向到其他网站时（域名或端口不同，或从 https 变为 http），只发送 `Accept`、`User-Agent`、`Range`、`Content-Type` 和手动设置的 `Referer` 等描述内容的请求头，不发送 `Authorization`、`Cookie`、`X-API-Key` 等。设置 `redirect: 'manual'` 时直接返回 3xx 响应，由插件读取 `Location` 和 `Set-Cookie`，需要接口 1.2。 跨站 307 或 308 需要重发正文时，直接返回重定向响应。
 - `bucket` 指定使用的限速桶，默认排队等待。设置 `wait: false` 时，如果需要等待，会立即抛出 `rate_limited`。
 
 抛出的错误包含 `code` 和 `message`，多数情况下还包含 `reason`：
@@ -486,10 +589,39 @@ const response = http.fetch('https://api.example.com/items', {
 
 多数情况下不需要捕获这些错误，直接抛出即可，错误信息已经包含面向用户的说明。
 
+### WebSocket
+
+1.5 起仅限 `account.start` 和 `account.poll`，须在 `permissions.http` 为完整域名声明 `"ws": true`。用 `state` 传递连接编号。旧版没有 `ws` 时隐藏这种登录方式。
+
+| 调用 | 返回值 |
+| --- | --- |
+| `ws.open(url, { headers?, protocols?, timeoutMs? }?)` | 连接编号字符串。仅支持 `wss`，默认连接超时 10 秒 |
+| `ws.send(id, data)` | 发送字符串或 `Uint8Array`，返回布尔值，已断开时为 `false` |
+| `ws.receive(id, waitMs?)` | `{ data, closed, reason }`。取最早的字符串或字节数组，无消息时为 `null`。默认不等，最多等 5000 毫秒 |
+| `ws.close(id)` | 关闭连接，无返回值 |
+
+每个插件最多同时连接两条，每条最长 5 分钟，单条消息最大 64 KiB，收发各最多 1 MiB。宿主每 25 秒发送 ping。应用协议需要的心跳由 `poll` 发送，页面切到后台时可能暂停。登录结束、取消、停用或升级时自动断开。`reason` 为 `closed`、`expired`、`too_large` 或 `gone`。下面的片段沿用离线示例的 `ok` 和 `expired`。替换成实际登录地址后，将两个函数注册到 `account`，按服务协议处理成功消息。
+
+```js
+function start() {
+  const id = ws.open('wss://push.example.com/login')
+  if (!ws.send(id, 'subscribe')) return expired()
+  return ok({ step: 'waiting', state: id })
+}
+function poll(q) {
+  const reply = ws.receive(q.state, 2000)
+  if (reply.closed || reply.data === 'expired') {
+    ws.close(q.state)
+    return expired()
+  }
+  return ok({ step: 'waiting', state: q.state })
+}
+```
+
 ### `store`
 
 ```js
-store.set('works', list, 3600) // 存 1 小时，不写第三个参数就不过期
+store.set('works', [{ id: 1 }], 3600) // 存 1 小时，不写第三个参数就不过期
 const list = store.get('works') // 没有或过期时是 null
 store.delete('works')
 ```
@@ -499,10 +631,10 @@ store.delete('works')
 ### `html`
 
 ```js
-const page = html.parse(response.body)
+const page = html.parse('<ul class="list"><li><a href="https://example.com/">Rain</a></li></ul>')
 for (const item of page.find('.list > li')) {
   const link = item.first('a')           // 没有时是 null
-  log(link.text(), link.attr('href'))    // 没有这个属性时是 null
+  if (link) log(link.text(), link.attr('href'))    // 没有这个属性时是 null
 }
 ```
 
@@ -514,6 +646,7 @@ for (const item of page.find('.list > li')) {
 
 | 函数 | 说明 |
 | --- | --- |
+| `fyms.t(code, text, values?)` | 返回带译文的字符串，见[多种语言](#多种语言)。需要接口 1.8 |
 | `log(...)` | 写入插件日志。一次调用最多 200 行，每行最多 4 KB |
 | `url.queryEscape(text)` | 对查询参数的值进行编码 |
 | `url.resolve(base, href)` | 把相对地址转换为完整地址 |
@@ -536,5 +669,5 @@ for (const item of page.find('.list > li')) {
 
 - 每次调用都会从头执行 `main.js`，变量不会保留到下一次调用，需要保留的内容存入 `store`。
 - `JSON.parse` 最多支持 1 万层嵌套，超过时抛出 `SyntaxError`。
-- 内存上限为 128 MB。返回的内容最大 8 MB，数据较多时应当分页返回。
+- Linux 子进程默认内存上限为 128 MiB。Windows 和 macOS 在主进程内运行，没有同等的内存隔离。单次返回上限为 8 MiB。
 - 1 小时内崩溃 3 次（包括超出内存上限）会被自动停用。

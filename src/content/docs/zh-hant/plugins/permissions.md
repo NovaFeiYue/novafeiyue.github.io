@@ -15,7 +15,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/permissions.m
 | 讀取自己的設定，包括使用者填寫的金鑰 | 讀取其他外掛或 FYMS 的設定 |
 | 儲存自己的資料，預設最多 20 MB | 讀寫檔案和資料庫、執行程式、讀取環境變數 |
 
-外掛在獨立的處理程序中執行，出錯或停止回應時不影響 FYMS。
+Linux 上每個外掛在獨立的子行程執行。Windows 和 macOS 上外掛與 FYMS 共用行程，缺少子行程的記憶體與故障隔離。
 
 這些限制用於防止程式碼錯誤，不能防止惡意行為。外掛可以讀取使用者填寫的金鑰，也可以把金鑰傳送給自己宣告的網站。FYMS 不審核外掛，安裝前應確認來源可信。
 
@@ -24,21 +24,29 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/permissions.m
 在資訊清單中宣告：
 
 ```json
-"permissions": {
+{ "permissions": {
   "http": [
     { "hosts": ["api.example.com", "*.example.net"], "reason": "搜尋作品和取彈幕" }
   ]
-}
+} }
 ```
 
 - `api.example.com` 只比對這一個網域名稱。`*.example.net` 比對所有子網域名稱，不包括 `example.net` 本身。
 - 支援指定連接埠，例如 `api.example.com:8443`，指定後只能存取該連接埠。
 - `reason` 會在安裝前顯示給使用者，應說明存取這些網站的用途。
-- 重新導向後的網址也必須在宣告的範圍內。重新導向到其他網站時，`Authorization`、`Cookie` 和自訂請求標頭不會傳送。要傳送時，使用 `redirect: 'manual'` 自行處理重新導向。
+- 重新導向的目標也須獲得許可。跨站時不會轉送 `Authorization`、`Cookie` 和自訂請求標頭。需要重新傳送本文的跨站 307、308 直接回傳。含登入資訊的請求用 `redirect: 'manual'`，先核對目標網址。
 - 無法提前確定要存取的網站時，使用 `"anyHost": { "reason": "……" }`，表示可以存取任意網際網路網站。安裝前會向使用者顯示警告，應盡量避免使用。
 - 使用者在 `url` 類型的設定中填寫網址後，對應的網域名稱和連接埠自動允許存取，不需要宣告。如果這類設定有 `default`，使用者沒有填寫時使用預設網址，它與宣告的網站一樣，會在安裝前顯示，新版本修改預設網址時需要使用者確認。
 
 安裝後，使用者可以在「權限」中新增網站或關閉「任何網站」，也可以為每份設定單獨設定代理伺服器。存取未經允許的網站時，回傳錯誤代碼 `forbidden`，原因為 `host_not_allowed`。
+
+## WebSocket
+
+API 1.5 起，登入時需要保持連線的網域在 `permissions.http` 中單獨宣告。只允許完整網域，不支援萬用字元或 `anyHost`。新增此權限須經使用者確認。舊版忽略 `ws`。用法見[API 參考](../api/#websocket)。
+
+```json
+{ "hosts": ["push.example.com"], "reason": "Sign-in", "ws": true }
+```
 
 ## 存取區域網路
 
@@ -53,7 +61,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/permissions.m
 每份設定有獨立的 `store`，預設最多 20 MB。需要更多空間時在資訊清單中宣告，上限為 100 MB：
 
 ```json
-"permissions": { "store": { "maxMb": 50 } }
+{ "permissions": { "store": { "maxMb": 50 } } }
 ```
 
 ## 升級時的權限變更

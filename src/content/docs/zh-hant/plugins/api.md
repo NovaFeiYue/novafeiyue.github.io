@@ -6,7 +6,33 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 
 本頁說明外掛 API 各欄位的含義和限制。完整的欄位定義在型別檔 [index.d.ts](https://github.com/NovaFeiYue/fyms-plugins/tree/main/sdk/index.d.ts) 中，編輯器會讀取它並提供程式碼補齊。
 
-目前 API 版本為 1.3。所有擴充點都處於試驗階段，欄位可能調整。使用標註為「需要 API 1.3」的功能時，在資訊清單中宣告 `"host": ">=1.3"`，1.1 和 1.2 同理。沒有使用這些功能時宣告 `>=1.0`，外掛可以在舊版 FYMS 上安裝。
+目前的宿主 API 為 1.8。在資訊清單的 `engines.host` 指定外掛能執行的最低版本，例如 `"host": ">=1.8"`。擴充點的 `api` 仍填 `1`。若外掛在舊版會略過新功能，可宣告較低的宿主版本。擴充點仍在試驗中，欄位可能調整。
+
+## API 版本
+
+| 版本 | 新增內容 |
+| --- | --- |
+| 1.0 | 彈幕、中繼資料來源、備份儲存空間、頂層方法與基本宿主函式 |
+| 1.1 | 線上來源、`crypto.hmac`、`notAsked` 和速率限制的 `minGapMs` |
+| 1.2 | 音樂來源、帳號和全域變數 `credential`，二進位請求與回應、手動重新導向、位元組處理、壓縮與加解密函式 |
+| 1.3 | AI、音樂來源的 `image`、`perInstance`、`fillOnly` 和歌手別名 |
+| 1.4 | 音樂影片（MV）的搜尋、詳細資料、歌手清單與播放網址，新增 `mv` 和 `resolveMv` |
+| 1.5 | 登入時使用 WebSocket，新增 `ws` 權限和函式。QR Code 過期時回傳 `expired` |
+| 1.6 | 帶帳號的一般呼叫成功後，可在結果最外層回傳新的 `credential` |
+| 1.7 | `ctx.host`、登入表單的 `submit` 和 `action`，支援沒有輸入欄位的表單 |
+| 1.8 | 多語資訊清單與說明檔、`i18n.<語言>.messages`、`fyms.t` 和 `ctx.language` |
+
+[離線範例](../quickstart/#離線範例)包含七個擴充點的完整資訊清單、實作與每個方法的呼叫參數。下表的權限適用於各擴充點的所有方法。
+
+| 方法 | 權限與限制 |
+| --- | --- |
+| `test`, `migrate`, `fyms.t`, `store`, `html` | 本機操作無須額外權限。`store` 使用目前設定的配額 |
+| `danmaku`, `metadata`, `ai`, `backup.target` | 在 `provides` 宣告擴充點。請求和檔案傳輸網址須獲准存取。`metadata.status` 只能讀取儲存空間，不能連網 |
+| `source` | 本次呼叫允許存取 `site.endpoint`，儲存空間依站台隔離 |
+| `music` | `auth` 依方法設定，MV 用 `mv.auth`，寫入須宣告 `write` 並登入。音訊、影片和封面網域也要授權 |
+| `account` | 由管理員登入。只有 `start` 和 `poll` 能使用獲准的 WebSocket |
+
+所有方法中的 `http.fetch` 都遵守[網站與區域網路權限](../permissions/)。本機運算、編解碼和記錄函式無須額外權限。
 
 ## 安裝檔
 
@@ -20,7 +46,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 | `CHANGELOG.md` | 更新紀錄。每個版本一節，標題為版本號，新版本在前 |
 | `icon.png` | 外掛圖示，參見「圖示」一節 |
 
-安裝檔不超過 5 MB。
+安裝檔最大 5 MiB，解壓縮後最多 20 MiB，最多 64 個檔案。
 
 ## 圖示
 
@@ -72,6 +98,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 | `limits.buckets` | 限速桶。`everyMs` 為平均請求間隔，`burst` 為允許連續請求的次數，`minGapMs` 為兩次請求的最小間隔（可選，需要 API 1.1）。沒有指定限速桶的請求使用名為 `default` 的桶 |
 | `dataVersion` | `store` 中資料的版本。資料格式變化時加 1，並實作 `migrate` 方法 |
 | `replacedBy` | 可選。外掛已合併到另一個外掛時，填寫新外掛的 `id`。「探索」中不再顯示舊外掛，已安裝的可以繼續使用，並提示使用者更換。舊版 FYMS 會忽略這個欄位 |
+| `i18n` | 1.8 起依語言提供介面文字與訊息，見[多種語言](#多種語言) |
 
 ## 設定項目
 
@@ -104,12 +131,46 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 
 沒有填寫並且沒有預設值的設定項目，不會出現在 `config` 中。
 
+## 多種語言
+
+API 1.8 的 `fyms.t(code, text, values?)` 回傳字串。`code` 是固定的訊息代碼，`text` 是缺少翻譯時顯示的原文。`values` 將預留位置對應至字串、數字或字串陣列。函式無須權限。
+
+```js
+const message = fyms.t('ready', 'API {version}, content language {lang}',
+  { version: ctx.host, lang: ctx.language || 'zh-CN' })
+```
+
+在 `plugin.json` 的 `i18n` 下填入譯文，語言為 `zh-CN`、`zh-TW` 或 `en`。以下片段搭配離線範例的 `test` 使用。
+
+```json
+{
+  "i18n": {
+    "zh-CN": { "messages": { "ready": "接口 {version}，内容语言 {lang}" } },
+    "zh-TW": { "messages": { "ready": "API {version}，內容語言 {lang}" } }
+  }
+}
+```
+
+| 各語言的欄位 | 對應的文字 |
+| --- | --- |
+| `name`, `description` | 名稱和說明，譯文最多分別為 60 和 300 個字元 |
+| `settings.<key>`, `fields.<key>` | 設定項目與線上站台欄位的 `label`、`help`、`placeholder` 和 `options.<value>` |
+| `permissions.http`, `permissions.anyHost` | 依原順序列出各組的理由，任意網站的理由另寫 |
+| `provides.<type>`, `browse.<node>` | 擴充點和音樂瀏覽入口的 `label` |
+| `messages.<code>` | 最多 500 個字元的純文字。缺少代碼或參數時顯示原文 |
+
+- 代碼以小寫字母開頭，只用小寫字母、數字、底線和點。使用常值，方便 `fp check` 檢查。原文用 `{count}`，譯文還支援 `{count:number}` 和 `{count|song|songs}`。
+- 介面依使用者語言顯示提示、按鈕和錯誤。`ctx.language` 是伺服器選擇的內容語言，用來向上游請求片名等資料。保留使用者和上游提供的名稱。
+- `fp dev` 顯示的 `message_i18n` 由 FYMS 產生。可將回傳字串交給 `new Error` 或 `store`，不要比較、截斷或當作鍵。使用完整的句子，將其他訊息當成參數傳入。登入 `state`、記錄與網路請求只保留原文。
+- 舊版會忽略 `i18n`。要相容舊版，先判斷 `typeof fyms === 'undefined'`，沒有時自行替換原文的預留位置。`i18n` 同一層的鍵不要只靠大小寫區分。
+- `README.en.md`、`README.zh-TW.md`、`CHANGELOG.en.md` 和 `CHANGELOG.zh-TW.md` 與原文一起封裝。更新記錄用版本號作標題，`fp check` 會提示缺少的譯文。
+
 ## 方法的參數和回傳值
 
 ```js
 definePlugin({
-  danmaku: { search(q, ctx) { /* …… */ } },
-  test(q, ctx) { /* …… */ },
+  danmaku: { search(q, ctx) { return { ok: true, data: { items: [] } } } },
+  test(q, ctx) { return { ok: true, data: { message: ctx.host || 'OK' } } },
 })
 ```
 
@@ -121,11 +182,14 @@ definePlugin({
 | `deadlineMs` | 回傳的截止時間，Unix 毫秒。逾時後呼叫會被中止 |
 | `attempt` | 第幾次嘗試 |
 | `instanceId`、`callId` | 設定和本次呼叫的識別碼 |
+| `host` | 1.7 起提供的宿主 API 版本字串，例如 `1.8` |
+| `language` | 1.8 起提供的伺服器內容語言 |
+| `account` | 帶帳號呼叫時為 `{ id, scope }`，自 1.2 起提供 |
 
 方法回傳以下兩種結果之一，也可以使用 `async` 函式：
 
 ```js
-return { ok: true, data: 內容 }
+return { ok: true, data: { items: [] } }
 return { ok: false, error: { code: 'not_found', message: '給使用者看的說明' } }
 ```
 
@@ -142,6 +206,7 @@ throw Object.assign(new Error('存取權杖不對'), { code: 'auth_required' })
 | `cache` | `{ store, maxAgeSec }`，內容可以快取的位置和時間。`store` 為 `none`、`memory` 或 `disk`。彈幕的 `fetch` 和音樂來源會使用這個欄位。彈幕只有設為 `disk` 時才會儲存，最長 30 天；沒有設定時儲存 7 天，新片儲存 6 小時 |
 | `degraded` | 為真時，表示結果來自備用方式，稍後可以重試 |
 | `warnings` | 提醒資訊的陣列 |
+| `credential` | 1.6 起回傳完整的新憑證，見帳號一節 |
 
 ## 錯誤代碼
 
@@ -165,7 +230,7 @@ throw Object.assign(new Error('存取權杖不對'), { code: 'auth_required' })
 ## 頂層方法
 
 - `test(q, ctx)`：使用者點選「測試連線」時呼叫，需要在 20 秒內回傳。成功時 `data` 為 `{ message: '連線正常' }`。這個方法應當傳送一次真實的請求，能夠偵測出金鑰錯誤。如果這份設定登入過帳號，會同時提供 `credential`，應當能夠偵測出登入失效。
-- `migrate(q, ctx)`：`dataVersion` 增加後，升級時使用新版本的程式碼為每份設定呼叫一次，`q` 為 `{ from, to }`。在方法中使用 `store` 讀取舊資料並寫入新資料。失敗時不會升級，舊資料保持不變。
+- `migrate(q, ctx)`：`dataVersion` 增加後，升級時使用新版本的程式碼為每份設定呼叫一次，`q` 為 `{ from, to }`。在方法中使用 `store` 讀取舊資料並寫入新資料。失敗時不會升級，舊資料保持不變。 成功時回傳 `{ ok: true, data: null }`。
 
 ## 擴充點
 
@@ -365,8 +430,9 @@ FYMS 依需求請求曲庫的內容，不會取得整個曲庫，也不會自動
 | `auth` | 各方法是否需要帳號：`none`（預設）、`optional`、`required`。寫操作始終需要帳號，不需要宣告 |
 | `write` | 支援的寫操作：`favorite.track`、`favorite.album`、`favorite.artist`、`favorite.playlist`、`playlist.create`、`playlist.delete`、`playlist.add`、`playlist.remove` |
 | `lyrics` | 支援的歌詞類型，不提供歌詞時省略 |
+| `mv` | 1.4 起支援 MV，必須實作 `resolveMv` |
 | `links` | 支援解析的網站連結，格式與網站權限相同 |
-| `maxCache` | 快取時間的上限，使用者只能縮短。沒有設定 `audioDays` 時，音訊不會儲存到磁碟 |
+| `maxCache` | `audioDays` 省略或為 0 時音訊不寫入磁碟，指定後管理員可選擇永久保留。其他上限只能縮短 |
 
 `auth` 為 `none` 的方法，FYMS 呼叫時不提供帳號，結果可以由所有使用者共用。不登入也可以使用的方法，應當盡量設為 `none`。
 
@@ -381,12 +447,13 @@ FYMS 依需求請求曲庫的內容，不會取得整個曲庫，也不會自動
 | `home`、`charts` | 推薦和全部榜單，回傳 `sections` |
 | `playlists`、`artists`、`albums`、`tracks` | 播放清單推薦、歌手、新專輯、新歌，分類透過 `filters` 提供 |
 | `radios` | 電台 |
-| `my.liked`、`my.playlists`、`my.albums`、`my.artists`、`my.daily`、`my.recent`、`my.radio` | 帳號的個人內容，`auth` 必須設為 `required`。預設只有管理員可以看到 |
+| `my.liked`、`my.playlists`、`my.albums`、`my.artists`、`my.daily`、`my.recent`、`my.radio` | 個人內容必須設為 `auth: "required"`。預設對所有人隱藏，管理員可選僅自己或所有人可見 |
 
 | 方法 | 何時需要實作 | 時限 |
 | --- | --- | --- |
 | `search`、`get`、`children`、`resolve` | `types` 不為空，並且沒有設定 `fillOnly` | 8、10、10、8 秒 |
 | `browse`、`lyrics`、`parseLink` | 宣告了對應的選項 | 10、10、8 秒 |
+| `resolveMv` | 宣告 `mv` | 8 秒 |
 | `searchAll`、`suggest`、`hot`、`getTracks`、`match`、`image` | 可選 | 5、5、5、15、8、5 秒 |
 | `favorite`、`isFavorite`、`playlistCreate`、`playlistDelete`、`playlistAdd`、`playlistRemove` | 宣告了對應的 `write` | 10 秒 |
 
@@ -395,7 +462,37 @@ FYMS 依需求請求曲庫的內容，不會取得整個曲庫，也不會自動
 - FYMS 先呼叫 `match`，根據歌名、歌手和長度尋找歌曲，從結果中選擇同一首，再用它的 `ref` 呼叫 `lyrics`。因此 `match` 的結果必須包含 `artists` 和 `durationMs`，長度相差 3 秒以內才視為同一首。
 - 本機歌曲缺少歌詞時，依照管理員設定的順序查詢各個來源。線上歌曲只有在自己的來源沒有歌詞時，才會查詢僅補充歌詞和封面的來源。
 - 能夠補充專輯封面和歌手圖片時，在 `search` 中宣告 `album`、`artist`，並實作 `search` 方法。
-- 不能宣告 `browse`、`links`、`write`、`perInstance`。
+- 不能宣告 `mv`, `browse`、`links`、`write`、`perInstance`。
+
+`ref` = `{ type, id }`，`target` = `{ ref, hint? }`，`entity` 至少包含 `ref` 和 `title`。下表列出 `q` 和成功時的 `data`，問號表示選填。除了 `image`（1.3）和 `resolveMv`（1.4），以下方法自 1.2 起提供。
+
+| 方法 | 參數 | 回傳值 |
+| --- | --- | --- |
+| `search` | `{ query, type, limit, cursor? }` | `{ items: entity[], next?, total?, filters?, sorts? }` |
+| `searchAll` | `{ query, limit }` | `{ best?, tracks?, albums?, artists?, playlists? }` |
+| `suggest` | `{ query }` | `{ items: string[] }` |
+| `hot` | `{}` | `{ items: [{ text, note? }] }` |
+| `get` | `target` | `entity` |
+| `getTracks` | `{ items: [{ id, hint? }] }` | `{ items: entity[], missing?: string[] }` |
+| `children` | `{ ref, relation, limit, cursor?, sort?, filters? }` | `{ items: entity[], next?, total?, filters?, sorts? }` |
+| `browse` | `{ node, limit, cursor?, filters? }` | `{ items?, sections?, next?, total?, filters? }` |
+| `resolve` | `{ ref, hint?, tier, exclude? }` | `{ variants: [{ key, tier, label, url }], available?, denied?, hint? }` |
+| `resolveMv` | `{ ref, hint?, height, exclude? }` | `{ variants: [{ key, height, url, label?, codec?, size?, headers?, expiresAt? }], available?, denied? }` |
+| `image` | `{ url }` | `{ url, headers? }` |
+| `lyrics` | `target` | `{ documents: [{ role, lang?, timing, lrc?, lines?, offsetMs? }], instrumental? }` |
+| `match` | `{ items: [{ title, artists, album?, durationMs?, isrc?, aliases? }] }` | `{ results: [{ items: entity[] }] }` |
+| `parseLink` | `{ url, cursor? }` | `{ ref }`, `{ list }`, `null` |
+| `isFavorite` | `{ items: target[] }` | `{ ids: string[] }` |
+| `favorite` | `{ items: target[], on }` | `{ done: string[], failed?, retryAfterMs? }` |
+| `playlistCreate` | `{ title, description? }` | `{ ref }` |
+| `playlistDelete` | `{ ref }` | `null` |
+| `playlistAdd`, `playlistRemove` | `{ ref, items: target[] }` | `{ done: string[], failed?, retryAfterMs? }` |
+
+**MV**（1.4）
+
+1. 在 `options` 設定 `"mv": { "search": true, "auth": "optional" }`。`types` 必須包含 `track`，不能啟用 `fillOnly`。不要在 `types`、`search` 或 `auth` 加入 `mv`，舊版會拒絕安裝。`mv.auth` 只控制 `resolveMv`，預設為 `none`。
+2. 歌曲的 `mv` 填影片編號。`get` 用 `{ type: 'mv', id }` 取得詳細資料，回傳 `title`、`artists`、`cover`、`durationMs`、`releaseDate`、`playCount`，無法播放時標記 `access: 'unavailable'`。歌手的 `children` 使用 `relation: 'mvs'`。只有啟用 `mv.search` 才會收到 `type: 'mv'` 的搜尋。
+3. 播放預設關閉，管理員依來源指定最高解析度。`resolveMv` 在 8 秒內依解析度由高到低回傳不超過 `height` 的選項，略過 `exclude` 中的 `key`。只支援可用 `Range` 讀取的 H.264 MP4。`available` 列出所有解析度，無法播放時回傳空的 `variants` 和 `denied`。
 
 參數和回傳值的全部欄位見型別檔中以 `Music` 開頭的部分。實作時的要求：
 
@@ -409,7 +506,7 @@ FYMS 依需求請求曲庫的內容，不會取得整個曲庫，也不會自動
 - `variants[].key` 必須固定。同一首歌曲的同一個 `key` 必須對應相同的內容，快取根據它識別。`variants[].cache` 設為 `{ "store": "disk", "maxAgeSec": … }` 時，音訊才會儲存到磁碟。
 - 逐字歌詞使用 `lines`，每個字的 `startMs` 從歌曲開頭計算。一般歌詞直接使用 `lrc`。
 - 某一種請求被限制時，把恢復時間儲存到 `store`，拋出 `rate_limited` 並設定 `notAsked: true`，這樣只影響本次呼叫。沒有設定 `notAsked` 時會暫停整份設定，所有使用者都無法播放。
-- 寫操作只由管理員手動觸發，FYMS 不會自動重試，外掛也不要重試。
+- 寫入由管理員發起。只允許繼續傳送已標記 `later` 的未傳送項目。
 
 ### 帳號 `account` 第 1 版
 
@@ -430,7 +527,7 @@ FYMS 依需求請求曲庫的內容，不會取得整個曲庫，也不會自動
 | `status` | `{}` | `{ state, profile? }`，`state` 為 `ok`、`limited` 或 `expired` |
 | `logout`（可選） | `{}` | `null` |
 
-登入步驟的格式為 `{ step, state?, message?, qr?, form?, pollAfterMs?, expiresAt?, credential?, profile? }`：
+登入步驟的格式為 `{ step, state?, message?, qr?, form?, submit?, action?, pollAfterMs?, expiresAt?, expired?, credential?, profile? }`：
 
 | `step` | 含義 |
 | --- | --- |
@@ -441,8 +538,12 @@ FYMS 依需求請求曲庫的內容，不會取得整個曲庫，也不會自動
 | `failed` | 登入失敗，在 `message` 中說明原因 |
 
 - `state` 會在下一次 `poll` 時原樣傳回，只儲存在伺服器上，不會傳送給瀏覽器。不要把它儲存在 `store` 中，因為可能有兩個使用者同時登入。
-- **`credential` 可以是任意 JSON 物件，最大 16 KB。** FYMS 加密儲存，呼叫時透過全域變數 `credential` 讀取。它是唯讀的，只有 `poll` 和 `refresh` 回傳的內容會被儲存。設定 `expiresAt`（Unix 毫秒）後，FYMS 會在有效期剩餘三分之一時呼叫 `refresh`；需要自行指定時間時，設定 `refreshAfter`。
-- 其他方法拋出 `auth_expired` 時，FYMS 先重新整理憑證，再重試一次原來的呼叫，此時 `ctx.attempt` 為 2。外掛不要在其他方法中自行重新整理憑證。
+- `state` 是最多 8 KiB 的字串。一次登入最多 15 分鐘，預設每 2 秒輪詢，`pollAfterMs` 限制在 1000 到 30000 之間。QR Code 過期時回傳 `{ step: 'failed', expired: true, message: 'Expired' }`，1.5 起頁面自動換碼。
+- 1.7 起，`submit` 指定主要按鈕文字，填入後允許 `form: []`。點擊時 `poll` 收到 `input: {}`，自動輪詢不含 `input`。舊版沒有 `ctx.host`，須提供至少一個輸入欄位。
+- `action: { key: 'resend', label: 'Retry', waitMs: 60000 }` 新增次要按鈕，點擊時只送出 `{ resend: '1' }`。等待時間最多 10 分鐘。兩種按鈕原文最多 12 個字元，譯文最多 30 個。只有收到 `input` 時才傳送驗證碼，避免自動輪詢重複傳送。
+- 1.6 起，一般呼叫從上游收到更新的登入資訊時，回傳 `{ ok: true, data, credential: { ...credential, ...changes } }`。`changes` 只含變更的欄位，合併後必須是完整憑證。只有本次帶帳號且成功時才儲存。10 秒內只儲存第一次，期間帳號已更換或續期則捨棄。不變更帳號資料與續期時間。
+- **`credential` 可以是任意 JSON 物件，最大 16 KB。** FYMS 加密儲存，呼叫時透過全域變數 `credential` 讀取。它是唯讀的。設定 `expiresAt`（Unix 毫秒）後，FYMS 會在有效期剩餘三分之一時呼叫 `refresh`；需要自行指定時間時，設定 `refreshAfter`。
+- 其他方法拋出 `auth_expired` 時，FYMS 先重新整理憑證，再重試一次原來的呼叫，此時 `ctx.attempt` 為 2。外掛不要在其他方法中自行重新整理憑證。 音樂來源的 `resolve` 設為 `optional` 時，續期失敗後會嘗試不帶帳號播放。
 - **只有對方明確表示憑證失效時，`refresh` 才能拋出 `auth_required`**，帳號會被標記為需要重新登入。網路故障時拋出 `unavailable`，FYMS 會在一小時後重試。
 - `ctx.account` 的格式為 `{ id, scope }`。重新登入後 `id` 會改變，`store` 中與帳號有關的內容需要相應更新。
 - 日誌和錯誤資訊中的憑證會自動隱藏，但外掛仍然不應主動輸出憑證。
@@ -451,12 +552,14 @@ FYMS 依需求請求曲庫的內容，不會取得整個曲庫，也不會自動
 
 ### `http.fetch(url, options?)`
 
+使用入門範本的 `catalog` 設定，偵錯本機範例時加上 `-lan`。
+
 ```js
-const response = http.fetch('https://api.example.com/items', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ page: 1 }),
-  bucket: 'api',
+const response = http.fetch(config.catalog, {
+  method: 'GET',
+  headers: { Accept: 'application/json' },
+  bucket: 'default',
+  redirect: 'manual',
   timeoutMs: 10000,
 })
 ```
@@ -469,7 +572,7 @@ const response = http.fetch('https://api.example.com/items', {
 - 預設的 `User-Agent` 與一般瀏覽器相同。網站要求標明用戶端時，在 `headers` 中設定 `User-Agent`。
 - 回傳的 `headers` 使用標準的大小寫，例如 `response.headers['Content-Type']`。
 - 取得圖片等二進位內容時，設定 `encoding: 'base64'` 得到 base64 文字，設定 `encoding: 'bytes'` 得到 `Uint8Array`。`body` 也可以直接使用 `Uint8Array`。後兩種用法需要 API 1.2。
-- 預設跟隨重新導向。重新導向到其他網站時（網域名稱或連接埠不同，或從 https 變為 http），只傳送 `Accept`、`User-Agent`、`Range`、`Content-Type` 和手動設定的 `Referer` 等描述內容的請求標頭，不傳送 `Authorization`、`Cookie`、`X-API-Key` 等。設定 `redirect: 'manual'` 時直接回傳 3xx 回應，由外掛讀取 `Location` 和 `Set-Cookie`，需要 API 1.2。
+- 預設跟隨重新導向。重新導向到其他網站時（網域名稱或連接埠不同，或從 https 變為 http），只傳送 `Accept`、`User-Agent`、`Range`、`Content-Type` 和手動設定的 `Referer` 等描述內容的請求標頭，不傳送 `Authorization`、`Cookie`、`X-API-Key` 等。設定 `redirect: 'manual'` 時直接回傳 3xx 回應，由外掛讀取 `Location` 和 `Set-Cookie`，需要 API 1.2。 跨站 307 或 308 需要重新傳送本文時，直接回傳重新導向回應。
 - `bucket` 指定使用的限速桶，預設排隊等待。設定 `wait: false` 時，如果需要等待，會立即拋出 `rate_limited`。
 
 拋出的錯誤包含 `code` 和 `message`，多數情況下還包含 `reason`：
@@ -486,10 +589,39 @@ const response = http.fetch('https://api.example.com/items', {
 
 多數情況下不需要捕捉這些錯誤，直接拋出即可，錯誤資訊已經包含面向使用者的說明。
 
+### WebSocket
+
+1.5 起僅限 `account.start` 和 `account.poll`，須在 `permissions.http` 為完整網域宣告 `"ws": true`。用 `state` 傳遞連線編號。舊版沒有 `ws` 時隱藏這種登入方式。
+
+| 呼叫 | 回傳值 |
+| --- | --- |
+| `ws.open(url, { headers?, protocols?, timeoutMs? }?)` | 連線編號字串。僅支援 `wss`，預設連線逾時 10 秒 |
+| `ws.send(id, data)` | 傳送字串或 `Uint8Array`，回傳布林值，已斷線時為 `false` |
+| `ws.receive(id, waitMs?)` | `{ data, closed, reason }`。取得最早的字串或位元組陣列，沒有訊息時為 `null`。預設不等，最多等 5000 毫秒 |
+| `ws.close(id)` | 關閉連線，無回傳值 |
+
+每個外掛最多同時建立兩條連線，每條最長 5 分鐘，單則訊息最大 64 KiB，收發各最多 1 MiB。宿主每 25 秒傳送 ping。應用協定需要的心跳由 `poll` 傳送，頁面切到背景時可能暫停。登入結束、取消、停用或升級時自動斷線。`reason` 為 `closed`、`expired`、`too_large` 或 `gone`。以下片段沿用離線範例的 `ok` 和 `expired`。換成實際登入網址後，將兩個函式註冊到 `account`，依服務協定處理成功訊息。
+
+```js
+function start() {
+  const id = ws.open('wss://push.example.com/login')
+  if (!ws.send(id, 'subscribe')) return expired()
+  return ok({ step: 'waiting', state: id })
+}
+function poll(q) {
+  const reply = ws.receive(q.state, 2000)
+  if (reply.closed || reply.data === 'expired') {
+    ws.close(q.state)
+    return expired()
+  }
+  return ok({ step: 'waiting', state: q.state })
+}
+```
+
 ### `store`
 
 ```js
-store.set('works', list, 3600) // 存 1 小時，不寫第三個參數就不過期
+store.set('works', [{ id: 1 }], 3600) // 存 1 小時，不寫第三個參數就不過期
 const list = store.get('works') // 沒有或過期時是 null
 store.delete('works')
 ```
@@ -499,10 +631,10 @@ store.delete('works')
 ### `html`
 
 ```js
-const page = html.parse(response.body)
+const page = html.parse('<ul class="list"><li><a href="https://example.com/">Rain</a></li></ul>')
 for (const item of page.find('.list > li')) {
   const link = item.first('a')           // 沒有時是 null
-  log(link.text(), link.attr('href'))    // 沒有這個屬性時是 null
+  if (link) log(link.text(), link.attr('href'))    // 沒有這個屬性時是 null
 }
 ```
 
@@ -514,6 +646,7 @@ for (const item of page.find('.list > li')) {
 
 | 函式 | 說明 |
 | --- | --- |
+| `fyms.t(code, text, values?)` | 回傳含譯文的字串，見[多種語言](#多種語言)。需要 API 1.8 |
 | `log(...)` | 寫入外掛日誌。一次呼叫最多 200 行，每行最多 4 KB |
 | `url.queryEscape(text)` | 對查詢參數的值進行編碼 |
 | `url.resolve(base, href)` | 把相對網址轉換為完整網址 |
@@ -536,5 +669,5 @@ for (const item of page.find('.list > li')) {
 
 - 每次呼叫都會從頭執行 `main.js`，變數不會保留到下一次呼叫，需要保留的內容存入 `store`。
 - `JSON.parse` 最多支援 1 萬層巢狀，超過時拋出 `SyntaxError`。
-- 記憶體上限為 128 MB。回傳的內容最大 8 MB，資料較多時應當分頁回傳。
+- Linux 子行程預設記憶體上限為 128 MiB。Windows 和 macOS 在主行程內執行，沒有同等的記憶體隔離。單次回傳上限為 8 MiB。
 - 1 小時內當機 3 次（包括超出記憶體上限）會被自動停用。

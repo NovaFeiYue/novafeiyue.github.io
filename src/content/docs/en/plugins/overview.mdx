@@ -22,7 +22,7 @@ Each plugin declares one or more extension points:
 | `music` | Provides music |
 | `account` | Signs in to a third-party account, together with other extension points |
 
-Extension points are experimental, and their fields may change. When the API changes, its version goes up. A plugin states the version it needs with `engines.host` in the manifest, so installed plugins aren’t affected.
+The current host API is 1.8. Set `engines.host` to the minimum required version and keep `api: 1` for each extension point. Check the [version table](../api/#api-versions) or try the [offline example for all seven extension points](../quickstart/#offline-example).
 
 ## Developer docs
 

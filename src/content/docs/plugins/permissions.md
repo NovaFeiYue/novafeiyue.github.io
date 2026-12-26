@@ -15,7 +15,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/permissions.m
 | 读取自己的设置，包括用户填写的密钥 | 读取其他插件或 FYMS 的设置 |
 | 存储自己的数据，默认最多 20 MB | 读写文件和数据库、执行程序、读取环境变量 |
 
-插件在单独的进程中运行，出错或停止响应时不影响 FYMS。
+Linux 上每个插件在单独的子进程里运行。Windows 和 macOS 上插件与 FYMS 共用进程，缺少子进程的内存和故障隔离。
 
 这些限制用于防止代码错误，不能防止恶意行为。插件可以读取用户填写的密钥，也可以把密钥发送给自己声明的网站。FYMS 不审核插件，安装前应确认来源可信。
 
@@ -24,21 +24,29 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/permissions.m
 在清单中声明：
 
 ```json
-"permissions": {
+{ "permissions": {
   "http": [
     { "hosts": ["api.example.com", "*.example.net"], "reason": "搜索作品和取弹幕" }
   ]
-}
+} }
 ```
 
 - `api.example.com` 只匹配这一个域名。`*.example.net` 匹配所有子域名，不包括 `example.net` 本身。
 - 支持指定端口，例如 `api.example.com:8443`，指定后只能访问该端口。
 - `reason` 会在安装前显示给用户，应说明访问这些网站的用途。
-- 重定向后的地址也必须在声明的范围内。重定向到其他网站时，`Authorization`、`Cookie` 和自定义请求头不会发送。要发送时，使用 `redirect: 'manual'` 自行处理重定向。
+- 重定向目标也须获得许可。跨站时不会转发 `Authorization`、`Cookie` 和自定义请求头。需要重发正文的跨站 307、308 直接返回。带登录信息的请求用 `redirect: 'manual'`，先核对目标地址。
 - 无法提前确定要访问的网站时，使用 `"anyHost": { "reason": "……" }`，表示可以访问任意公网网站。安装前会向用户显示警告，应尽量避免使用。
 - 用户在 `url` 类型的设置中填写地址后，对应的域名和端口自动允许访问，不需要声明。如果这类设置有 `default`，用户没有填写时使用默认地址，它与声明的网站一样，会在安装前显示，新版本修改默认地址时需要用户确认。
 
 安装后，用户可以在「权限」中追加网站或关闭「任意网站」，也可以为每份配置单独设置代理。访问未经允许的网站时，返回错误代码 `forbidden`，原因为 `host_not_allowed`。
+
+## WebSocket
+
+接口 1.5 起，登录时需要保持连接的域名在 `permissions.http` 中单独声明。只允许完整域名，不支持通配符或 `anyHost`。新增此权限需用户确认。旧版忽略 `ws`。用法见[接口参考](../api/#websocket)。
+
+```json
+{ "hosts": ["push.example.com"], "reason": "Sign-in", "ws": true }
+```
 
 ## 访问内网
 
@@ -53,7 +61,7 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/permissions.m
 每份配置有独立的 `store`，默认最多 20 MB。需要更多空间时在清单中声明，上限为 100 MB：
 
 ```json
-"permissions": { "store": { "maxMb": 50 } }
+{ "permissions": { "store": { "maxMb": 50 } } }
 ```
 
 ## 升级时的权限变更

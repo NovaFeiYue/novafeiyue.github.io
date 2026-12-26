@@ -15,7 +15,7 @@ A plugin can use only the permissions that are declared in its manifest and conf
 | Read its own settings, including secrets the user enters | Read settings of other plugins or FYMS |
 | Store its own data, 20 MB by default | Read or write files and the database, run programs, or read environment variables |
 
-Plugins run in a separate process, so errors and hangs don’t affect FYMS.
+Linux runs each plugin in its own subprocess. On Windows and macOS, plugins share the FYMS process without that memory and fault isolation.
 
 These limits protect against mistakes in the code, not against malicious plugins. A plugin can read the secrets the user enters and send them to the sites it declares. FYMS doesn’t review plugins, so users should install them only from sources they trust.
 
@@ -24,21 +24,29 @@ These limits protect against mistakes in the code, not against malicious plugins
 Declare sites in the manifest:
 
 ```json
-"permissions": {
+{ "permissions": {
   "http": [
     { "hosts": ["api.example.com", "*.example.net"], "reason": "search titles and get danmaku" }
   ]
-}
+} }
 ```
 
 - `api.example.com` matches only that domain. `*.example.net` matches all subdomains, but not `example.net` itself.
 - You can add a port, such as `api.example.com:8443`. The plugin can then use only that port.
 - `reason` is shown to the user before installation. Say what the site is used for.
-- Redirect targets must be covered too. When a request is redirected to another site, `Authorization`, `Cookie` and custom headers aren’t sent. To send them, use `redirect: 'manual'` and handle the redirect yourself.
+- Redirect targets also need permission. Cross-site redirects strip `Authorization`, `Cookie` and custom headers. A 307 or 308 that would resend the body across sites is returned directly. For sign-in data, use `redirect: 'manual'` and verify the destination first.
 - If you can’t know the sites in advance, use `"anyHost": { "reason": "…" }` to allow any public site. Users see a warning before installing, so avoid this if you can.
 - When a user enters an address in a `url` setting, its domain and port are allowed automatically and don’t need to be declared. If the setting has a `default`, that address is used until the user enters another. Like declared sites, it’s shown before installation, and users must approve a new version that changes it.
 
 After installation, users can add sites or turn off **Any site** under **Permissions**, and set a separate proxy for each configuration. Requests to other sites fail with the error code `forbidden` and the reason `host_not_allowed`.
+
+## WebSocket
+
+Since API 1.5, declare each sign-in WebSocket host explicitly in `permissions.http`. Wildcards and `anyHost` do not grant access. Adding this permission requires user confirmation. Older hosts ignore `ws`. See the [API reference](../api/#websocket).
+
+```json
+{ "hosts": ["push.example.com"], "reason": "Sign-in", "ws": true }
+```
 
 ## Local network access
 
@@ -53,7 +61,7 @@ If the user sets a proxy for the plugin, the proxy resolves domain names and FYM
 Each configuration has its own `store` with up to 20 MB by default. If you need more, declare it in the manifest. The maximum is 100 MB:
 
 ```json
-"permissions": { "store": { "maxMb": 50 } }
+{ "permissions": { "store": { "maxMb": 50 } } }
 ```
 
 ## Permission changes in updates

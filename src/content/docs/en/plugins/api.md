@@ -6,7 +6,33 @@ editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/api.md
 
 This page explains the fields and limits of the plugin API. The complete definitions are in the type file [index.d.ts](https://github.com/NovaFeiYue/fyms-plugins/tree/main/sdk/index.d.ts), which your editor reads to offer completion.
 
-The current API version is 1.3. All extension points are experimental, and their fields may change. To use a feature marked “requires API 1.3”, declare `"host": ">=1.3"` in the manifest, and likewise for 1.1 and 1.2. If you don’t use any of them, declare `>=1.0` so the plugin can be installed on older versions of FYMS.
+The current host API is 1.8. Set `engines.host` to the earliest version your plugin can run on, for example `"host": ">=1.8"`. Keep `api: 1` for each extension point. You can target an earlier host if you provide fallbacks. Extension points are experimental and their fields may change.
+
+## API versions
+
+| Version | Additions |
+| --- | --- |
+| 1.0 | Danmaku, metadata, backup storage, top-level methods and basic host functions |
+| 1.1 | Online sources, `crypto.hmac`, `notAsked` and rate bucket `minGapMs` |
+| 1.2 | Music, accounts, the `credential` global, binary requests and responses, manual redirects, byte, compression and encryption functions |
+| 1.3 | AI, music `image`, `perInstance`, `fillOnly` and artist aliases |
+| 1.4 | Music video search, details, artist listings and playback URLs via `mv` and `resolveMv` |
+| 1.5 | WebSocket permission and `ws` functions for sign-in, plus `expired` for an expired QR code |
+| 1.6 | A successful call made with an account can return a replacement `credential` alongside `data` |
+| 1.7 | `ctx.host`, sign-in form `submit` and `action`, forms without input fields |
+| 1.8 | Localized manifests and documentation, `i18n.<locale>.messages`, `fyms.t` and `ctx.language` |
+
+The [offline example](../quickstart/#offline-example) includes a manifest, implementation and sample calls for all seven extension points. The permissions below apply to every method of the corresponding extension point.
+
+| Methods | Permissions and limits |
+| --- | --- |
+| `test`, `migrate`, `fyms.t`, `store`, `html` | Local operations need no additional grant. `store` uses the configuration’s quota |
+| `danmaku`, `metadata`, `ai`, `backup.target` | Declare the extension in `provides`. Allow the hosts for API calls and file transfers. `metadata.status` can only read stored state and cannot access the network |
+| `source` | Each call allows `site.endpoint` and uses storage scoped to the site |
+| `music` | Set `auth` per method, `mv.auth` for video. Writes require `write` and sign-in. Allow audio, video and cover hosts too |
+| `account` | An administrator signs in. Only `start` and `poll` can use an approved WebSocket |
+
+All calls to `http.fetch` follow the [website and local network permissions](../permissions/). Local computation, encoding, decoding and logging need no additional grant.
 
 ## Package
 
@@ -20,7 +46,7 @@ A `.fyp` file is a zip archive created with `fp pack`. `fp` is the alias defined
 | `CHANGELOG.md` | Changes, with a section for each version. The heading is the version number, newest first |
 | `icon.png` | Plugin icon. See [Icon](#icon) |
 
-A package can be up to 5 MB.
+Packages are limited to 5 MiB compressed, 20 MiB unpacked and 64 files.
 
 ## Icon
 
@@ -72,6 +98,7 @@ The templates come with a default icon. Replace it before you publish. The SVG s
 | `limits.buckets` | Rate limit buckets. `everyMs` is the average interval between requests, `burst` is how many can be sent in a row, and `minGapMs` is the minimum time between two requests (optional, requires API 1.1). Requests without a bucket use the one named `default` |
 | `dataVersion` | Version of the data in `store`. Increase it by 1 when the format changes, and implement `migrate` |
 | `replacedBy` | Optional. If this plugin has been merged into another, the `id` of the new one. The old plugin no longer appears under **Discover**. Installed copies keep working, and users are asked to switch. Older versions of FYMS ignore this field |
+| `i18n` | Since 1.8, translated fields and messages by locale. See [Localization](#localization) |
 
 ## Settings
 
@@ -104,12 +131,46 @@ Each item in `settings` appears as an input field. Your code reads it with `conf
 
 Settings with no value and no default don’t appear in `config`.
 
+## Localization
+
+In API 1.8, `fyms.t(code, text, values?)` returns a string. Use a fixed message ID for `code` and the fallback text for `text`. The optional `values` object maps placeholders to strings, numbers or arrays of strings. No permission is required.
+
+```js
+const message = fyms.t('ready', 'API {version}, content language {lang}',
+  { version: ctx.host, lang: ctx.language || 'zh-CN' })
+```
+
+Put translations under `i18n` in `plugin.json`, keyed by `zh-CN`, `zh-TW` or `en`. This fragment works with `test` in the offline example.
+
+```json
+{
+  "i18n": {
+    "zh-CN": { "messages": { "ready": "接口 {version}，内容语言 {lang}" } },
+    "zh-TW": { "messages": { "ready": "API {version}，內容語言 {lang}" } }
+  }
+}
+```
+
+| Field within a locale | Text to translate |
+| --- | --- |
+| `name`, `description` | Name and description, up to 60 and 300 characters respectively |
+| `settings.<key>`, `fields.<key>` | `label`, `help`, `placeholder` and `options.<value>` for settings and online site fields |
+| `permissions.http`, `permissions.anyHost` | An array of reasons in the original order, and a separate reason for any host |
+| `provides.<type>`, `browse.<node>` | Extension and music browse node labels |
+| `messages.<code>` | Plain text up to 500 characters. Missing IDs or arguments fall back to the original |
+
+- Use a literal ID starting with a lowercase letter, followed by lowercase letters, digits, underscores or dots so `fp check` can find it. Use `{count}` in the original. Translations also support `{count:number}` and `{count|song|songs}`.
+- The viewer’s locale selects prompts, labels and errors. `ctx.language` is the server’s content language for requests such as film titles. Keep names supplied by users and upstream services unchanged.
+- FYMS generates the `message_i18n` shown in `fp dev`. Pass the string to `new Error` or `store` intact. Never compare, truncate or use it as a key. Translate full sentences and pass nested messages as arguments. Sign-in `state`, logs and HTTP requests keep only the original.
+- Older hosts ignore `i18n`. If `typeof fyms === 'undefined'`, substitute placeholders in the original yourself. Avoid sibling keys that differ only in case.
+- Package `README.en.md`, `README.zh-TW.md`, `CHANGELOG.en.md` and `CHANGELOG.zh-TW.md` beside the originals. Use version numbers as changelog headings. `fp check` reports missing translations.
+
 ## Parameters and results
 
 ```js
 definePlugin({
-  danmaku: { search(q, ctx) { /* … */ } },
-  test(q, ctx) { /* … */ },
+  danmaku: { search(q, ctx) { return { ok: true, data: { items: [] } } } },
+  test(q, ctx) { return { ok: true, data: { message: ctx.host || 'OK' } } },
 })
 ```
 
@@ -121,11 +182,14 @@ The first parameter contains the input for the call. The second, `ctx`, has thes
 | `deadlineMs` | When the call must be finished, as Unix time in milliseconds. After that, it’s aborted |
 | `attempt` | Number of the attempt |
 | `instanceId`, `callId` | IDs of the configuration and the call |
+| `host` | Host API version string, e.g. `1.8`. Available since 1.7 |
+| `language` | Server content language, available since 1.8 |
+| `account` | `{ id, scope }` for calls made with an account, since 1.2 |
 
 A method returns one of the following. It can also be an `async` function:
 
 ```js
-return { ok: true, data: content }
+return { ok: true, data: { items: [] } }
 return { ok: false, error: { code: 'not_found', message: 'An explanation for the user' } }
 ```
 
@@ -142,6 +206,7 @@ A successful result can also include:
 | `cache` | `{ store, maxAgeSec }`, where and for how long the content may be cached. `store` is `none`, `memory` or `disk`. Used for danmaku `fetch` and music sources. Danmaku are saved for longer only with `disk`, up to 30 days. Without it, they’re kept for 7 days, or 6 hours for new releases |
 | `degraded` | If true, the result came from a fallback and can be retried later |
 | `warnings` | Array of warnings |
+| `credential` | Replacement credential since 1.6. See Accounts |
 
 ## Error codes
 
@@ -165,7 +230,7 @@ If a configuration returns `unavailable` or `internal` 5 times in a row, it’s 
 ## Top-level methods
 
 - `test(q, ctx)`: Called when the user selects **Test connection**. It must return within 20 seconds. On success, `data` is `{ message: 'Connected' }`. Send a real request here so that a wrong key is detected. If the configuration has a signed-in account, `credential` is available too, and the test should notice an expired sign-in.
-- `migrate(q, ctx)`: When `dataVersion` has increased, the new version’s code is called once for each configuration during the update, with `q` set to `{ from, to }`. Read the old data from `store` and write the new data. If this fails, the plugin isn’t updated and the old data is kept.
+- `migrate(q, ctx)`: When `dataVersion` has increased, the new version’s code is called once for each configuration during the update, with `q` set to `{ from, to }`. Read the old data from `store` and write the new data. If this fails, the plugin isn’t updated and the old data is kept. On success, return `{ ok: true, data: null }`.
 
 ## Extension points
 
@@ -365,8 +430,9 @@ FYMS requests content as it’s needed. It never fetches the whole catalog or pa
 | `auth` | Whether each method needs an account: `none` (default), `optional` or `required`. Write operations always need one and don’t have to be declared |
 | `write` | Supported write operations: `favorite.track`, `favorite.album`, `favorite.artist`, `favorite.playlist`, `playlist.create`, `playlist.delete`, `playlist.add`, `playlist.remove` |
 | `lyrics` | Supported kinds of lyrics. Leave it out if there are none |
+| `mv` | Music videos since 1.4. Requires `resolveMv` |
 | `links` | Sites whose links you can parse, in the same format as site permissions |
-| `maxCache` | Maximum caching times. Users can only shorten them. Without `audioDays`, audio isn’t saved to disk |
+| `maxCache` | Omit `audioDays` or set it to 0 to prevent disk storage. A positive value lets administrators opt to keep audio indefinitely. Other limits can only be shortened |
 
 For methods with `auth` set to `none`, FYMS doesn’t pass an account, and the results can be shared by all users. Use `none` for everything that works without signing in.
 
@@ -381,12 +447,13 @@ Cover addresses are saved in the database and must not contain sign-in informati
 | `home`, `charts` | Recommendations and all charts, returned as `sections` |
 | `playlists`, `artists`, `albums`, `tracks` | Playlists, artists, new albums and new songs, with categories in `filters` |
 | `radios` | Radio |
-| `my.liked`, `my.playlists`, `my.albums`, `my.artists`, `my.daily`, `my.recent`, `my.radio` | Personal content of the account. `auth` must be `required`. Only administrators can see it by default |
+| `my.liked`, `my.playlists`, `my.albums`, `my.artists`, `my.daily`, `my.recent`, `my.radio` | Personal content requires `auth: "required"`. Hidden from everyone by default. An administrator can make it visible to themselves or everyone |
 
 | Method | Implement it if | Time limit |
 | --- | --- | --- |
 | `search`, `get`, `children`, `resolve` | `types` isn’t empty and `fillOnly` isn’t set | 8, 10, 10 and 8 seconds |
 | `browse`, `lyrics`, `parseLink` | The matching option is declared | 10, 10 and 8 seconds |
+| `resolveMv` | Declares `mv` | 8 seconds |
 | `searchAll`, `suggest`, `hot`, `getTracks`, `match`, `image` | Optional | 5, 5, 5, 15, 8 and 5 seconds |
 | `favorite`, `isFavorite`, `playlistCreate`, `playlistDelete`, `playlistAdd`, `playlistRemove` | The matching `write` operation is declared | 10 seconds |
 
@@ -395,7 +462,37 @@ Cover addresses are saved in the database and must not contain sign-in informati
 - FYMS first calls `match` with the title, artist and duration, picks the same song from the results, and then calls `lyrics` with its `ref`. Results of `match` must therefore include `artists` and `durationMs`. Songs count as the same only if their durations differ by no more than 3 seconds.
 - For local songs without lyrics, sources are checked in the order set by the administrator. For online songs, these sources are used only if the song’s own source has no lyrics.
 - If you can also provide album covers and artist images, declare `album` and `artist` in `search` and implement `search`.
-- `browse`, `links`, `write` and `perInstance` can’t be declared.
+- `mv`, `browse`, `links`, `write` and `perInstance` can’t be declared.
+
+`ref` is `{ type, id }`, `target` is `{ ref, hint? }`, and an `entity` has at least `ref` and `title`. The table lists `q` and the successful `data`. A question mark marks optional fields. These methods date from 1.2 except `image` (1.3) and `resolveMv` (1.4).
+
+| Method | Parameters | Result |
+| --- | --- | --- |
+| `search` | `{ query, type, limit, cursor? }` | `{ items: entity[], next?, total?, filters?, sorts? }` |
+| `searchAll` | `{ query, limit }` | `{ best?, tracks?, albums?, artists?, playlists? }` |
+| `suggest` | `{ query }` | `{ items: string[] }` |
+| `hot` | `{}` | `{ items: [{ text, note? }] }` |
+| `get` | `target` | `entity` |
+| `getTracks` | `{ items: [{ id, hint? }] }` | `{ items: entity[], missing?: string[] }` |
+| `children` | `{ ref, relation, limit, cursor?, sort?, filters? }` | `{ items: entity[], next?, total?, filters?, sorts? }` |
+| `browse` | `{ node, limit, cursor?, filters? }` | `{ items?, sections?, next?, total?, filters? }` |
+| `resolve` | `{ ref, hint?, tier, exclude? }` | `{ variants: [{ key, tier, label, url }], available?, denied?, hint? }` |
+| `resolveMv` | `{ ref, hint?, height, exclude? }` | `{ variants: [{ key, height, url, label?, codec?, size?, headers?, expiresAt? }], available?, denied? }` |
+| `image` | `{ url }` | `{ url, headers? }` |
+| `lyrics` | `target` | `{ documents: [{ role, lang?, timing, lrc?, lines?, offsetMs? }], instrumental? }` |
+| `match` | `{ items: [{ title, artists, album?, durationMs?, isrc?, aliases? }] }` | `{ results: [{ items: entity[] }] }` |
+| `parseLink` | `{ url, cursor? }` | `{ ref }`, `{ list }`, `null` |
+| `isFavorite` | `{ items: target[] }` | `{ ids: string[] }` |
+| `favorite` | `{ items: target[], on }` | `{ done: string[], failed?, retryAfterMs? }` |
+| `playlistCreate` | `{ title, description? }` | `{ ref }` |
+| `playlistDelete` | `{ ref }` | `null` |
+| `playlistAdd`, `playlistRemove` | `{ ref, items: target[] }` | `{ done: string[], failed?, retryAfterMs? }` |
+
+**Music videos** (1.4)
+
+1. Set `"mv": { "search": true, "auth": "optional" }` in `options`. Include `track` in `types` and leave `fillOnly` off. Adding `mv` to `types`, `search` or `auth` breaks installation on older hosts. `mv.auth` only applies to `resolveMv` and defaults to `none`.
+2. Put the video ID in a track’s `mv`. For `get`, use `{ type: 'mv', id }` to return `title`, `artists`, `cover`, `durationMs`, `releaseDate` and `playCount`. Mark unplayable entries with `access: 'unavailable'`. Use `relation: 'mvs'` for an artist’s `children`. Searches with `type: 'mv'` require `mv.search`.
+3. Playback is off by default. An administrator sets the maximum resolution per source. Within 8 seconds, return variants at or below `height` in descending order, skipping keys in `exclude`. Only H.264 MP4 with `Range` support works. List all resolutions in `available`. If none can play, return empty `variants` and a `denied` reason.
 
 All parameters and results are in the type file, in the types starting with `Music`. When you implement them:
 
@@ -409,7 +506,7 @@ All parameters and results are in the type file, in the types starting with `Mus
 - `variants[].key` must be permanent. The same `key` of a song must always mean the same content, because the cache relies on it. Audio is saved to disk only if `variants[].cache` is `{ "store": "disk", "maxAgeSec": … }`.
 - Use `lines` for word-by-word lyrics. `startMs` of each word counts from the start of the song. For plain lyrics, use `lrc`.
 - If one kind of request is rate limited, save the time it recovers in `store` and throw `rate_limited` with `notAsked: true`, so only this call is affected. Without `notAsked`, the whole configuration is paused and nobody can play anything.
-- Write operations are always started by an administrator. FYMS doesn’t retry them, and neither should the plugin.
+- An administrator initiates writes. Only unsent items marked `later` may be continued.
 
 ### Accounts, `account` version 1
 
@@ -430,7 +527,7 @@ Each configuration signs in to one account, and an administrator does this on th
 | `status` | `{}` | `{ state, profile? }`. `state` is `ok`, `limited` or `expired` |
 | `logout` (optional) | `{}` | `null` |
 
-A sign-in step is `{ step, state?, message?, qr?, form?, pollAfterMs?, expiresAt?, credential?, profile? }`:
+A sign-in step is `{ step, state?, message?, qr?, form?, submit?, action?, pollAfterMs?, expiresAt?, expired?, credential?, profile? }`:
 
 | `step` | Meaning |
 | --- | --- |
@@ -441,8 +538,12 @@ A sign-in step is `{ step, state?, message?, qr?, form?, pollAfterMs?, expiresAt
 | `failed` | Sign-in failed. Explain why in `message` |
 
 - `state` is passed back unchanged in the next `poll`. It’s kept on the server and never sent to the browser. Don’t save it in `store`, because two users may be signing in at the same time.
-- **`credential` can be any JSON object up to 16 KB.** FYMS stores it encrypted. Read it from the global variable `credential` during a call. It’s read-only, and only what `poll` and `refresh` return is saved. If you set `expiresAt` (Unix time in milliseconds), FYMS calls `refresh` when a third of the lifetime is left. To choose the time yourself, set `refreshAfter`.
-- If another method throws `auth_expired`, FYMS refreshes the credential and repeats the call once, with `ctx.attempt` set to 2. Don’t refresh credentials in other methods yourself.
+- `state` is a string of up to 8 KiB. Sign-in lasts up to 15 minutes. Polling defaults to 2 seconds, with `pollAfterMs` clamped to 1000–30000. Return `{ step: 'failed', expired: true, message: 'Expired' }` for an expired QR code. Since 1.5 the page requests a new code automatically.
+- Since 1.7, `submit` sets the primary button label and allows `form: []`. Clicking it sends `input: {}` to `poll`. Automatic polls omit `input`. Hosts without `ctx.host` require at least one field.
+- `action: { key: 'resend', label: 'Retry', waitMs: 60000 }` adds a second button that submits only `{ resend: '1' }`. Maximum wait is 10 minutes. Both labels allow 12 original characters and 30 translated characters. Send verification codes only when `input` is present to avoid duplicate sends on automatic retries.
+- Since 1.6, if a service rotates sign-in data during an ordinary call, return `{ ok: true, data, credential: { ...credential, ...changes } }`. Merge changed fields into the complete credential. FYMS saves only successful calls made with an account, at most once per 10 seconds. It discards stale updates after account changes or refreshes. Profile and refresh times stay unchanged.
+- **`credential` can be any JSON object up to 16 KB.** FYMS stores it encrypted. Read it from the global variable `credential` during a call. It’s read-only. If you set `expiresAt` (Unix time in milliseconds), FYMS calls `refresh` when a third of the lifetime is left. To choose the time yourself, set `refreshAfter`.
+- If another method throws `auth_expired`, FYMS refreshes the credential and repeats the call once, with `ctx.attempt` set to 2. Don’t refresh credentials in other methods yourself. When `resolve` uses `optional` authentication, FYMS can retry playback without the account after refresh fails.
 - **`refresh` may throw `auth_required` only if the service clearly says the credential is no longer valid.** The account is then marked as needing a new sign-in. For network problems, throw `unavailable`, and FYMS tries again in an hour.
 - `ctx.account` is `{ id, scope }`. `id` changes after signing in again, so update anything in `store` that depends on the account.
 - Credentials are hidden in logs and error messages, but don’t print them on purpose.
@@ -451,12 +552,14 @@ A sign-in step is `{ step, state?, message?, qr?, form?, pollAfterMs?, expiresAt
 
 ### `http.fetch(url, options?)`
 
+Use the `catalog` setting in the starter template. Pass `-lan` when debugging the local sample.
+
 ```js
-const response = http.fetch('https://api.example.com/items', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ page: 1 }),
-  bucket: 'api',
+const response = http.fetch(config.catalog, {
+  method: 'GET',
+  headers: { Accept: 'application/json' },
+  bucket: 'default',
+  redirect: 'manual',
   timeoutMs: 10000,
 })
 ```
@@ -469,7 +572,7 @@ Returns `{ status, url, headers, headers_all, cookies, body }` directly, without
 - The default `User-Agent` looks like a regular browser. If a site asks clients to identify themselves, set `User-Agent` in `headers`.
 - `headers` in the response use standard capitalization, such as `response.headers['Content-Type']`.
 - For images and other binary content, use `encoding: 'base64'` for base64 text or `encoding: 'bytes'` for a `Uint8Array`. `body` can be a `Uint8Array` as well. The last two require API 1.2.
-- Redirects are followed by default. When a request is redirected to another site (a different domain or port, or from https to http), only headers that describe the content are sent, such as `Accept`, `User-Agent`, `Range`, `Content-Type` and a `Referer` you set yourself. `Authorization`, `Cookie`, `X-API-Key` and others aren’t. With `redirect: 'manual'`, you get the 3xx response and read `Location` and `Set-Cookie` yourself. Requires API 1.2.
+- Redirects are followed by default. When a request is redirected to another site (a different domain or port, or from https to http), only headers that describe the content are sent, such as `Accept`, `User-Agent`, `Range`, `Content-Type` and a `Referer` you set yourself. `Authorization`, `Cookie`, `X-API-Key` and others aren’t. With `redirect: 'manual'`, you get the 3xx response and read `Location` and `Set-Cookie` yourself. Requires API 1.2. Cross-site 307 or 308 redirects that would resend a body are returned without following them.
 - `bucket` chooses the rate limit bucket. By default, the request waits its turn. With `wait: false`, it throws `rate_limited` right away if it would have to wait.
 
 Errors have a `code` and a `message`, and usually a `reason`:
@@ -486,10 +589,39 @@ Errors have a `code` and a `message`, and usually a `reason`:
 
 You usually don’t need to catch these errors. Let them through, because the message already explains the problem to the user.
 
+### WebSocket
+
+Since 1.5, only `account.start` and `account.poll` can use WebSockets. Set `"ws": true` on an exact host in `permissions.http`. Pass the connection ID in `state`. Hide this sign-in method if `ws` is undefined.
+
+| Call | Result |
+| --- | --- |
+| `ws.open(url, { headers?, protocols?, timeoutMs? }?)` | A string ID. Only `wss` is supported. Connection timeout defaults to 10 seconds |
+| `ws.send(id, data)` | Send a string or `Uint8Array`. Returns a boolean, `false` if disconnected |
+| `ws.receive(id, waitMs?)` | `{ data, closed, reason }`. Reads the oldest string or byte array, or `null` if none. Wait defaults to zero, up to 5000 ms |
+| `ws.close(id)` | Closes the connection and returns nothing |
+
+Each plugin can hold two connections for up to 5 minutes each. Messages are limited to 64 KiB and totals to 1 MiB per direction. Send any application-level heartbeats in `poll`, which may pause in a background tab. The host sends a ping every 25 seconds and disconnects on completion, cancellation, disable or upgrade. A closed connection reports `closed`, `expired`, `too_large` or `gone` in `reason`. Reuse `ok` and `expired` from the offline example. Replace the URL, register both functions in `account` and handle successful replies according to your service protocol.
+
+```js
+function start() {
+  const id = ws.open('wss://push.example.com/login')
+  if (!ws.send(id, 'subscribe')) return expired()
+  return ok({ step: 'waiting', state: id })
+}
+function poll(q) {
+  const reply = ws.receive(q.state, 2000)
+  if (reply.closed || reply.data === 'expired') {
+    ws.close(q.state)
+    return expired()
+  }
+  return ok({ step: 'waiting', state: q.state })
+}
+```
+
 ### `store`
 
 ```js
-store.set('works', list, 3600) // Kept for 1 hour. Without the third argument, it never expires
+store.set('works', [{ id: 1 }], 3600) // Kept for 1 hour. Without the third argument, it never expires
 const list = store.get('works') // null if missing or expired
 store.delete('works')
 ```
@@ -499,10 +631,10 @@ Each configuration has its own storage. Values must be convertible to JSON and c
 ### `html`
 
 ```js
-const page = html.parse(response.body)
+const page = html.parse('<ul class="list"><li><a href="https://example.com/">Rain</a></li></ul>')
 for (const item of page.find('.list > li')) {
   const link = item.first('a')           // null if there is none
-  log(link.text(), link.attr('href'))    // null if the attribute is missing
+  if (link) log(link.text(), link.attr('href'))    // null if the attribute is missing
 }
 ```
 
@@ -514,6 +646,7 @@ There’s no XML parser. You can use `html.parse` for simple XML, but first repl
 
 | Function | Description |
 | --- | --- |
+| `fyms.t(code, text, values?)` | Returns a localized string. See [Localization](#localization). Requires API 1.8 |
 | `log(...)` | Writes to the plugin’s log. Up to 200 lines per call, 4 KB each |
 | `url.queryEscape(text)` | Encodes the value of a query parameter |
 | `url.resolve(base, href)` | Turns a relative address into a full one |
@@ -536,5 +669,5 @@ Built-in JavaScript objects such as `JSON`, `Date`, `RegExp`, `Map` and `Promise
 
 - `main.js` runs from the start for every call, and variables aren’t kept between calls. Put anything you need later in `store`.
 - `JSON.parse` supports up to 10,000 levels of nesting. Beyond that, it throws `SyntaxError`.
-- Memory is limited to 128 MB. Results can be up to 8 MB, so return large data in pages.
+- Linux subprocesses default to 128 MiB. Windows and macOS run plugins in the main process without equivalent memory isolation. A result can be at most 8 MiB.
 - A plugin that crashes 3 times within an hour, including by running out of memory, is disabled automatically.
