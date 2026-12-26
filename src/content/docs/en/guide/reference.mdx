@@ -2,6 +2,7 @@
 title: Configuration reference
 description: Find admin settings, see where data is stored, and look up environment variables, media mounts, external databases, health checks and multiple nodes.
 ---
+import Shot from '../../../../components/Shot.astro'
 
 Most settings are in the admin pages. Environment variables, mounts and the database are set in `docker-compose.yml`. Run `docker compose up -d --wait` afterwards to apply changes to that file.
 
@@ -12,6 +13,8 @@ Server settings are all under **Settings**, in the **System** group of the admin
 - **Search**: On the **Settings** home page, enter the name of a setting, its old menu name or a keyword such as “poster” or “limit”. Selecting a result opens the page and takes you to the setting. On any admin page, press `Ctrl` + `K` (`Command` + `K` on macOS) to search pages and settings.
 - **Save**: After you change something, the bottom of the page shows the number of unsaved changes. Select **View changes** to compare the old and new values, **Save changes** to apply them, or **Discard** to undo them.
 - **Several administrators**: If someone else has just changed the same group of settings, the page tells you. Select **Reload** and check before you save.
+
+<Shot name="doc-settings" alt="Searching for poster on the settings home page, with matching settings and the page each one is on" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
 
 After you upgrade from an earlier version, old settings URLs redirect to the new pages, so your bookmarks keep working.
 
