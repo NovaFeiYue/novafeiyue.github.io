@@ -74,7 +74,7 @@ Released December 27, 2026
 
 - If a drive or cloud storage went offline and left an empty folder behind, a scan deleted the whole library along with favorites and watch progress. FYMS now holds off until the files are back or an administrator confirms.
 - Restoring a backup erased library items, watch history and favorites.
-- Season folders with Chinese numerals got the wrong season number, such as `第三季` (season 3) coming before `第二季` (season 2). Chinese episode numbers weren’t recognized.
+- Season folders with Chinese numerals got the wrong season number, so season 3 could come before season 2. Episode numbers in Chinese numerals weren’t recognized.
 - Different videos with the same ID but different dates were combined into one title.
 - If one of a pair of IDX and SUB subtitle files was missing, the scan of the whole library failed.
 - `._` files created by macOS kept the whole folder from being imported.

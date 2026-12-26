@@ -1,6 +1,6 @@
 ---
 title: Configuration reference
-description: Where to find admin settings, where data is stored, environment variables, media mounts and write access, external databases, health checks and running multiple nodes.
+description: Find admin settings, see where data is stored, and look up environment variables, media mounts, external databases, health checks and multiple nodes.
 ---
 
 Most settings are in the admin pages. Environment variables, mounts and the database are set in `docker-compose.yml`. Run `docker compose up -d --wait` afterwards to apply changes to that file.
