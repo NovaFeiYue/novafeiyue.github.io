@@ -60,8 +60,8 @@ The built-in **Add Container** form can’t import Compose. In **Apps**, install
 
 1. Check that `db`, `redis` and `fyms` are healthy. For a terminal-only installation, run `docker compose up -d --wait` followed by `docker compose ps` in the project folder. For an existing GUI deployment, check `docker compose ps` first. If the list is empty, locate the original project before running any other commands.
 2. On the same LAN, open `http://192.168.1.20:8961` using the NAS IP and the left port. Enter the `setup_token` value, a username and an administrator password of at least 12 characters. Select **Create administrator**.
-3. The template pins `%fyms-image%:v1.10.0`, which has a Chinese interface. In the admin area, open **Libraries → Libraries → Add library**. Enter a name, choose **Movies** and enter `/mnt/movies` under **Path**. Select **Add** beside the path, then **Add** at the bottom of the dialog.
-4. Open **Libraries → Scanning** and select **Scan all libraries**. When it finishes, open the movie on the home page and select **Play**. If your version offers **Add and scan**, follow [First-time setup](../first-run/).
+3. The template pins `%fyms-image%:v1.11.0`. In the admin area, open **Libraries → Libraries** and select **Add library**. Enter a name, choose **Movies**, enter `/mnt/movies` under **Folders** and select **Add and scan**.
+4. When the movie appears on the home page, open it and select **Play**. Then continue with scraping and users in [First-time setup](../first-run/#2-turn-on-automatic-scraping).
 
 All three containers use `unless-stopped`. Enable Docker at boot to bring running containers back after a restart. Start manually stopped containers yourself. Before a NAS system update, back up the project. Afterwards, check the shares, Docker, plugins and container health, then play a movie.
 

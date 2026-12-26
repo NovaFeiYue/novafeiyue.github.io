@@ -14,7 +14,7 @@ The **Monitoring** section in admin shows live status, playback statistics, task
 
 Administrators can pause, stop or resume other users’ playback and send messages that appear on their screen.
 
-This is off by default. Turn on remote control under **Access & security → Users**, and buttons appear next to the sessions on the **Live** page.
+This is off by default. Turn on **Remote control** under **Settings → Playback and danmaku**, and buttons appear next to the sessions on the **Live** page.
 
 <Shot name="doc-live" alt="The session list. Infuse can’t be controlled, while the web player can be paused, stopped and messaged" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
 
@@ -31,7 +31,7 @@ A client can be controlled only while it has a WebSocket connection to FYMS. The
 
 Play time is based on the progress clients report. Some players report less often, so the figures can be lower than the actual time.
 
-Request details are kept for 7 days and daily statistics for 90 days by default. Change this under **Access & security → Access limits → Data retention**.
+Request details are kept for 7 days and daily statistics for 90 days by default. Change this under **Settings → Retention & backup plans**.
 
 ## Tasks and logs
 
@@ -43,7 +43,7 @@ To investigate a problem, set `FYMS_FILE_LOG_LEVEL` to `debug` in `docker-compos
 
 ## Outgoing notifications
 
-FYMS can send an HTTP request to an address you choose when a title is added, playback starts, a backup fails and so on. Go to **System → Server settings → Webhook → Outgoing notifications**, enter a name and target URL, choose the events and select **Create subscription**. Then select **Test** to make sure it arrives.
+FYMS can send an HTTP request to an address you choose when a title is added, playback starts, a backup fails and so on. Go to **Settings → Notifications & webhooks**, select **New subscription** under **Outgoing notifications**, enter a name and target URL, choose the events and select **Create subscription**. Then select **Test** to make sure it arrives.
 
 | Group | Events |
 | --- | --- |
@@ -52,4 +52,6 @@ FYMS can send an HTTP request to an address you choose when a title is added, pl
 | Playback | Started, paused, resumed, stopped |
 | System | Backups are failing or overdue |
 
-Requests are JSON in the same format as Emby notifications. **Sample payload** at the bottom of the page shows an example of each event.
+Requests are JSON in the same format as Emby notifications. **Sample payload** on the same page shows an example of each event.
+
+To let the receiver confirm that a notification came from your server, generate a signing secret for the subscription. See [Webhooks](../../api/webhooks/#check-where-it-came-from) for how to verify it.

@@ -9,7 +9,7 @@ After [installing FYMS](../install/), sign in as the administrator, select your 
 ## 1. Add a library
 
 1. Go to **Libraries → Libraries** and select **Add library**.
-2. Enter a name and choose a type: **Movies**, **TV shows** or **Mixed**. Separate libraries for movies and TV shows are identified more accurately.
+2. Enter a name and choose a type: **Movies**, **TV shows** or **Mixed**. Separate libraries for movies and TV shows are identified more accurately. Leave **File monitoring** and **Local NFO and images** as they are.
 3. Under **Folders**, enter the path inside the container. If you followed the installation steps, `/srv/media/movies` on the host is `/mnt/movies` in the container. If you’re not sure, select **Browse** and pick the folder.
 4. Select **Add and scan**.
 
@@ -23,13 +23,13 @@ Music goes in a separate [music library](../../guide/music-library/).
 
 If your media folders already contain NFO files and posters, FYMS uses them and you can skip this step.
 
-Otherwise, go to **Metadata → Scraping settings**:
+Otherwise, select **Settings** under **System** in the admin sidebar:
 
-1. Under **Sources & credentials**, enter a TMDB API key. You can get one for free at [themoviedb.org](https://www.themoviedb.org/). FYMS also works without a key, using Douban and Bangumi, whose metadata is in Chinese.
-2. Under **Basics**, set the TMDB language, turn on **Auto-scrape** and select **Save**.
-3. Go to **Metadata → Scraping board** and select **Identify all** to get posters and overviews for the titles you just scanned.
+1. Open **Sources & priority**, enter a TMDB API key under **Credentials** and select **Save changes** at the bottom of the page. You can get a key for free at [themoviedb.org](https://www.themoviedb.org/). FYMS also works without one, using Douban and Bangumi, whose metadata is in Chinese.
+2. Open **Scraping rules**, set the TMDB language, turn on **Auto-scrape** and select **Save changes**.
+3. Select **Back to admin** in the top left corner, then go to **Metadata → Scraping board** and select **Identify all** to get posters and overviews for the titles you just scanned.
 
-See [Metadata](../../guide/metadata/) for more options.
+See [Metadata](../../guide/metadata/) for more options. If you can’t find a setting, [search for it](../../guide/reference/#admin-settings).
 
 ## 3. Test playback
 

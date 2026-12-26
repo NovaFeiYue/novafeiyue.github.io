@@ -4,7 +4,7 @@ description: 生成仓库索引并发布到静态网站，让用户在插件页�
 editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/repository.md
 ---
 
-插件仓库由索引文件 `index.json` 和安装包组成，放在任何静态文件服务上都可以，例如 GitHub Pages、对象存储或自己的网站。用户在「系统 → 插件 → 仓库」中添加索引的地址后，「发现」中会列出仓库中的插件，有新版本时也会收到提示。
+插件仓库由索引文件 `index.json` 和安装包组成，放在任何静态文件服务上都可以，例如 GitHub Pages、对象存储或自己的网站。用户在「设置 → 插件与仓库」中添加索引的地址后，「发现」中会列出仓库中的插件，有新版本时也会收到提示。
 
 ## 生成索引
 

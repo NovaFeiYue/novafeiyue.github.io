@@ -148,7 +148,7 @@ What to do next depends on the extension point:
 | Extension point | After installation |
 | --- | --- |
 | `danmaku` | Nothing else to set. Sources are checked in the order their configurations were added |
-| `metadata` | Enabled automatically and placed last among similar sources. Change the order under **Metadata → Scraping settings** |
+| `metadata` | Enabled automatically and placed last among similar sources. Change the order under **Settings → Sources & priority** |
 | `backup.target` | Choose it when you create a cloud backup under **System → Maintenance → Backup & restore** |
 | `source` | Add a site under **Online media → Sites** and choose the plugin’s name as the type |
 

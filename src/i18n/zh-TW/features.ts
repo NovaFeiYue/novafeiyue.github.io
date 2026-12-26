@@ -144,7 +144,7 @@ export const features: Copy['features'] = {
       facts: [
         ['Infuse', '支援影片，不支援音樂'],
         ['Yamby', '支援影片、音樂和歌詞'],
-        ['音樂 App', '預設不允許連線，由管理員在「App 與用戶端」中開啟'],
+        ['音樂 App', '預設不允許連線，由管理員在「設定 → 音樂設定」中開啟'],
         ['音樂 App 的密碼', '在網頁中產生，不使用登入密碼。可以為每台裝置單獨產生和撤銷'],
         ['外部播放器', '支援 PotPlayer、VLC、Infuse、IINA、nPlayer 和 MX Player'],
         ['不支援的功能', '影片轉碼、電視直播和 Emby 的外掛'],

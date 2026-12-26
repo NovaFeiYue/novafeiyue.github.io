@@ -6,6 +6,115 @@ tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 
 For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up the database before every upgrade.
 
+## 1.11.0
+
+Released December 27, 2026
+
+### New features
+
+**Interface and settings**
+
+- The website is available in Simplified Chinese, Traditional Chinese and English. It follows the browser’s language, and each user can switch in the avatar menu. Built-in library names in players and notifications use the **Server language** set by an administrator.
+- Admin settings are now all under **System → Settings**, in six groups. You can search them by name, old menu name or keyword, and review your changes before saving.
+- The library list has search, filters and bulk show, hide and scan. Each library has its own settings page.
+- The main site has a light theme. You can install the website as an app.
+
+**Music**
+
+- Music libraries for your own files, with tags, single-file CUE albums, word-by-word lyrics and support for cloud storage.
+- Play music on the website, with playlists, smart playlists, internet radio, listening stats and scrobbling to ListenBrainz and Last.fm.
+- Music apps that support Subsonic or Navidrome can connect to FYMS. Off by default.
+- Plugins connect to your own Navidrome, Jellyfin and similar music servers.
+
+**Plugins**
+
+- A plugin system. Install official plugins, third-party plugins and plugin repositories under **System → Plugins**, without restarting.
+- Douban, Bangumi, TVDB and Fanart are now plugins and can be updated separately.
+- New plugins for danmaku, WebDAV backup storage and AI models.
+
+**Playback**
+
+- The web player supports chapters and skipping intros and credits.
+- Danmaku (scrolling comments), also in third-party players.
+- Video downloads. Off by default.
+- Administrators can pause or stop playback remotely and send messages to the screen. Off by default.
+- Add several server addresses in the admin pages, and players such as SenPlayer, Rex and Hills can switch between them.
+- The official Emby web app can connect to FYMS directly.
+
+**Lists and home page**
+
+- Smart lists that update themselves by genre, region, year, rating and other conditions.
+- Filter movies and TV shows by genre, region, year, rating and actor, and save the result as a list.
+- **Recommended for you** and **Because you watched** on the home page. Off by default.
+- With the AI plugin, translate foreign-language overviews into Simplified Chinese, or describe a smart list in one sentence.
+
+**Administration**
+
+- Cloud backup: scheduled, encrypted backups to cloud storage or a NAS, with an alert when a backup fails or hasn’t succeeded for 24 hours after it was due.
+- Backups can include accounts, scraping keys, watch history and plugin settings. Before restoring, FYMS lists what will change.
+- Users can change their own password on the website. On for new installations, off after an upgrade.
+- Notification subscriptions can have a signing secret, so the receiver can check where a request came from. Backup problems can trigger notifications too.
+- **Sync & health** for online media shows how many of the last 50 streams each site served, and why the others failed.
+- **Settings → Network & real IP** shows the IP address FYMS sees and the proxies in between, and points out likely mistakes.
+- **Settings → About & licenses** lists all third-party components with their license texts. It works offline.
+- An [API reference](../api/reference/) for people who write players and scripts.
+
+### Improvements
+
+- Without a TMDB key, FYMS identifies titles with Douban and Bangumi. When you add a key, it fills in what’s missing.
+- When scraped metadata is saved to the media folder, NFO files and images from other tools are no longer overwritten. You can set a library to use only FYMS’s own results.
+- Similar titles are ranked by what they have in common, such as cast, series, studio and genre, instead of being picked at random.
+- A movie split into parts is marked as watched only after you finish every part. When you finish one, **Continue watching** points to the next.
+- Genres that mean the same thing in Chinese and English are combined.
+- Lists on the website use their own order by default instead of sorting by name.
+- Scanning is much faster when one folder contains a large number of movies.
+- When a source for an online title fails, FYMS tries other sources for the same episode and sends fewer repeated requests.
+
+### Bug fixes
+
+- If a drive or cloud storage went offline and left an empty folder behind, a scan deleted the whole library along with favorites and watch progress. FYMS now holds off until the files are back or an administrator confirms.
+- Restoring a backup erased library items, watch history and favorites.
+- Season folders with Chinese numerals got the wrong season number, such as `第三季` (season 3) coming before `第二季` (season 2). Chinese episode numbers weren’t recognized.
+- Different videos with the same ID but different dates were combined into one title.
+- If one of a pair of IDX and SUB subtitle files was missing, the scan of the whole library failed.
+- `._` files created by macOS kept the whole folder from being imported.
+- When a movie existed in two libraries, users could see the version in a library they didn’t have access to.
+- Genres and tags were lost when an NFO file or scraped metadata was saved again.
+- Filtering by favorites returned all titles in some clients.
+
+### Upgrade notes
+
+**The upgrade itself**
+
+- The first start runs 57 database updates, up to number 243. The website isn’t available until they finish. Don’t force the container to stop. FYMS then builds indexes in the background, so with large libraries some pages are slow the first time.
+- To go back to 1.10.0, restore the database backup you made before upgrading.
+- If you run several nodes, upgrade all of them to this version. If you use plugins, `FYMS_PLUGIN_SECRET_KEY` must be the same on every node.
+- The image is now `%fyms-image%`. The old address, `%fyms-old-image%`, is still updated, so you can upgrade without changing it.
+
+**Settings and interface**
+
+- Most settings have moved. Old URLs redirect, so your bookmarks keep working. If you can’t find a setting, search for its old menu name on the **Settings** home page.
+- The website follows the browser’s language, so people with an English browser see English after the upgrade. They can change it under **Language** in the avatar menu.
+- The Bangumi and Douban plugins are installed automatically, and so are TVDB and Fanart if you had entered their keys. Keys, proxies and on/off states are kept. From now on, change them under **System → Plugins**. The old settings are deleted after 30 days.
+- FYMS no longer downloads posters and avatars from local network addresses by default. If your image host is on your own network, turn on **Allow images from the local network** under **Settings → Search & images**.
+
+**Libraries**
+
+- Scan your libraries after upgrading to correct wrong Chinese season numbers. Favorites and watch progress are kept. If season or episode numbers conflict, FYMS keeps the existing items and writes the reason to the log.
+- Existing titles have no region. Go to **Metadata → Probe & backfill → Backfill** and select **Start backfill** under **Backfill regions**.
+
+**Downloads**
+
+- Video downloads are off by default. Turn on **Allow video downloads** under **Settings → Playback and danmaku**, and **Download content** in the user’s permissions.
+- Offline downloads in music apps are a separate setting. By default everyone can download, whatever **Download content** says for that user. Under **Settings → Music settings**, you can change **Offline downloads in music apps** to **Use user download permissions** or **Off**.
+- If you use a gateway, upgrade it before you turn on video downloads or music app connections.
+
+**API**
+
+- Requests from regular users no longer return server paths, data directories or node details. This includes `Locations` in `/Library/VirtualFolders`, the directories in `/System/Info` and `Path` for external subtitles. Administrators and API keys aren’t affected.
+- Getting similar titles requires signing in. `/Tags` returns only tags the user can see.
+- The `group_items` field of notification subscriptions is gone. It never did anything. Programs that still send it won’t get an error.
+
 ## 1.10.0
 
 Released December 23, 2026

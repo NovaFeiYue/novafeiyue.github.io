@@ -77,15 +77,16 @@ Some players put the access token in the URL, and it ends up in the proxy’s ac
 
 Behind a reverse proxy, FYMS reads the visitor’s real IP address from a request header. If this is wrong, all visitors look like the same IP, and limits and bans by IP affect everyone.
 
-Go to **Access & security → Access limits → Real IP** and check that **Your IP as FYMS sees it** matches your actual address.
+Go to **Settings → Network & real IP** and check that **Your IP as FYMS sees it** matches your actual address.
 
 | Setting | Default | Description |
 | --- | --- | --- |
+| Read the real IP from trusted proxies | On | When off, FYMS uses the address that connects to it directly |
 | Real IP header | `X-Forwarded-For` | Must match the header your proxy sends |
 | Trusted proxies | Empty | If empty, FYMS trusts the host and private networks, including the Docker bridge. If set, it trusts only the IPs or CIDR ranges you list |
 
-You usually don’t need to change anything if the proxy runs on the same host or private network as FYMS. If the page shows the proxy’s IP address, add it to the trusted proxies and save.
+You usually don’t need to change anything if the proxy runs on the same host or private network as FYMS. If the page shows the proxy’s IP address, add it under **Trusted proxies** and select **Save changes**. If you’ve listed trusted proxies and the current one isn’t among them, the page offers a button to trust it and save. Only trust proxies you run yourself.
 
 ## Server addresses for players
 
-If you use different addresses at home and away, go to **System → Server settings → Playback → Server addresses**, select **Add address** and enter all of them. Players such as SenPlayer, Rex and Hills read this list after sign-in and let you switch between them. Every signed-in user can see these addresses.
+If you use different addresses at home and away, go to **Settings → Service & branding**, select **Add address** under **Server addresses**, enter all of them and save. Players such as SenPlayer, Rex and Hills read this list after sign-in and let you switch between them. Every signed-in user can see these addresses.

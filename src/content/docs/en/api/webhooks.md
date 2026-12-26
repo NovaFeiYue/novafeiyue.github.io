@@ -3,7 +3,7 @@ title: Webhook notifications
 description: Subscribe to events, the request format, retries, and how to check that a request came from your server.
 ---
 
-FYMS sends a POST request to an address you choose when a title is added, someone plays something or a backup fails. Create subscriptions under **System → Server settings → Webhook → Outgoing notifications**, or through the API. Both need administrator access.
+FYMS sends a POST request to an address you choose when a title is added, someone plays something or a backup fails. Create subscriptions under **Outgoing notifications** in **Settings → Notifications & webhooks**, or through the API. Both need administrator access.
 
 ## Events
 

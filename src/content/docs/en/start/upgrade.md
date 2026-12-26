@@ -7,7 +7,7 @@ You upgrade FYMS by hand on the host: back up the database, pull the new image a
 
 ## Check for a new version
 
-Go to **System → Maintenance → Updates** and select **Check for updates**. The page shows your version and the latest one.
+Go to **System → Maintenance → Updates** and select **Check for updates**. The page shows your version and the latest one. To check for stable or nightly builds, change **Update channel** under **Settings → Retention & backup plans**.
 
 Before you upgrade, read the upgrade notes for each version in the [changelog](../../changelog/).
 

@@ -10,15 +10,17 @@ Metadata is everything FYMS knows about a title: name, overview, poster, backdro
 
 Automatic scraping is off by default. If your titles don’t have NFO files, turn it on:
 
-1. Go to **Metadata → Scraping settings → Sources & credentials**, enter a TMDB API key, select **Test** to check it, then save. You can get a key for free at [themoviedb.org](https://www.themoviedb.org/).
-2. Under **Basics**, turn on **Auto-scrape** and save. From now on, FYMS gets metadata for unidentified titles after every scan, including titles you imported earlier.
+1. Go to **Settings → Sources & priority**, enter a TMDB API key under **Credentials** and select **Save changes**. Then select **Test** next to TMDB under **Sources** to check it. You can get a key for free at [themoviedb.org](https://www.themoviedb.org/).
+2. Go to **Settings → Scraping rules**, turn on **Auto-scrape** and save. From now on, FYMS gets metadata for unidentified titles after every scan, including titles you imported earlier.
 3. If you don’t want to wait for the next scan, go to **Metadata → Scraping board** and select **Identify all**.
 
 A TMDB key isn’t required. Without one, FYMS uses Douban and Bangumi. Their metadata is in Chinese, with fewer episode details and images. If you add a key later, the missing details are filled in automatically.
 
-<Shot name="doc-sources" alt="Sources and credentials, listing TMDB, Bangumi and Douban, with a field for the TMDB API key" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
+<Shot name="doc-sources" alt="Sources and priority, listing TMDB, Bangumi and Douban, with a field for the TMDB API key" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
 
 ### Basic settings
+
+These are under **Settings → Scraping rules**:
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -26,6 +28,9 @@ A TMDB key isn’t required. Without one, FYMS uses Douban and Bangumi. Their me
 | Save to | Database and server folder | Results are kept in FYMS’s data directory. **Media folder** and **Both** also write NFO files and images next to your videos, which requires [write access](../reference/#writing-to-media-folders) |
 | Auto-scrape | Off | Scrapes unidentified titles after each scan |
 | Adult content filter | On | Ignores matches marked as adult content |
+| Strictness | Balanced (recommended) | **Strict** accepts only high-confidence matches and leaves the rest for you to confirm. **Lenient** accepts more, with more mistakes |
+
+To choose where episode covers and actor photos come from, go to **Settings → Backfill and actor photos**.
 
 ## Sources
 
@@ -39,17 +44,19 @@ A TMDB key isn’t required. Without one, FYMS uses Douban and Bangumi. Their me
 
 Douban and Bangumi are plugins installed with FYMS. Install TVDB and Fanart from **System → Plugins → Discover**.
 
-FYMS checks sources in order and moves on to the next when one has no result or fails. This is the default order. Change it under **Sources & credentials**:
+FYMS checks sources in order and moves on to the next when one has no result or fails. This is the default order. Change it under **Source order by type** in **Settings → Sources & priority**:
 
 - Movies: TMDB, Douban
 - TV shows: TMDB, Douban, TVDB
 - Anime: TMDB, Bangumi, Douban
 
-Under **Field priority**, choose which source to use for the title, overview, rating and other fields. To use different settings for one library, go to **Per-library overrides**.
+Under **Field priority** on the same page, choose which source to use for the title, overview, rating and other fields.
+
+To use different settings for one library, open its settings page, turn off **Global default** under **Scraping overrides** and change what you need. **Per-library overrides** in **Settings → Scraping rules** shows what each library changes and links to its settings page.
 
 ### Using a proxy
 
-If you can’t reach a source directly, set a proxy just for it. HTTP, HTTPS and SOCKS5 are supported. Set the TMDB proxy under **Sources & credentials**, and the others in each plugin’s settings.
+If you can’t reach a source directly, set a proxy just for it. HTTP, HTTPS and SOCKS5 are supported. Set the TMDB proxy under **Settings → Sources & priority**, and the others in each plugin’s settings.
 
 ## Local NFO files and images
 
@@ -70,8 +77,8 @@ By default, automatic scraping doesn’t touch these files. If a title has an NF
 
 To use FYMS’s own results for a whole library:
 
-1. Go to **Libraries → Libraries**, open the library’s settings and change **Local NFO and images** to **Ignore them, only use FYMS scraping**.
-2. Select **Scrape existing titles again**. Changing the setting alone doesn’t affect titles already in the library.
+1. Go to **Libraries → Libraries**, open the library’s settings page, change **Local NFO and images** to **Ignore them, only use FYMS scraping** and select **Save changes**.
+2. Select **Scrape existing titles again**, then **Start**. Changing the setting alone doesn’t affect titles already in the library.
 
 If results are saved to the media folder, scraping replaces the NFO files and images there and keeps the originals with a `.bak` extension. Titles with no result keep the metadata they have.
 
@@ -96,7 +103,7 @@ Titles FYMS couldn’t match with confidence are listed under **Metadata → Nee
 - **Failed**: Nothing was found, or the request failed. Search by hand under **Diagnose**, or check that the folder name has the right title and year.
 - **Retrying**: The source is unavailable for now. FYMS tries again automatically.
 
-If the same kind of title keeps getting matched wrongly, [put the ID in the folder name](../libraries/#metadata-ids-in-folder-names) or set the strictness to **Strict** under **Sources & credentials**.
+If the same kind of title keeps getting matched wrongly, [put the ID in the folder name](../libraries/#metadata-ids-in-folder-names) or set **Strictness** to **Strict** under **Settings → Scraping rules**.
 
 ## Follow the progress
 
@@ -112,7 +119,7 @@ If the same kind of title keeps getting matched wrongly, [put the ID in the fold
 | TMDB rejects the key | Check the key, correct it and select **Test** |
 | A source times out | The host can’t reach that site. Set a proxy for it |
 | Douban is often cooling down | Douban limits how often it can be used. It recovers after a while. With a TMDB key, FYMS needs Douban less |
-| Images linked in NFO files don’t download | FYMS doesn’t download images from local network addresses by default. If your image host is on your own network, turn on **Allow images from the local network** under **System → Server settings → Images** |
+| Images linked in NFO files don’t download | FYMS doesn’t download images from local network addresses by default. If your image host is on your own network, turn on **Allow images from the local network** under **Settings → Search & images** |
 
 ## Regions and genres
 

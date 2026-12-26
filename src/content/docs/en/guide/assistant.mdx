@@ -16,13 +16,13 @@ Both are off by default. If you don’t use them, nothing is sent anywhere.
 1. Go to **System → Plugins → Discover** and install the OpenAI-compatible AI plugin.
 2. Enter the API address, key and model name. It works with cloud services that offer an OpenAI-compatible API and with your own Ollama, vLLM or LM Studio. If the service is on your local network, turn on **Allow local network access** under **Permissions**.
 3. Select **Test connection**. This sends one request to the model and uses a few tokens.
-4. Go to **System → Server settings → AI** and set the **Daily limit** in tokens. The default is 500,000, and 0 means unlimited.
+4. Go to **Settings → AI features** and set the **Daily limit** in tokens. The default is 500,000, and 0 means unlimited. Translation and other background tasks use at most 80% of it.
 
 Cloud services charge you directly. If you enter prices in the plugin, FYMS estimates the cost, but the provider’s bill is what counts.
 
 ## Translate overviews
 
-Go to **System → Server settings → AI** and turn on **Overview translation** for the libraries you want. FYMS translates foreign-language overviews into Simplified Chinese and shows the translation on the website and in players. Other target languages aren’t available yet.
+Go to **Settings → AI features**, turn on **Overview translation** for the libraries you want and select **Save changes**. FYMS translates foreign-language overviews into Simplified Chinese and shows the translation on the website and in players. Other target languages aren’t available yet.
 
 - Only new titles are translated. For titles already in the library, select **Translate existing**.
 - The original text is kept. Select **Restore original** on a title’s management page to bring it back.

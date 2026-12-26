@@ -1,6 +1,6 @@
 ---
 title: Libraries and folder structure
-description: Add libraries, name movies and TV shows, check supported formats, set up file monitoring and scans, and see what happens when files are deleted.
+description: Add and manage libraries, name movies and TV shows, check supported formats, set up file monitoring and scans, and see what happens when files are deleted.
 ---
 import Shot from '../../../../components/Shot.astro'
 
@@ -17,12 +17,37 @@ Go to **Libraries → Libraries** and select **Add library**.
 | Name | Shown on the home page and in players |
 | Type | **Movies**, **TV shows**, **Mixed** or **Music**. Separate libraries for movies and TV shows are identified more accurately. **Music** takes you to [adding a music library](../music-library/) |
 | File monitoring | Detects added, deleted and renamed files. On by default |
-| Local NFO and images | **Prefer local files** by default. See [Metadata](../metadata/#local-nfo-files-and-images) |
+| Local NFO and images | **Use them first (default)**. See [Metadata](../metadata/#local-nfo-files-and-images) |
 | Folders | Paths inside the container, such as `/mnt/movies`. Select **Browse** to pick a folder, or **Add another** for more than one |
 
 Select **Add and scan** to start the first scan. Titles appear on the home page as they’re found.
 
 If **Browse** doesn’t show your folder, it isn’t mounted in the container. See [Mounting several media folders](../reference/#mounting-several-media-folders).
+
+## Manage libraries
+
+**Libraries → Libraries** lists all your libraries. **Settings → Libraries** opens the same page.
+
+### Find libraries and change several at once
+
+Search by name or path, or filter by type and status, for example to see only libraries with **Monitoring off** or **Hidden from viewers**. Switch between **Cover grid** and **List** in the top right corner. With more than 20 libraries, the list is the default.
+
+In the list, tick several libraries and select **Show selected**, **Hide selected** or **Scan selected**. A hidden library doesn’t appear to viewers but is still scanned and scraped. When no filter is active, drag libraries to reorder them.
+
+### Settings for one library
+
+Select a library’s cover, or **Settings** in the list, to open its settings page.
+
+| Section | What’s in it |
+| --- | --- |
+| Basics | Cover, name, content type and whether viewers see it |
+| Media folders | Add and remove folders |
+| Scanning & monitoring | File monitoring for this library and its current state |
+| Local NFO and images | Whether to use the NFO files and images in your media folders |
+| Scraping overrides | Sources, order and match threshold for this library only |
+| Delete library | Removes only the records in FYMS. The files on disk stay where they are |
+
+**Scan this library now** and **Force rescan** are in the top right corner. The settings page of a music library has read speed and cover options instead of scraping.
 
 ## Folder structure
 
@@ -118,7 +143,7 @@ An STRM file is a text file. Its first line is the actual location of the video:
 
 ## Scanning and file monitoring
 
-Scan settings are under **Libraries → Scanning**. Select **Save scan settings** after making changes.
+Scan settings are under **Settings → Scanning & watch** and apply to all libraries. Select **Save changes** at the bottom of the page after making changes.
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -141,7 +166,8 @@ Walking through a large cloud drive takes a long time. For those, set the interv
 ### Manual scans
 
 - **All libraries**: Go to **Libraries → Scanning** and select **Scan all libraries**.
-- **One library**: Go to **Libraries → Libraries**, open the library’s settings and select **Scan this library now**.
+- **One library**: Go to **Libraries → Libraries**, open the library’s settings page and select **Scan this library now**.
+- **Several libraries**: Go to **Libraries → Libraries**, tick them in the list and select **Scan selected**.
 
 ### Replacing a file with the same name
 
@@ -161,14 +187,18 @@ Mount the storage and scan again, and everything returns to normal, including fa
 
 <Shot name="doc-holds" alt="Deletions to confirm, showing that 16 titles in /mnt/movies are missing" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
 
-**Delete this library** in a library’s settings removes only the records in FYMS. The files on disk stay where they are.
+**Delete this library** on a library’s settings page removes only the records in FYMS. The files on disk stay where they are.
 
 ## Import filters
 
-To keep certain titles out of the library, go to **Libraries → Scanning → Import filter** and select **Add rule**. Enter the keywords, the fields to match (title, original title or overview) and the libraries the rule applies to.
+To keep certain titles out of the library, go to **Settings → Scanning & watch** and select **Add rule** under **Ingest filter rules**. Enter the keywords, the fields to match (title, original title or overview) and the libraries the rule applies to.
 
-Rules check the contents of NFO files, so once a rule is on, new titles in those libraries aren’t imported until their NFO file can be read. Blocked titles are listed under **Blocked items**, where **Allow** lets one through. For titles already in the library, use **Test this rule** to see what it matches before you decide to remove anything.
+Rules check the contents of NFO files, so once a rule is on, new titles in those libraries aren’t imported until their NFO file can be read. Blocked titles are listed under **Libraries → Scanning → Blocked items**, where **Allow** lets one through. For titles already in the library, use **Test this rule** to see what it matches before you decide to remove anything.
 
 ## Online media
 
 FYMS can also connect to online sites through plugins or custom rules. Go to **Libraries → Online media** and select **Add site**. FYMS doesn’t come with any sites. The content is provided by the site, and it’s up to you to make sure you’re allowed to watch it.
+
+The sync interval, whether online media appears in Emby clients, and import notifications are under **Settings → Online media settings**.
+
+If titles from a site often fail to play, go to **Libraries → Online media → Sync & health** and check **Streams served (last 50 here)**. It covers the last 50 playback requests and lists the reasons for failures, such as **Access denied**, **Domain not found** or **Media missing**. The count starts over when FYMS restarts.

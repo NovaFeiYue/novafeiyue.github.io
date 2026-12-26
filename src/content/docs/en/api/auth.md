@@ -35,7 +35,7 @@ Go to **Access & security → Keys & AI → API keys**, select **New API key** a
 
 Use a read-only key for programs that only read data. It can still see usernames, playback history and file paths, so delete it right away if it leaks.
 
-Changing your own password and opening the live connection only accept a user token. API keys can’t fetch video or audio unless **Let API keys stream media** is on.
+Changing your own password and opening the live connection only accept a user token. API keys can’t fetch video or audio unless **Let API keys stream media** is on under **Settings → Accounts & access limits**.
 
 ## 401 and 403
 
@@ -50,4 +50,4 @@ Don’t keep retrying with the same token after a 401.
 
 ## App passwords for music apps
 
-The OpenSubsonic and Navidrome endpoints use neither of these. In the web app, people create a separate password for each device under **Music → Connect a music app**.
+The OpenSubsonic and Navidrome endpoints use neither of these. In the web app, people create a separate password for each device under **Music → Connect music apps**.

@@ -145,7 +145,7 @@ export const features: Copy['features'] = {
       facts: [
         ['Infuse', 'Plays video, not music'],
         ['Yamby', 'Plays video and music, with lyrics'],
-        ['Music apps', 'Off by default. An administrator turns them on under Apps & clients'],
+        ['Music apps', 'Off by default. An administrator turns them on under Settings → Music settings'],
         ['Music app passwords', 'Generated on the web, separate from your sign-in password. Create and revoke one for each device'],
         ['External players', 'PotPlayer, VLC, Infuse, IINA, nPlayer and MX Player'],
         ['Not supported', 'Video transcoding, live TV and Emby plugins'],

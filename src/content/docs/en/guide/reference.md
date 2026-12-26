@@ -1,9 +1,19 @@
 ---
 title: Configuration reference
-description: Where data is stored, environment variables, media mounts and write access, external databases, health checks and running multiple nodes.
+description: Where to find admin settings, where data is stored, environment variables, media mounts and write access, external databases, health checks and running multiple nodes.
 ---
 
-Most settings are in admin. Only the ones on this page need changes to `docker-compose.yml`. Run `docker compose up -d --wait` afterwards to apply them.
+Most settings are in the admin pages. Environment variables, mounts and the database are set in `docker-compose.yml`. Run `docker compose up -d --wait` afterwards to apply changes to that file.
+
+## Admin settings
+
+Server settings are all under **Settings**, in the **System** group of the admin sidebar, sorted into six groups. When this documentation says **Settings → Scanning & watch**, open **Settings** and then select **Scanning & watch**. Scans, backups, user management and other work stay on their own pages. Select **Back to admin** to return to them.
+
+- **Search**: On the **Settings** home page, enter the name of a setting, its old menu name or a keyword such as “poster” or “limit”. Selecting a result opens the page and takes you to the setting. On any admin page, press `Ctrl` + `K` (`Command` + `K` on macOS) to search pages and settings.
+- **Save**: After you change something, the bottom of the page shows the number of unsaved changes. Select **View changes** to compare the old and new values, **Save changes** to apply them, or **Discard** to undo them.
+- **Several administrators**: If someone else has just changed the same group of settings, the page tells you. Select **Reload** and check before you save.
+
+After you upgrade from an earlier version, old settings URLs redirect to the new pages, so your bookmarks keep working.
 
 ## Where data is stored
 
@@ -25,8 +35,8 @@ Add these to `environment` in the `fyms` service.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `FYMS_MEDIA_ROOTS` | `/mnt` | Container directories that can be added as libraries, separated by commas |
-| `SERVER_NAME` | `FYMS` | Server name shown in players. You can also change it under **System → Server settings → Branding** |
-| `FYMS_TRUSTED_PROXIES` | Empty | Trusted reverse proxies. **Access limits → Real IP** has the same setting and takes priority |
+| `SERVER_NAME` | `FYMS` | Server name shown in players. You can also change it under **Settings → Service & branding** |
+| `FYMS_TRUSTED_PROXIES` | Empty | Trusted reverse proxies. **Settings → Network & real IP** has the same setting and takes priority |
 | `IMAGE_MEMORY_CACHE_MB` | `128` | Memory for the thumbnail cache, in MB. 0 turns it off |
 | `IMAGE_CACHE_MAX_GB` | `5` | Maximum size of the image cache on disk, in GB |
 | `DB_POOL_MAX` | `40` | Maximum number of database connections |
@@ -56,7 +66,7 @@ Media folders are read-only by default, and scraped posters and metadata are sto
 
 1. Remove `:ro` from the end of the mount in `docker-compose.yml`.
 2. Make sure the user with UID 1000 can write to the media folder.
-3. Recreate the container. Then go to **Metadata → Scraping settings** and change **Save to** to **Media folder** or **Both**.
+3. Recreate the container. Then go to **Settings → Scraping rules** and change **Save to** to **Media folder** or **Both**.
 
 ## Using an external PostgreSQL or Redis
 
@@ -67,6 +77,10 @@ Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `RE
 The image has a built-in health check. Run `docker compose ps` to see the result. Monitoring tools can request `/System/Ping`, which doesn’t need sign-in and returns 200 when FYMS is running.
 
 This only checks that the FYMS process responds. It doesn’t check the database or media folders.
+
+## Third-party licenses
+
+Go to **Settings → About & licenses** to see the third-party components in FYMS. Search by name, version or license, and select an entry to read the full license text. It works offline. The image also contains the complete list in `/usr/share/doc/fyms/`, along with instructions for getting the FFmpeg source code.
 
 ## Running multiple nodes
 

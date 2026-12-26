@@ -1,6 +1,6 @@
 ---
 title: Connecting music apps
-description: Connect Feishin, Symfonium, StreamMusic and other Subsonic apps to FYMS, see which apps have been tested, and find out why some songs don’t show up.
+description: Connect Feishin, Symfonium, StreamMusic and other Subsonic apps to FYMS, see which apps have been tested, set up offline downloads, and find out why some songs don’t show up.
 ---
 import Shot from '../../../../components/Shot.astro'
 
@@ -8,7 +8,7 @@ Music apps that support Subsonic, OpenSubsonic or Navidrome connect to FYMS dire
 
 ## Allow app connections
 
-Music apps can’t connect by default. As an administrator, go to **Libraries → Music → Apps & clients**, turn on **Allow music apps** and save.
+Music apps can’t connect by default. As an administrator, go to **Settings → Music settings**, turn on **Allow music apps** and save.
 
 ## Connect an app
 
@@ -32,6 +32,20 @@ Generate a separate password for each device. If you lose one, revoke its passwo
 | Musly | Android, desktop | Subsonic | Desktop version tested |
 | Amperfy, Substreamer, Supersonic, Ultrasonic, DSub2000 | | Subsonic | Not tested |
 
+## Offline downloads
+
+By default, anyone who can play a song can also download it in a music app. Administrators can change **Offline downloads in music apps** under **Settings → Music settings**:
+
+| Option | Who can download |
+| --- | --- |
+| Everyone | Anyone who can play the song |
+| Use user download permissions | Users whose permissions include **Download content** |
+| Off | Nobody |
+
+Restricting downloads doesn’t affect streaming or an app’s own buffering. When Feishin connects as a Jellyfin client, it uses the download address to play original files and may stop working. Connect it as Navidrome instead, as shown in the table above.
+
+**Allow video downloads** covers only video, not songs. If you use a gateway, it can block downloads too.
+
 ## Songs missing from search
 
 Apps search in different ways:
@@ -41,11 +55,11 @@ Apps search in different ways:
 
 To play an online song in the second kind of app, search for it on the website first and add it to one of your playlists. Wait about half a minute, then sync in the app.
 
-The server also adds some songs from charts and recommendations to the app’s library, 2000 by default. You can change the number, or turn off **Include online music**, under **Apps & clients**.
+The server also adds some songs from charts and recommendations to the app’s library, 2000 by default. You can change the number, or turn off **Include online music**, under **Settings → Music settings**.
 
 ## Music in Emby clients
 
-Emby clients that support music, such as Yamby, show your music libraries. Video-only clients show them too, but they’re empty when opened. To hide them, turn off **Show music** under **Apps & clients**. The website and music apps aren’t affected.
+Emby clients that support music, such as Yamby, show your music libraries. Video-only clients show them too, but they’re empty when opened. To hide them, turn off **Show music** under **Emby clients** in **Settings → Music settings**. The website and music apps aren’t affected.
 
 ### Music zones
 

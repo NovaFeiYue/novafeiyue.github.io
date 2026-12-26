@@ -34,9 +34,10 @@ To change several users at once, select them in the list and choose **Libraries*
 
 | Setting | Where | Default |
 | --- | --- | --- |
-| Let users change their password | Users page | On for new installations, off when upgrading from an earlier version |
-| Allow video downloads | Users page. The user’s permissions must include **Download content** too | Off |
-| Remote control | Users page. See [Remote control](../activity/#remote-control) | Off |
+| Let users change their password | **Settings → Accounts & access limits** | On for new installations, off when upgrading from an earlier version |
+| Allow video downloads | **Settings → Playback and danmaku**. The user’s permissions must include **Download content** too | Off |
+| Offline downloads in music apps | **Settings → Music settings**. See [Offline downloads](../music-apps/#offline-downloads) | Everyone |
+| Remote control | **Settings → Playback and danmaku**. See [Remote control](../activity/#remote-control) | Off |
 | Simultaneous streams | Edit user | 0, which means unlimited. Video and music count together |
 
 When an administrator changes a user’s password, that user is signed out on all devices.
@@ -45,11 +46,13 @@ When an administrator changes a user’s password, that user is signed out on al
 
 The website is available in Simplified Chinese, Traditional Chinese and English, and follows the browser’s language by default. To choose another, select your avatar in the top right corner and choose **Language**. It’s there on both the main site and the admin pages, and takes effect right away. You’ll also find it under **Appearance**. Before you sign in, use the menu in the top right corner of the sign-in page. Titles and overviews stay in their own language.
 
-Built-in library names and default season names in players, and messages sent to notification channels, use the **Server language**. An administrator sets it under **System → Server settings → Branding**. The default is Simplified Chinese.
+Built-in library names and default season names in players, and messages sent to notification channels, use the **Server language**. An administrator sets it under **Settings → Service & branding**. The default is Simplified Chinese. If a player still shows the old library names, go back to its home page or sign in again.
+
+The names, settings and messages of the official plugins are translated too. Third-party plugins without a translation show the original text.
 
 ## Access limits
 
-Access limits keep accounts from being abused or shared. Set them under **Access & security → Access limits**. 0 means unlimited.
+Access limits keep accounts from being abused or shared. Set them under **Settings → Accounts & access limits**. 0 means unlimited.
 
 | Limit | Default |
 | --- | --- |
@@ -60,7 +63,7 @@ Access limits keep accounts from being abused or shared. Set them under **Access
 
 **Mode** is **Enforce** by default, and requests over the limit are rejected. **Monitor only** logs them without rejecting. Before you change a limit, run in **Monitor only** for a few days to see how much is actually used.
 
-To give someone different limits, go to **Per-user limits** and select **Add user limit**.
+To give someone different limits, select **Add user limit** under **Per-user limits** on the same page.
 
 :::caution
 Limits and bans by IP depend on the real IP address. If you use a reverse proxy, check your [trusted proxies](../../start/remote/#trusted-proxies) first.

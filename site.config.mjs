@@ -20,6 +20,10 @@ const gateway = {
 const site = new URL('https://novafeiyue.github.io/')
 
 export default {
+  // 发布 v1.11.0 时，把下面两行换成（日期写实际发布日，三种语言 changelog 里「发布日期」那一行也核对一次）：
+  //   released: true,
+  //   latest: { version: '1.11.0', date: '2026-12-27' },
+  // 先确认 Docker Hub 上已经有 v1.11.0：fyms-nas.yml 和 NAS 安装页固定用这个标签，没有时拉不到镜像。
   released: false,
   latest: { version: '1.10.0', date: '2026-12-23' },
   origin: site.origin,

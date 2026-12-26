@@ -36,7 +36,7 @@ If a source provides recommendations, playlists or charts, they appear on the **
 
 ## Cache online songs
 
-If a source allows caching, songs you’ve played are stored on the server and aren’t downloaded again. Set the limits under **Libraries → Music → Cache & transcoding**:
+If a source allows caching, songs you’ve played are stored on the server and aren’t downloaded again. Set the limits under **Cache** in **Settings → Music settings**:
 
 | Content | Default limit | Kept for |
 | --- | --- | --- |
