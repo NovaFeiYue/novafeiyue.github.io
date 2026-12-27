@@ -10,12 +10,16 @@ export const site = {
   install: '开始安装',
   nav: [
     ['功能', 'features/'],
-    ['快速开始', 'start/install/'],
     ['文档', 'guide/libraries/'],
+    [config.gateway.name['zh-CN'], 'gateway/'],
+  ],
+  docsNavLabel: '文档分区',
+  docsNav: [
+    ['快速开始', 'start/install/'],
+    ['使用文档', 'guide/libraries/'],
     ['插件开发', 'plugins/overview/'],
     ['API', 'api/'],
     ['更新日志', 'changelog/'],
-    [config.gateway.name['zh-CN'], 'gateway/'],
   ],
   foot: [
     ['功能', 'features/'],

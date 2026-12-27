@@ -1,5 +1,6 @@
 ---
-// 语言切换：链接到同一页的另外两种语言。首页、功能页和文档的页头共用
+// 语言切换：链接到同一页的另外两种语言。首页、功能页、网关页和文档页共用
+// 关键布局样式内联随页面输出，避免外部公共样式表失效或缓存错配时露出原生三角、撑高导航栏
 import { getCopy } from '../i18n'
 import { alternates, localeOf } from '../lib'
 const here = Astro.url.pathname
@@ -18,26 +19,74 @@ const { site } = getCopy(locale)
     ))}
   </div>
 </details>
-<style>
-  .lang { position: relative; }
-  .lang summary {
-    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
-    color: var(--soft, var(--sl-color-gray-3)); cursor: pointer; list-style: none;
+<style is:inline>
+  :where([data-lang-menu]) {
+    position: relative;
+    flex-shrink: 0;
   }
-  .lang summary::-webkit-details-marker { display: none; }
-  .lang summary:hover, .lang[open] summary { color: var(--ink, var(--sl-color-white)); background: rgba(127, 139, 160, 0.16); }
-  .lang div {
-    position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; min-width: 9.5em; padding: 6px;
-    border-radius: 12px; border: 1px solid var(--line-strong, var(--sl-color-gray-5));
-    background: var(--panel, var(--sl-color-gray-6)); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+  :where([data-lang-menu] > summary) {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    border-radius: 999px;
+    color: var(--soft, var(--sl-color-gray-3, #96a0b0));
+    cursor: pointer;
+    list-style: none;
+    list-style-type: none;
   }
-  .lang a {
-    display: block; padding: 9px 12px; border-radius: 8px; font-size: 14px; line-height: 1.4;
-    color: var(--ink, var(--sl-color-gray-1)); text-decoration: none; white-space: nowrap;
+  [data-lang-menu] > summary::-webkit-details-marker {
+    display: none;
   }
-  .lang a:hover { background: rgba(127, 139, 160, 0.16); }
-  .lang a[aria-current] { font-weight: 600; }
-  .lang a[aria-current]::after { content: '✓'; float: right; margin-left: 14px; }
+  [data-lang-menu] > summary::marker {
+    content: '';
+    display: none;
+  }
+  :where([data-lang-menu] > summary > svg) {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  :where([data-lang-menu] > summary:hover),
+  :where([data-lang-menu][open] > summary) {
+    color: var(--ink, var(--sl-color-white, #eef0f4));
+    background: rgba(127, 139, 160, 0.16);
+  }
+  :where([data-lang-menu] > div) {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 60;
+    min-width: 9.5em;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--line-strong, var(--sl-color-gray-5, rgba(255, 255, 255, 0.16)));
+    background: var(--panel, var(--sl-color-gray-6, #151922));
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+  }
+  :where([data-lang-menu] > div a) {
+    display: block;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink, var(--sl-color-gray-1, #eef0f4));
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  :where([data-lang-menu] > div a:hover) {
+    background: rgba(127, 139, 160, 0.16);
+  }
+  :where([data-lang-menu] > div a[aria-current]) {
+    font-weight: 600;
+  }
+  :where([data-lang-menu] > div a[aria-current])::after {
+    content: '✓';
+    float: right;
+    margin-left: 14px;
+  }
 </style>
 <script>
   import { rememberLang } from '../scripts/lang'

@@ -7767,7 +7767,7 @@
  },
  "info": {
   "title": "FYMS API",
-  "version": "next",
+  "version": "1.11.0",
   "description": "The API for third-party players and automation. Libraries, playback and users follow the Emby protocol; music is also available through OpenSubsonic and FYMS’s own endpoints.\n\nEvery path also works with an `/emby` prefix, for example `/emby/System/Info/Public`, except the OpenSubsonic, Navidrome-compatible and dandanplay-compatible ones. Anything not listed here can change at any time, so don’t rely on it."
  },
  "openapi": "3.1.0",

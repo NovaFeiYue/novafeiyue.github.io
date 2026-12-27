@@ -21,4 +21,24 @@ export function alternates(pathname: string) {
   })
 }
 
+const FYMS_DOCS_PREFIXES = ['start/', 'guide/', 'plugins/', 'api/', 'faq/', 'changelog/']
+
+/** FYMS 顶部导航当前项判断：所有文档分区统一高亮「文档」 */
+export function fymsNavActive(pathname: string, itemPath: string) {
+  const { path } = parse(pathname)
+  if (itemPath === 'guide/libraries/') return FYMS_DOCS_PREFIXES.some(prefix => path.startsWith(prefix))
+  return Boolean(itemPath) && path.startsWith(itemPath.split('/')[0] + '/')
+}
+
+/** FYMS 文档二级菜单当前项判断：返回对应二级菜单项的 path */
+export function fymsDocsSection(pathname: string) {
+  const { path } = parse(pathname)
+  if (path.startsWith('start/')) return 'start/install/'
+  if (path.startsWith('guide/')) return 'guide/libraries/'
+  if (path.startsWith('plugins/')) return 'plugins/overview/'
+  if (path.startsWith('api/')) return 'api/'
+  if (path.startsWith('changelog/')) return 'changelog/'
+  return ''
+}
+
 export { config }

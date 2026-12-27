@@ -7,7 +7,7 @@ import LangHint from '../components/LangHint.astro'
 import LangSwitch from '../components/LangSwitch.astro'
 import SearchHead from '../components/SearchHead.astro'
 import { getCopy } from '../i18n'
-import { config, linkTo, localeOf, to as file } from '../lib'
+import { config, fymsNavActive, linkTo, localeOf, to as file } from '../lib'
 
 interface Props {
   title: string
@@ -20,7 +20,7 @@ const here = Astro.url.pathname
 const locale = localeOf(here)
 const { site } = getCopy(locale)
 const to = linkTo(locale)
-const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
+const active = (path: string) => fymsNavActive(here, path)
 ---
 <!doctype html>
 <html lang={locale} data-theme="dark">
@@ -53,7 +53,6 @@ const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
         </summary>
         <div class="lg-glass">
           {site.nav.map(([name, path]) => <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>)}
-          <a href={to(site.faq[1])}>{site.faq[0]}</a>
         </div>
       </details>
       <a class="key" href={to('start/install/')}>{site.install}</a>

@@ -8,14 +8,12 @@ export const gateway = {
   name,
   nav: [
     ['产品介绍', 'gateway/'],
-    ['安装', docs + 'install/'],
     ['文档', docs],
-    ['更新日志', docs + 'changelog/'],
     ['FYMS', ''],
   ],
   /** 页头里哪一项算当前页 */
   active: (path: string) =>
-    path === 'gateway/' ? path : [docs + 'install/', docs + 'changelog/'].find(one => path === one) ?? (path.startsWith(docs) ? docs : ''),
+    path === 'gateway/' ? path : path.startsWith(docs) ? docs : '',
   foot: [
     ['产品介绍', 'gateway/'],
     ['安装', docs + 'install/'],

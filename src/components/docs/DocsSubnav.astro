@@ -1,0 +1,42 @@
+---
+// FYMS 文档二级菜单（挂在 Starlight Banner 槽位）：快速开始、使用文档、插件开发、API、更新日志。
+// 覆盖所有 FYMS 文档页、更新日志页与无侧栏的 API 参考页，当前所在分区高亮。
+import DefaultBanner from '@astrojs/starlight/components/Banner.astro'
+import { getCopy, type Locale } from '../../i18n'
+import { fymsDocsSection, linkTo, productOf } from '../../lib'
+
+const locale = Astro.locals.starlightRoute.lang as Locale
+const here = Astro.url.pathname
+const isFyms = productOf(here).id === 'fyms'
+const { site } = getCopy(locale)
+const to = linkTo(locale)
+const current = isFyms ? fymsDocsSection(here) : ''
+---
+<DefaultBanner />
+{isFyms && (
+  <nav class="docs-subnav not-content" aria-label={site.docsNavLabel} data-pagefind-ignore>
+    <div class="docs-subnav-inner">
+      <div class="docs-subnav-track">
+        {site.docsNav.map(([name, path]) => (
+          <a href={to(path)} aria-current={current === path ? 'page' : undefined}>{name}</a>
+        ))}
+      </div>
+    </div>
+  </nav>
+)}
+<style is:inline>
+  .docs-subnav-track {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .docs-subnav-track::-webkit-scrollbar { display: none; }
+  .docs-subnav-track a {
+    flex-shrink: 0;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+</style>

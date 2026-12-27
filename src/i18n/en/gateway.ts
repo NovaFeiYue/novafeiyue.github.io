@@ -9,13 +9,11 @@ export const gateway: GatewayCopy = {
   name,
   nav: [
     ['Overview', 'gateway/'],
-    ['Install', docs + 'install/'],
     ['Docs', docs],
-    ['Changelog', docs + 'changelog/'],
     ['FYMS', ''],
   ],
   active: path =>
-    path === 'gateway/' ? path : [docs + 'install/', docs + 'changelog/'].find(one => path === one) ?? (path.startsWith(docs) ? docs : ''),
+    path === 'gateway/' ? path : path.startsWith(docs) ? docs : '',
   foot: [
     ['Overview', 'gateway/'],
     ['Install', docs + 'install/'],

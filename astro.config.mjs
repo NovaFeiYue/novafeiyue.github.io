@@ -33,6 +33,9 @@ export default defineConfig({
       customCss: ['./src/styles/tokens.css', './src/styles/docs.css'],
       components: {
         SiteTitle: './src/components/docs/SiteTitle.astro',
+        Header: './src/components/docs/Header.astro',
+        Banner: './src/components/docs/DocsSubnav.astro',
+        MobileMenuFooter: './src/components/docs/MobileMenuFooter.astro',
         LanguageSelect: './src/components/docs/LanguageSelect.astro',
         SocialIcons: './src/components/docs/ProductLinks.astro',
         Footer: './src/components/docs/Footer.astro',

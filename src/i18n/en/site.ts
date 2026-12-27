@@ -11,12 +11,16 @@ export const site: Copy['site'] = {
   install: 'Install',
   nav: [
     ['Features', 'features/'],
-    ['Get started', 'start/install/'],
     ['Docs', 'guide/libraries/'],
-    ['Plugin development', 'plugins/overview/'],
+    [config.gateway.name.en, 'gateway/'],
+  ],
+  docsNavLabel: 'Documentation sections',
+  docsNav: [
+    ['Get started', 'start/install/'],
+    ['Guide', 'guide/libraries/'],
+    ['Plugins', 'plugins/overview/'],
     ['API', 'api/'],
     ['Changelog', 'changelog/'],
-    [config.gateway.name.en, 'gateway/'],
   ],
   foot: [
     ['Features', 'features/'],

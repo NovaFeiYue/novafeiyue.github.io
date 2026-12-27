@@ -1,0 +1,81 @@
+---
+// 文档页头：与首页、功能页、网关页保持同一套精简导航（功能 / 文档 / 另一产品 + 语言按钮 + 开始安装），
+// 语言按钮在桌面和手机端都常驻顶栏；无侧栏的 API 参考页在手机端提供同套导航菜单。
+import Search from '@astrojs/starlight/components/Search.astro'
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
+import SiteTitle from './SiteTitle.astro'
+import ProductLinks from './ProductLinks.astro'
+import LanguageSelect from './LanguageSelect.astro'
+import { getCopy, getGateway, type Locale } from '../../i18n'
+import { fymsNavActive, linkTo, productOf } from '../../lib'
+
+const route = Astro.locals.starlightRoute
+const locale = route.lang as Locale
+const here = Astro.url.pathname
+const to = linkTo(locale)
+const main = productOf(here).id === 'fyms'
+const { site } = getCopy(locale)
+const gateway = getGateway(locale)
+const navItems = main ? site.nav : gateway.nav
+const gwCurrent = main ? '' : gateway.active(here.slice(to().length))
+const installHref = main ? to('start/install/') : to('gateway/docs/install/')
+const installLabel = main ? site.install : gateway.install
+---
+<div class="header docs-header">
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+  <div class="docs-search sl-flex print:hidden"><Search /></div>
+  <div class="docs-right sl-flex print:hidden">
+    <nav class="docs-nav-links" aria-label={site.mainNav}>
+      <ProductLinks />
+    </nav>
+    <div class="docs-wide-theme"><ThemeSelect /></div>
+    <LanguageSelect />
+    <a class="docs-install" href={installHref}>{installLabel}</a>
+    {!route.hasSidebar && (
+      <details class="docs-m-menu" data-docs-menu>
+        <summary aria-label={site.menu}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <div class="docs-m-pop">
+          {navItems.map(([name, path]) => (
+            <a href={to(path)} aria-current={(main ? fymsNavActive(here, path) : path === gwCurrent) ? 'page' : undefined}>{name}</a>
+          ))}
+          <a class="docs-m-install" href={installHref}>{installLabel}</a>
+          <div class="docs-m-theme"><ThemeSelect /></div>
+        </div>
+      </details>
+    )}
+  </div>
+</div>
+<style is:inline>
+  .docs-m-menu { position: relative; flex-shrink: 0; }
+  .docs-m-menu > summary {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+    color: var(--sl-color-gray-2, #b4bdcb); cursor: pointer; list-style: none;
+  }
+  .docs-m-menu > summary::-webkit-details-marker { display: none; }
+  .docs-m-menu > summary::marker { content: ''; display: none; }
+  .docs-m-menu > summary > svg { display: block; }
+  .docs-m-menu > .docs-m-pop {
+    position: absolute; right: 0; top: calc(100% + 10px); z-index: 60;
+    min-width: 12.5rem; padding: 8px; border-radius: 16px;
+    background: var(--sl-color-gray-6, #141923);
+    border: 1px solid var(--sl-color-hairline, rgba(255, 255, 255, 0.1));
+    box-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.72);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .docs-m-menu > .docs-m-pop a {
+    display: block; padding: 9px 12px; border-radius: 10px; font-size: 14.5px;
+    color: var(--sl-color-gray-1, #dce1e9); text-decoration: none; white-space: nowrap;
+  }
+</style>
+<script>
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-docs-menu]')) {
+    addEventListener('click', event => { if (!menu.contains(event.target as Node)) menu.open = false })
+    addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus() }
+    })
+  }
+</script>

@@ -7767,7 +7767,7 @@
  },
  "info": {
   "title": "FYMS API",
-  "version": "next",
+  "version": "1.11.0",
   "description": "第三方播放器和自动化程序可以使用的接口。媒体库、播放和用户部分兼容 Emby 的协议，音乐部分另外提供 OpenSubsonic 和 FYMS 自有的接口。\n\n地址前面可以加 `/emby`，例如 `/emby/System/Info/Public`，结果相同。OpenSubsonic、Navidrome 兼容和弹弹play 兼容的接口不能加。没有写进这份文档的接口随时可能改变，不要依赖。"
  },
  "openapi": "3.1.0",

@@ -1,0 +1,25 @@
+---
+// 手机端侧栏底部的导航与主题切换（语言按钮已常驻顶部页头，不重复放置）
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
+import ProductLinks from './ProductLinks.astro'
+import { getCopy, getGateway, type Locale } from '../../i18n'
+import { linkTo, productOf } from '../../lib'
+
+const locale = Astro.locals.starlightRoute.lang as Locale
+const here = Astro.url.pathname
+const to = linkTo(locale)
+const main = productOf(here).id === 'fyms'
+const { site } = getCopy(locale)
+const gateway = getGateway(locale)
+const installHref = main ? to('start/install/') : to('gateway/docs/install/')
+const installLabel = main ? site.install : gateway.install
+---
+<div class="mobile-preferences sl-flex">
+  <div class="docs-mobile-nav">
+    <ProductLinks />
+    <a class="docs-install docs-mobile-install" href={installHref}>{installLabel}</a>
+  </div>
+  <div class="docs-mobile-theme">
+    <ThemeSelect />
+  </div>
+</div>

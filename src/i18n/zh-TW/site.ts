@@ -11,12 +11,16 @@ export const site: Copy['site'] = {
   install: '開始安裝',
   nav: [
     ['功能', 'features/'],
-    ['快速開始', 'start/install/'],
     ['文件', 'guide/libraries/'],
+    [config.gateway.name['zh-TW'], 'gateway/'],
+  ],
+  docsNavLabel: '文件分區',
+  docsNav: [
+    ['快速開始', 'start/install/'],
+    ['使用文件', 'guide/libraries/'],
     ['外掛開發', 'plugins/overview/'],
     ['API', 'api/'],
     ['更新日誌', 'changelog/'],
-    [config.gateway.name['zh-TW'], 'gateway/'],
   ],
   foot: [
     ['功能', 'features/'],

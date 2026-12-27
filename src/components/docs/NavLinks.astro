@@ -1,33 +1,13 @@
 ---
 import { getCopy, type Locale } from '../../i18n'
-import { linkTo } from '../../lib'
+import { fymsNavActive, linkTo } from '../../lib'
 const locale = Astro.locals.starlightRoute.lang as Locale
 const { nav } = getCopy(locale).site
 const to = linkTo(locale)
 const here = Astro.url.pathname
-const active = (path: string) => here.startsWith(to(path.split('/')[0] + '/'))
 ---
 <div class="links">
   {nav.map(([name, path]) => (
-    <a href={to(path)} aria-current={active(path) ? 'page' : undefined}>{name}</a>
+    <a href={to(path)} aria-current={fymsNavActive(here, path) ? 'page' : undefined}>{name}</a>
   ))}
 </div>
-<style>
-  .links { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; }
-  a {
-    position: relative;
-    color: var(--sl-color-gray-2);
-    text-decoration: none;
-    font-size: 14px;
-    white-space: nowrap;
-    padding: 6px 12px;
-    border-radius: 999px;
-    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
-  }
-  a:hover { color: var(--sl-color-white); background: rgba(127, 139, 160, 0.14); }
-  a[aria-current] {
-    color: var(--sl-color-white);
-    font-weight: 600;
-    background: rgba(127, 139, 160, 0.18);
-  }
-</style>

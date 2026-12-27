@@ -244,6 +244,7 @@ html.lg-svg-refract .lg-refract {
   padding: 6px 8px 6px 18px;
   border-radius: var(--v3-r-pill);
   max-width: min(1140px, 100%);
+  font-family: var(--sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif);
   --lg-tint: rgba(10, 14, 22, 0.44);
 }
 
@@ -260,6 +261,9 @@ html.lg-svg-refract .lg-refract {
 }
 
 .v3-nav .v3-nav-end .lang > summary {
+  display: grid;
+  place-items: center;
+  list-style: none;
   width: 38px;
   height: 38px;
   border-radius: 50%;
@@ -270,6 +274,15 @@ html.lg-svg-refract .lg-refract {
     background var(--v3-fast) var(--v3-ease-out),
     color var(--v3-fast) var(--v3-ease-out),
     transform var(--v3-fast) var(--v3-spring);
+}
+
+.v3-nav .v3-nav-end .lang > summary::-webkit-details-marker {
+  display: none;
+}
+
+.v3-nav .v3-nav-end .lang > summary::marker {
+  content: '';
+  display: none;
 }
 
 @media (hover: hover) {
@@ -285,7 +298,10 @@ html.lg-svg-refract .lg-refract {
 }
 
 .v3-nav .v3-nav-end .lang > div {
+  position: absolute;
+  right: 0;
   top: calc(100% + 14px);
+  z-index: 60;
   min-width: 10em;
   padding: 6px;
   border-radius: 16px;
@@ -299,6 +315,8 @@ html.lg-svg-refract .lg-refract {
 }
 
 .v3-nav .v3-nav-end .lang > div a {
+  display: block;
+  white-space: nowrap;
   border-radius: 10px;
   padding: 9px 12px;
   color: rgba(238, 242, 249, 0.9);
@@ -425,7 +443,7 @@ html.lg-svg-refract .lg-refract {
   gap: 9px;
   min-height: 40px;
   padding-right: 4px;
-  font: 800 18px/1 'FYMS Word', var(--display);
+  font: 800 18px/1 'FYMS Word', var(--display, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
   letter-spacing: 0.025em;
   color: #ffffff;
   flex-shrink: 0;
@@ -3212,6 +3230,10 @@ html:not(.js) .v3-scene-dots {
     cursor: pointer;
   }
   .v3-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .v3-menu summary::marker {
+    content: '';
     display: none;
   }
   .v3-menu-pop {

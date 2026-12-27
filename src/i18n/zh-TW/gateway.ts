@@ -9,14 +9,12 @@ export const gateway: GatewayCopy = {
   name,
   nav: [
     ['產品介紹', 'gateway/'],
-    ['安裝', docs + 'install/'],
     ['文件', docs],
-    ['更新日誌', docs + 'changelog/'],
     ['FYMS', ''],
   ],
   /** 頁頭裡哪一項算目前頁 */
   active: (path: string) =>
-    path === 'gateway/' ? path : [docs + 'install/', docs + 'changelog/'].find(one => path === one) ?? (path.startsWith(docs) ? docs : ''),
+    path === 'gateway/' ? path : path.startsWith(docs) ? docs : '',
   foot: [
     ['產品介紹', 'gateway/'],
     ['安裝', docs + 'install/'],
