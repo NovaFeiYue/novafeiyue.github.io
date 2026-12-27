@@ -37,6 +37,7 @@ export const gateway: GatewayCopy = {
     },
     path: {
       h2: 'Stream straight from storage',
+      plainH2: 'Stream through the server',
       lead: 'The player connects to the gateway. Sign-in, browsing, posters and progress go through it to FYMS or Emby.',
       plain: 'The media server reads the file and sends the whole video to the player over its own upload connection.',
       steps: [

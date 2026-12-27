@@ -38,6 +38,7 @@ export const gateway: GatewayCopy = {
     },
     path: {
       h2: '直接從儲存空間播放',
+      plainH2: '影片由伺服器轉發',
       lead: '播放器向閘道發出請求，登入、瀏覽、海報和進度由閘道轉給 FYMS 或 Emby。',
       plain: '媒體伺服器讀取影片，再傳給播放器，整部影片都會佔用伺服器的上傳頻寬。',
       steps: [

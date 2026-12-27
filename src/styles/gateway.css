@@ -576,6 +576,10 @@ html[lang="en"] .gw-display {
   justify-content: space-between;
 }
 .flow-title { gap: 10px; }
+/* 两种标题共用一格，按较高的标题留位，隐藏的一行不参与读屏。 */
+.flow-title .gw-h2 { display: grid; }
+.flow-title .gw-h2 span { grid-area: 1 / 1; align-self: center; }
+.flow:not(.is-plain) .flow-title .plain, .flow.is-plain .flow-title .direct { visibility: hidden; }
 .flow-modes {
   flex: none;
   border: 1px solid #abcce352;

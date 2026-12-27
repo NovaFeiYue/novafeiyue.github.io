@@ -28,7 +28,10 @@ const examples = [
 ---
 <div class="flow is-static" data-path-stage>
   <header class="flow-title">
-    <h2 id="gw-path-h2" class="gw-h2">{path.h2}</h2>
+    <h2 id="gw-path-h2" class="gw-h2" aria-live="polite" aria-atomic="true">
+      <span class="direct">{path.h2}</span>
+      <span class="plain">{path.plainH2}</span>
+    </h2>
     <div class="flow-modes" role="group" aria-labelledby="gw-path-h2">
       {[ui.withGateway, ui.withoutGateway].map((mode, i) => (
         <button type="button" data-path-mode={i} aria-pressed={i === 0 ? 'true' : 'false'}>{mode}</button>
