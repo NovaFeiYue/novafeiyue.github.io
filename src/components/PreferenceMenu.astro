@@ -1,0 +1,108 @@
+---
+// 语言和主题共用的图标按钮与浮层。关键样式随页面输出。
+interface Props { kind: 'lang' | 'theme'; label: string }
+const { kind, label } = Astro.props
+---
+<details class={kind} data-preference name="site-preference"
+  data-lang-menu={kind === 'lang' || undefined} data-theme-menu={kind === 'theme' || undefined}>
+  <summary aria-label={label} title={label}><slot name="icon" /></summary>
+  <div><slot /></div>
+</details>
+<style is:inline>
+  :where([data-preference]) {
+    position: relative;
+    flex-shrink: 0;
+  }
+  :where([data-preference] > summary) {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    border-radius: 999px;
+    color: var(--soft, var(--sl-color-gray-3, #96a0b0));
+    cursor: pointer;
+    list-style: none;
+  }
+  [data-preference] > summary::-webkit-details-marker {
+    display: none;
+  }
+  [data-preference] > summary::marker {
+    content: '';
+    display: none;
+  }
+  :where([data-preference] > summary > svg) {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  :where([data-preference] > summary:hover),
+  :where([data-preference][open] > summary) {
+    color: var(--ink, var(--sl-color-white, #eef0f4));
+    background: rgba(127, 139, 160, 0.16);
+  }
+  :where([data-preference] > div) {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 60;
+    min-width: 9.5em;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--line-strong, var(--sl-color-gray-5, rgba(255, 255, 255, 0.16)));
+    background: var(--panel, var(--sl-color-gray-6, #151922));
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+  }
+  :where([data-preference] > div a) { display: block; }
+  :where([data-preference] > div a[aria-current])::after { float: right; }
+  :where([data-preference] > div button) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  :where([data-preference] > div :is(a, button)) {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--ink, var(--sl-color-gray-1, #eef0f4));
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  :where([data-preference] > div :is(a, button):hover) {
+    background: rgba(127, 139, 160, 0.16);
+  }
+  :where([data-preference] > div :is([aria-current], [aria-pressed="true"])) {
+    font-weight: 600;
+  }
+  :where([data-preference] > div :is([aria-current], [aria-pressed="true"]))::after {
+    content: '✓';
+    margin-left: 14px;
+  }
+</style>
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>('[data-preference]')
+  // 搜索按钮会阻止事件冒泡。捕获阶段先收起菜单，键盘移出菜单时也一样。
+  function closeOutside(event: Event) {
+    for (const menu of menus) if (menu.open && !menu.contains(event.target as Node)) menu.open = false
+  }
+  document.addEventListener('click', closeOutside, true)
+  document.addEventListener('focusin', closeOutside)
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return
+    for (const menu of menus) {
+      if (!menu.open) continue
+      event.preventDefault() // 保留外层手机侧栏
+      menu.open = false
+      menu.querySelector('summary')?.focus()
+    }
+  })
+</script>

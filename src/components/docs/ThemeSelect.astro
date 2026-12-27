@@ -1,0 +1,58 @@
+---
+import { Icon } from '@astrojs/starlight/components'
+import PreferenceMenu from '../PreferenceMenu.astro'
+import { getCopy, type Locale } from '../../i18n'
+
+const { site: { theme } } = getCopy(Astro.locals.starlightRoute.lang as Locale)
+const choices = ['light', 'dark', 'auto'] as const
+---
+<script is:inline>
+  // Starlight 在 head 中设好首屏配色，在按钮出现前也选好图标。
+  document.documentElement.dataset.themeChoice ||= localStorage.getItem('starlight-theme') || 'auto'
+</script>
+<PreferenceMenu kind="theme" label={theme.label}>
+  <Fragment slot="icon">
+    <Icon name="sun" class="theme-light" />
+    <Icon name="moon" class="theme-dark" />
+    <Icon name="laptop" class="theme-auto" />
+  </Fragment>
+  {choices.map(mode => <button type="button" value={mode}>{theme[mode]}</button>)}
+</PreferenceMenu>
+<style is:inline>
+  [data-theme-menu] summary svg { display: none; }
+  [data-theme-choice="light"] .theme-light,
+  [data-theme-choice="dark"] .theme-dark,
+  [data-theme-choice="auto"] .theme-auto { display: block; }
+</style>
+<script>
+  const root = document.documentElement
+  const system = matchMedia('(prefers-color-scheme: light)')
+  const menus = document.querySelectorAll<HTMLDetailsElement>('[data-theme-menu]')
+  function update() {
+    const mode = root.dataset.themeChoice || 'auto'
+    const theme = mode === 'auto' ? (system.matches ? 'light' : 'dark') : mode
+    if (root.dataset.theme !== theme) root.dataset.theme = theme
+    for (const menu of menus) {
+      const summary = menu.querySelector('summary')!
+      for (const button of menu.querySelectorAll('button')) {
+        const selected = button.value === mode
+        button.setAttribute('aria-pressed', String(selected))
+        if (selected) summary.setAttribute('aria-label', summary.title + ' · ' + button.textContent)
+      }
+    }
+  }
+  for (const menu of menus) {
+    for (const button of menu.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        root.dataset.themeChoice = button.value
+        // 跟随系统沿用 Starlight 的空值约定。
+        localStorage.setItem('starlight-theme', button.value === 'auto' ? '' : button.value)
+        update()
+        menu.open = false
+        menu.querySelector('summary')?.focus({ preventScroll: true })
+      })
+    }
+  }
+  system.addEventListener('change', update)
+  update()
+</script>

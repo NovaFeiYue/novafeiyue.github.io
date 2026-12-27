@@ -2,7 +2,7 @@
 // 文档页头：与首页、功能页、网关页保持同一套精简导航（功能 / 文档 / 另一产品 + 语言按钮 + 开始安装），
 // 语言按钮在桌面和手机端都常驻顶栏；无侧栏的 API 参考页在手机端提供同套导航菜单。
 import Search from '@astrojs/starlight/components/Search.astro'
-import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
+import ThemeSelect from './ThemeSelect.astro'
 import SiteTitle from './SiteTitle.astro'
 import ProductLinks from './ProductLinks.astro'
 import LanguageSelect from './LanguageSelect.astro'
@@ -28,7 +28,7 @@ const installLabel = main ? site.install : gateway.install
     <nav class="docs-nav-links" aria-label={site.mainNav}>
       <ProductLinks />
     </nav>
-    <div class="docs-wide-theme"><ThemeSelect /></div>
+    <ThemeSelect />
     <LanguageSelect />
     <a class="docs-install" href={installHref}>{installLabel}</a>
     {!route.hasSidebar && (
@@ -43,7 +43,6 @@ const installLabel = main ? site.install : gateway.install
             <a href={to(path)} aria-current={(main ? fymsNavActive(here, path) : path === gwCurrent) ? 'page' : undefined}>{name}</a>
           ))}
           <a class="docs-m-install" href={installHref}>{installLabel}</a>
-          <div class="docs-m-theme"><ThemeSelect /></div>
         </div>
       </details>
     )}

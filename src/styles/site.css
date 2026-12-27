@@ -1,6 +1,7 @@
 /* 功能页与 404 共用基础样式（暗室放映厅 + 悬浮液态玻璃导航，与首页 v3 视觉统一） */
-@view-transition {
-  navigation: auto;
+/* Firefox 在旧页面隐藏时可能中断跨页转场并报错。 */
+@supports not (-moz-appearance: none) {
+  @view-transition { navigation: auto; }
 }
 
 ::view-transition-old(root) {

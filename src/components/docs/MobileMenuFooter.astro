@@ -1,6 +1,7 @@
 ---
-// 手机端侧栏底部的导航与主题切换（语言按钮已常驻顶部页头，不重复放置）
-import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
+// 手机侧栏打开时，直接在侧栏内切换主题和语言。
+import ThemeSelect from './ThemeSelect.astro'
+import LanguageSelect from './LanguageSelect.astro'
 import ProductLinks from './ProductLinks.astro'
 import { getCopy, getGateway, type Locale } from '../../i18n'
 import { linkTo, productOf } from '../../lib'
@@ -19,7 +20,8 @@ const installLabel = main ? site.install : gateway.install
     <ProductLinks />
     <a class="docs-install docs-mobile-install" href={installHref}>{installLabel}</a>
   </div>
-  <div class="docs-mobile-theme">
+  <div class="docs-mobile-switches">
     <ThemeSelect />
+    <LanguageSelect />
   </div>
 </div>

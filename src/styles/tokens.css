@@ -144,3 +144,24 @@
 }
 /* 标题收紧了字距，英文单词之间补回来 */
 :root:lang(en) :is(h1, h2, h3) { word-spacing: 0.07em; }
+
+/* 只隐藏纵向滚动区的滚动条，保留原有滚动、吸顶和分屏行为。 */
+html, body, [data-scene-scroll] {
+  scrollbar-width: none;
+}
+:is(html, body, [data-scene-scroll])::-webkit-scrollbar {
+  display: none;
+}
+
+/* 保留代码和表格的横向滚动提示。 */
+pre, table, .gw-pair-wrap, .api-scalar .overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+:is(pre, table, .gw-pair-wrap, .api-scalar .overflow-x-auto)::-webkit-scrollbar {
+  height: 6px;
+}
+:is(pre, table, .gw-pair-wrap, .api-scalar .overflow-x-auto)::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--muted);
+}

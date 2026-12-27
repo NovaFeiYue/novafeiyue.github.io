@@ -3,91 +3,19 @@
 // 关键布局样式内联随页面输出，避免外部公共样式表失效或缓存错配时露出原生三角、撑高导航栏
 import { getCopy } from '../i18n'
 import { alternates, localeOf } from '../lib'
+import PreferenceMenu from './PreferenceMenu.astro'
 const here = Astro.url.pathname
 const locale = localeOf(here)
 const { site } = getCopy(locale)
 ---
-<details class="lang" data-lang-menu>
-  <summary aria-label={site.language} title={site.language}>
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5Z" />
-    </svg>
-  </summary>
-  <div>
-    {alternates(here).map(({ id, name, href }) => (
-      <a href={href} lang={id} hreflang={id} data-lang={id} aria-current={id === locale ? 'true' : undefined}>{name}</a>
-    ))}
-  </div>
-</details>
-<style is:inline>
-  :where([data-lang-menu]) {
-    position: relative;
-    flex-shrink: 0;
-  }
-  :where([data-lang-menu] > summary) {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    margin: 0;
-    border-radius: 999px;
-    color: var(--soft, var(--sl-color-gray-3, #96a0b0));
-    cursor: pointer;
-    list-style: none;
-    list-style-type: none;
-  }
-  [data-lang-menu] > summary::-webkit-details-marker {
-    display: none;
-  }
-  [data-lang-menu] > summary::marker {
-    content: '';
-    display: none;
-  }
-  :where([data-lang-menu] > summary > svg) {
-    display: block;
-    width: 18px;
-    height: 18px;
-  }
-  :where([data-lang-menu] > summary:hover),
-  :where([data-lang-menu][open] > summary) {
-    color: var(--ink, var(--sl-color-white, #eef0f4));
-    background: rgba(127, 139, 160, 0.16);
-  }
-  :where([data-lang-menu] > div) {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 8px);
-    z-index: 60;
-    min-width: 9.5em;
-    padding: 6px;
-    border-radius: 12px;
-    border: 1px solid var(--line-strong, var(--sl-color-gray-5, rgba(255, 255, 255, 0.16)));
-    background: var(--panel, var(--sl-color-gray-6, #151922));
-    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
-  }
-  :where([data-lang-menu] > div a) {
-    display: block;
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 14px;
-    line-height: 1.4;
-    color: var(--ink, var(--sl-color-gray-1, #eef0f4));
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  :where([data-lang-menu] > div a:hover) {
-    background: rgba(127, 139, 160, 0.16);
-  }
-  :where([data-lang-menu] > div a[aria-current]) {
-    font-weight: 600;
-  }
-  :where([data-lang-menu] > div a[aria-current])::after {
-    content: '✓';
-    float: right;
-    margin-left: 14px;
-  }
-</style>
+<PreferenceMenu kind="lang" label={site.language}>
+  <svg slot="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5Z" />
+  </svg>
+  {alternates(here).map(({ id, name, href }) => (
+    <a href={href} lang={id} hreflang={id} data-lang={id} aria-current={id === locale ? 'true' : undefined}>{name}</a>
+  ))}
+</PreferenceMenu>
 <script>
   import { rememberLang } from '../scripts/lang'
   for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-lang-menu]')) {
@@ -97,10 +25,6 @@ const { site } = getCopy(locale)
       rememberLang(link.dataset.lang!)
       // 停在当前这一节。三种语言的锚点可能不同，对不上时浏览器会停在页首
       link.hash = location.hash
-    })
-    addEventListener('click', event => { if (!menu.contains(event.target as Node)) menu.open = false })
-    addEventListener('keydown', event => {
-      if (event.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus() }
     })
   }
 </script>

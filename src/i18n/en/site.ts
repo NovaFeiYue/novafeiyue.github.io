@@ -8,6 +8,7 @@ export const site: Copy['site'] = {
   footNav: 'Footer navigation',
   menu: 'Menu',
   language: 'Choose a language',
+  theme: { label: 'Theme', light: 'Light', dark: 'Dark', auto: 'Follow system' },
   install: 'Install',
   nav: [
     ['Features', 'features/'],

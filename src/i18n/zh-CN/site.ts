@@ -7,6 +7,7 @@ export const site = {
   footNav: '页脚导航',
   menu: '菜单',
   language: '选择语言',
+  theme: { label: '主题', light: '浅色', dark: '深色', auto: '跟随系统' },
   install: '开始安装',
   nav: [
     ['功能', 'features/'],

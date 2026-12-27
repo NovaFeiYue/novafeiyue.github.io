@@ -8,6 +8,7 @@ export const site: Copy['site'] = {
   footNav: '頁尾導覽',
   menu: '選單',
   language: '選擇語言',
+  theme: { label: '主題', light: '淺色', dark: '深色', auto: '跟隨系統' },
   install: '開始安裝',
   nav: [
     ['功能', 'features/'],
