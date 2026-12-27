@@ -1,5 +1,4 @@
 import type { Locale } from '../../i18n'
-import config from '../../../site.config.mjs'
 
 // 网关产品页交互演示的界面微文案（随 locale 切换，核心事实与文案仍来自各语言 gateway.ts）
 export interface GatewayUiCopy {
@@ -10,9 +9,19 @@ export interface GatewayUiCopy {
     gateway: string
     server: string
     storage: string
-    directBadge: string
-    redirect302: string
-    apiLookup: string
+    withGateway: string
+    withoutGateway: string
+    request: string
+    redirect: string
+    small: string
+    lookup: string
+    follow: string
+    video: string
+    read: string
+    upload: string
+    pause: string
+    resume: string
+    replay: string
   }
   failover: {
     statusNormal: string
@@ -76,22 +85,32 @@ export interface GatewayUiCopy {
 
 const UI_COPY: Record<Locale, GatewayUiCopy> = {
   'zh-CN': {
-    sceneLabels: ['开场', '五步光路', '主备改道', '限速与封禁', '实时监控', '存储与配合', '破晓安装'],
+    sceneLabels: ['开场', '播放路线', '主备改道', '限速与封禁', '实时监控', '存储与配合', '破晓安装'],
     scrollHint: '向下滚动',
     pathNodes: {
       player: '播放器',
-      gateway: config.gateway.name['zh-CN'],
-      server: 'FYMS / Emby',
+      gateway: '网关',
+      server: '媒体服务器',
       storage: '存储',
-      directBadge: '视频直接从存储流向播放器',
-      redirect302: '302 直链',
-      apiLookup: 'API 查路径',
+      withGateway: '有网关',
+      withoutGateway: '无网关',
+      request: 'GET · 请求播放',
+      redirect: '只回直链',
+      small: '登录 · 浏览 · 海报 · 进度',
+      lookup: '核对账号 · 查询路径',
+      follow: '按直链取片',
+      video: '视频直达播放器',
+      read: '读取影片',
+      upload: '占用服务器上行',
+      pause: '暂停',
+      resume: '继续',
+      replay: '重新播放',
     },
     failover: {
-      statusNormal: '主用在线，这次播放走主用直链',
-      statusFailover: '主用取不到直链，这次播放改走备用',
-      statusSwitching: '主用取直链失败，正在改向备用棱镜',
-      btnCutPrimary: '关掉主用存储，看它改道',
+      statusNormal: '主用返回直链',
+      statusFailover: '这次播放使用备用直链',
+      statusSwitching: '主用取不到直链，正在尝试备用',
+      btnCutPrimary: '停用主用存储',
       btnRestorePrimary: '恢复主用存储',
     },
     limits: {
@@ -113,7 +132,7 @@ const UI_COPY: Record<Locale, GatewayUiCopy> = {
       ],
     },
     observe: {
-      liveBadge: '每 5 秒刷新',
+      liveBadge: '示例 · 每 5 秒刷新',
       refreshBtn: '立即刷新',
       justRefreshed: '已刷新',
       latencyTitle: '302 链路各步耗时',
@@ -146,22 +165,32 @@ const UI_COPY: Record<Locale, GatewayUiCopy> = {
     },
   },
   'zh-TW': {
-    sceneLabels: ['開場', '五步光路', '主備改道', '限速與封鎖', '即時監控', '儲存與搭配', '破曉安裝'],
+    sceneLabels: ['開場', '播放路徑', '主備改道', '限速與封鎖', '即時監控', '儲存與搭配', '破曉安裝'],
     scrollHint: '向下捲動',
     pathNodes: {
       player: '播放器',
-      gateway: config.gateway.name['zh-TW'],
-      server: 'FYMS / Emby',
+      gateway: '閘道',
+      server: '媒體伺服器',
       storage: '儲存空間',
-      directBadge: '影片直接從儲存空間流向播放器',
-      redirect302: '302 直連',
-      apiLookup: 'API 查路徑',
+      withGateway: '有閘道',
+      withoutGateway: '無閘道',
+      request: 'GET · 請求播放',
+      redirect: '只傳回連結',
+      small: '登入 · 瀏覽 · 海報 · 進度',
+      lookup: '核對帳號 · 查詢路徑',
+      follow: '用連結取片',
+      video: '影片直達播放器',
+      read: '讀取影片',
+      upload: '佔用伺服器上傳頻寬',
+      pause: '暫停',
+      resume: '繼續',
+      replay: '重新播放',
     },
     failover: {
-      statusNormal: '主用在線，這次播放走主用直連',
-      statusFailover: '主用取不到直接連結，這次播放改走備用',
-      statusSwitching: '主用取直接連結失敗，正在改向備用稜鏡',
-      btnCutPrimary: '關掉主用儲存，看它改道',
+      statusNormal: '主用傳回直接連結',
+      statusFailover: '這次播放使用備用連結',
+      statusSwitching: '主用取不到連結，正在嘗試備用',
+      btnCutPrimary: '停用主用儲存',
       btnRestorePrimary: '恢復主用儲存',
     },
     limits: {
@@ -183,7 +212,7 @@ const UI_COPY: Record<Locale, GatewayUiCopy> = {
       ],
     },
     observe: {
-      liveBadge: '每 5 秒重新整理',
+      liveBadge: '範例 · 每 5 秒更新',
       refreshBtn: '立即重新整理',
       justRefreshed: '已更新',
       latencyTitle: '302 鏈路各步耗時',
@@ -216,23 +245,33 @@ const UI_COPY: Record<Locale, GatewayUiCopy> = {
     },
   },
   en: {
-    sceneLabels: ['Opening', '5-Step Path', 'Backup Route', 'Limits', 'Live Monitor', 'Storage & Pairing', 'Install'],
+    sceneLabels: ['Opening', 'Playback routes', 'Backup Route', 'Limits', 'Live Monitor', 'Storage & Pairing', 'Install'],
     scrollHint: 'Scroll down',
     pathNodes: {
       player: 'Player',
-      gateway: config.gateway.name.en,
-      server: 'FYMS / Emby',
+      gateway: 'Gateway',
+      server: 'Media server',
       storage: 'Storage',
-      directBadge: 'Video streams straight from storage to the player',
-      redirect302: '302 Direct Link',
-      apiLookup: 'API path lookup',
+      withGateway: 'Gateway',
+      withoutGateway: 'No gateway',
+      request: 'GET · Play',
+      redirect: 'Link only',
+      small: 'Sign-in · Library · Posters · Progress',
+      lookup: 'Account & file lookup',
+      follow: 'Follow link',
+      video: 'Direct video',
+      read: 'Read file',
+      upload: 'Server upload',
+      pause: 'Pause',
+      resume: 'Resume',
+      replay: 'Replay',
     },
     failover: {
-      statusNormal: 'Primary is online and serves this direct link',
-      statusFailover: 'Primary could not return a direct link, so this playback uses the backup',
-      statusSwitching: 'Primary lookup failed, routing through the standby prism',
-      btnCutPrimary: 'Disable primary to watch it reroute',
-      btnRestorePrimary: 'Restore primary storage',
+      statusNormal: 'The primary supplies the link',
+      statusFailover: 'This playback uses the backup link',
+      statusSwitching: 'Trying the backup…',
+      btnCutPrimary: 'Disable primary',
+      btnRestorePrimary: 'Restore primary',
     },
     limits: {
       heading: 'Limits and Protection',
@@ -253,7 +292,7 @@ const UI_COPY: Record<Locale, GatewayUiCopy> = {
       ],
     },
     observe: {
-      liveBadge: 'Refreshes every 5s',
+      liveBadge: 'Example · Every 5s',
       refreshBtn: 'Refresh',
       justRefreshed: 'Updated',
       latencyTitle: '302 step timing',

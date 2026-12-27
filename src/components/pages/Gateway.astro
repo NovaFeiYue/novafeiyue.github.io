@@ -47,14 +47,6 @@ const islandPins: IslandPin[] = ui.ecosystem.islands.map(item => {
 const firstPin = islandPins[0]
 ---
 <Product title={page.title} description={page.description}>
-<svg class="gw-svg-defs" aria-hidden="true" width="0" height="0" focusable="false">
-  <defs>
-    <filter id="gw-glass-refract" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-      <feImage id="gw-glass-map-img" result="dispMap" preserveAspectRatio="none" />
-      <feDisplacementMap in="SourceGraphic" in2="dispMap" scale="11" xChannelSelector="R" yChannelSelector="G" />
-    </filter>
-  </defs>
-</svg>
 
 <div class="gw-cinema" data-gw-cinema data-active-scene="0">
   <div class="gw-stage" data-gw-stage>
@@ -98,7 +90,7 @@ const firstPin = islandPins[0]
     </section>
 
     {/* ====================================================================
-         第二屏：一次播放经过的五步（开阔夜海无岛屿遮挡 + 五步光路与路径追踪）
+         第二屏：直链与服务器推送，两种播放路线
          ==================================================================== */}
     <section class="gw-scene is-scene-1 is-scene-inert" id="path" data-scene-idx="1" data-scene-scroll aria-labelledby="gw-path-h2">
       <div class="gw-backdrop" aria-hidden="true">
@@ -107,12 +99,7 @@ const firstPin = islandPins[0]
       </div>
 
       <div class="gw-inner gw-path-inner">
-        <header class="gw-head is-compact">
-          <h2 id="gw-path-h2" class="gw-h2">{cleanHeadingLines(path.h2).map(l => <span>{l}</span>)}</h2>
-          <p class="gw-sub">{path.lead}</p>
-        </header>
-
-        <GatewayPathVisual path={path} ui={ui.pathNodes} crystalSrc={ART_RAW.crystal.src} moreHref={to(path.more[1])} />
+        <GatewayPathVisual path={path} ui={ui.pathNodes} moreHref={to(path.more[1])} />
       </div>
     </section>
 

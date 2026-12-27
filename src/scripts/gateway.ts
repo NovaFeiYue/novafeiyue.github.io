@@ -2,7 +2,6 @@
  * 网关产品页七屏一镜到底导演引擎与交互演示脚本
  * - 与首页 v3c 同一套离散七屏切屏机制（单格滚轮/触控板/触摸/键盘/滚动条回正/右侧圆点），绝不停在中间态
  * - 按需加载与空闲顺序预取：首屏优先绘制，随后按 1→6 屏顺序空闲预取当前画幅所需图层，切屏时同步唤醒相邻屏
- * - 严格遵守 layers.json 安全视差：世界组极小微移，额外视差只给前景松树/浪花，光点永不离窗
  */
 
 export {}
@@ -132,181 +131,72 @@ async function warmGatewayScenes() {
   }
 }
 
-/** 1. Chromium 液态玻璃边缘折射法线图 */
-function setupLiquidGlassRefraction() {
-  if (REDUCED) return
-  const ua = navigator.userAgent
-  const isChromium = /Chrome|Chromium|Edg/.test(ua) && !/Firefox|FxiOS/.test(ua) && !/Version\/[\d.]+.*Safari/.test(ua)
-  const feImg = document.getElementById('gw-glass-map-img') as SVGFEImageElement | null
-  if (!isChromium || !feImg) return
-
-  try {
-    const size = 64
-    const canvas = document.createElement('canvas')
-    canvas.width = size
-    canvas.height = size
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    const img = ctx.createImageData(size, size)
-    const data = img.data
-    const rim = 0.19
-
-    for (let y = 0; y < size; y++) {
-      const ny = y / (size - 1)
-      const dyEdge = Math.min(ny, 1 - ny)
-      for (let x = 0; x < size; x++) {
-        const nx = x / (size - 1)
-        const dxEdge = Math.min(nx, 1 - nx)
-
-        let gx = 0
-        let gy = 0
-        if (dxEdge < rim) {
-          const s = (1 - dxEdge / rim) ** 1.85
-          gx = nx < 0.5 ? s : -s
-        }
-        if (dyEdge < rim) {
-          const s = (1 - dyEdge / rim) ** 1.85
-          gy = ny < 0.5 ? s : -s
-        }
-
-        const idx = (y * size + x) * 4
-        data[idx] = Math.round(128 + gx * 116)
-        data[idx + 1] = Math.round(128 + gy * 116)
-        data[idx + 2] = 128
-        data[idx + 3] = 255
-      }
-    }
-
-    ctx.putImageData(img, 0, 0)
-    feImg.setAttribute('href', canvas.toDataURL('image/png'))
-    document.documentElement.classList.add('gw-svg-refract')
-  } catch {
-    // Safari / Firefox 优雅回退
-  }
-}
-
-function initGlassHover() {
-  if (REDUCED || !window.matchMedia('(hover: hover)').matches) return
-  document.querySelectorAll<HTMLElement>('.lg-glass, .lg-ctrl').forEach(pane => {
-    pane.addEventListener('pointermove', e => {
-      const rect = pane.getBoundingClientRect()
-      const rx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5
-      const ry = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5
-      pane.style.setProperty('--lg-angle', `${Math.round(128 + rx * 42 - ry * 26)}deg`)
-    }, { passive: true })
-  })
-}
-
-/** 2. 安全微视差（世界组极小整体偏移，额外视差只给前景松树/浪花，光落点永不离窗） */
-function initSafeParallax() {
-  const cinema = document.querySelector<HTMLElement>('[data-gw-cinema]')
-  if (!cinema || REDUCED || !window.matchMedia('(hover: hover)').matches) return
-
-  let tx = 0
-  let ty = 0
-  let cx = 0
-  let cy = 0
-  let rafId = 0
-
-  const tick = () => {
-    rafId = 0
-    cx += (tx - cx) * 0.08
-    cy += (ty - cy) * 0.08
-    cinema.style.setProperty('--px', cx.toFixed(4))
-    cinema.style.setProperty('--py', cy.toFixed(4))
-    if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) {
-      rafId = requestAnimationFrame(tick)
-    }
-  }
-
-  window.addEventListener('pointermove', e => {
-    tx = clamp(e.clientX / Math.max(window.innerWidth, 1) - 0.5, -0.5, 0.5) * 2
-    ty = clamp(e.clientY / Math.max(window.innerHeight, 1) - 0.5, -0.5, 0.5) * 2
-    if (!rafId) rafId = requestAnimationFrame(tick)
-  }, { passive: true })
-}
-
-/** 3. 第二屏：五步光路自动推进 + 桌面胶囊与手机圆点同步 */
+/** 第二屏始终展示完整路线。自动演示播完停住，手选步骤后可从该处继续。 */
 function initPathDemo() {
   const stage = document.querySelector<HTMLElement>('[data-path-stage]')
-  if (!stage) return
+  const play = stage?.querySelector<HTMLButtonElement>('[data-play]')
+  if (!stage || !play) return
 
-  const pills = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-path-step]'))
-  const mobDots = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-path-step-dot]'))
-  const mobTitle = stage.querySelector<HTMLElement>('[data-path-mob-title]')
-  const descEl = stage.querySelector<HTMLElement>('[data-path-desc]')
-  const traceRows = Array.from(stage.querySelectorAll<HTMLElement>('[data-trace-row]'))
-
-  let step = 0
-  let inView = false
-  let paused = false
+  const modes = stage.querySelectorAll<HTMLButtonElement>('[data-path-mode]')
+  const steps = stage.querySelectorAll<HTMLButtonElement>('[data-path-step]')
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let visible = false
+  let direct = true
+  let playing = true
+  let index = 0
   let timer = 0
 
-  const stepToTrace = [0, 0, 1, 2, 3]
-
-  const applyStep = (idx: number) => {
-    step = ((idx % pills.length) + pills.length) % pills.length
-    stage.dataset.step = String(step)
-    pills.forEach((p, i) => {
-      const act = i === step
-      p.classList.toggle('is-active', act)
-      p.classList.toggle('is-done', i < step)
-      p.setAttribute('aria-selected', act ? 'true' : 'false')
+  const render = () => {
+    clearTimeout(timer)
+    const running = visible && direct && playing && !motion.matches && !document.hidden
+    stage.classList.toggle('is-playing', running)
+    stage.dataset.step = String(index)
+    steps.forEach((btn, i) => {
+      if (i === index) btn.setAttribute('aria-current', 'step')
+      else btn.removeAttribute('aria-current')
     })
-    mobDots.forEach((d, i) => {
-      const act = i === step
-      d.classList.toggle('is-active', act)
-      d.classList.toggle('is-done', i < step)
-      d.setAttribute('aria-selected', act ? 'true' : 'false')
-    })
-    if (mobTitle) {
-      mobTitle.textContent = `0${step + 1} ${pills[step]?.dataset.stepName ?? ''}`
+    const label = running ? 'pause' : index === steps.length - 1 ? 'replay' : 'resume'
+    play.textContent = play.dataset[label] ?? ''
+    if (running) {
+      timer = window.setTimeout(() => {
+        if (index === steps.length - 1) playing = false
+        else index++
+        render()
+      }, index === steps.length - 1 ? 4100 : 3200)
     }
-    if (descEl) descEl.textContent = pills[step]?.dataset.stepDesc ?? ''
-    const traceIdx = stepToTrace[step] ?? 0
-    traceRows.forEach((row, i) => {
-      row.classList.toggle('is-lit', i === traceIdx)
-      row.classList.toggle('is-passed', i < traceIdx)
-    })
   }
 
-  const stopAuto = () => {
-    if (timer) { window.clearInterval(timer); timer = 0 }
+  const showRoute = (withGateway: boolean) => {
+    direct = withGateway
+    modes.forEach((btn, i) => btn.setAttribute('aria-pressed', String(direct === (i === 0))))
+    stage.classList.toggle('is-plain', !direct)
+    stage.querySelectorAll<HTMLElement>('[data-direct]').forEach(el => el.hidden = !direct)
+    stage.querySelectorAll<HTMLElement>('[data-plain]').forEach(el => el.hidden = direct)
+    index = motion.matches ? -1 : 0
+    playing = true
+    render()
   }
 
-  const startAuto = () => {
-    if (REDUCED || paused || !inView) return
-    stopAuto()
-    timer = window.setInterval(() => {
-      if (document.visibilityState !== 'visible') return
-      applyStep((step + 1) % pills.length)
-    }, 2350)
-  }
-
-  const pick = (idx: number) => {
-    paused = true
-    stopAuto()
-    applyStep(idx)
-  }
-
-  pills.forEach((btn, idx) => btn.addEventListener('click', () => pick(idx)))
-  mobDots.forEach((btn, idx) => btn.addEventListener('click', () => pick(idx)))
-
-  window.addEventListener('gw:scene-change', (ev: Event) => {
-    const visible = (ev as CustomEvent<{ scene: number }>).detail.scene === 1
-    if (visible && !inView) {
-      inView = true
-      paused = false
-      applyStep(0)
-      startAuto()
-    } else if (!visible && inView) {
-      inView = false
-      stopAuto()
-    }
+  modes.forEach((btn, i) => btn.addEventListener('click', () => showRoute(i === 0)))
+  steps.forEach((btn, i) => btn.addEventListener('click', () => {
+    playing = false
+    index = i
+    render()
+  }))
+  play.addEventListener('click', () => {
+    playing = !playing
+    if (playing && index === steps.length - 1) index = 0
+    render()
   })
-
-  applyStep(REDUCED ? 4 : 0)
+  window.addEventListener('gw:scene-change', event => {
+    const active = (event as CustomEvent<{ scene: number }>).detail.scene === 1
+    if (visible === active) return
+    visible = active
+    if (!visible) stage.closest('.gw-scene')?.scrollTo(0, 0)
+    showRoute(true)
+  })
+  motion.addEventListener('change', () => showRoute(direct))
+  document.addEventListener('visibilitychange', render)
 }
 
 /** 4. 第三屏（03 直达/改道）：亲手关掉主用，两张真实光层交叉渐变 */
@@ -401,7 +291,7 @@ function initLimitsDemo() {
       // 粗细与流速：超速在观察态粗而急（最高 16px、0.9s），执行态压为细而稳（4.5～9px、2.3s）且连续不断
       const beamPx = clamp((val / 17) * 16, 4.2, 16)
       const durSec = mode === 'observe' && over ? clamp(1.35 - (val - cap) * 0.06, 0.78, 1.2) : clamp(2.8 - val * 0.08, 1.85, 2.5)
-      row.style.setProperty('--beam-h', `${beamPx.toFixed(1)}px`)
+      row.style.setProperty('--beam-scale', (beamPx / 16).toFixed(3))
       row.style.setProperty('--beam-dur', `${durSec.toFixed(2)}s`)
     })
     requestAnimationFrame(() => syncSegThumb(seg))
@@ -607,6 +497,7 @@ function initEcosystemAndInstall() {
 function initSceneDirector() {
   const cinema = document.querySelector<HTMLElement>('[data-gw-cinema]')
   const scenes = Array.from(document.querySelectorAll<HTMLElement>('[data-scene-idx]'))
+  const contents = scenes.map(scene => scene.querySelector<HTMLElement>('.gw-inner'))
   const dotBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gw-dot]'))
   const barPill = document.querySelector<HTMLElement>('[data-bar-pill]')
   if (!cinema || scenes.length !== SCENE_COUNT) return
@@ -641,15 +532,16 @@ function initSceneDirector() {
   const paintScenePos = (pos: number) => {
     scenePos = clamp(pos, 0, SCENE_COUNT - 1)
     const activeIdx = Math.round(scenePos)
+    // 保持 DOM 叠放顺序，交叉淡入时交换层级会在中点闪一下。
 
     scenes.forEach((el, idx) => {
       const delta = idx - scenePos
       const absD = Math.abs(delta)
 
-      if (absD >= 1.05) {
+      const inactive = idx !== activeIdx
+      if (el.inert !== inactive) el.inert = inactive
+      if (absD >= 1) {
         el.style.opacity = '0'
-        el.style.visibility = 'hidden'
-        el.style.transform = delta > 0 ? 'translate3d(0, 32px, 0) scale(1.03)' : 'translate3d(0, -24px, 0) scale(0.97)'
         el.classList.remove('is-active', 'is-moving')
         el.classList.add('is-scene-inert')
         return
@@ -657,21 +549,20 @@ function initSceneDirector() {
 
       const opacity = clamp(1 - absD ** 1.28, 0, 1)
       const shiftY = delta > 0 ? delta * 32 : delta * 22
-      const scale = delta > 0 ? lerp(1, 1.03, absD) : lerp(1, 0.97, absD)
 
-      el.style.visibility = 'visible'
       el.style.opacity = opacity.toFixed(4)
-      el.style.transform = `translate3d(0, ${shiftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`
-      el.style.zIndex = String(10 + Math.round((1 - absD) * 10))
+      const content = contents[idx]
+      if (content) content.style.transform = `translate3d(0, ${shiftY.toFixed(2)}px, 0)`
       el.classList.toggle('is-active', idx === activeIdx)
-      el.classList.toggle('is-moving', absD > 0.002)
-      el.classList.toggle('is-scene-inert', idx !== activeIdx)
+      el.classList.toggle('is-moving', absD > 0)
+      el.classList.toggle('is-scene-inert', inactive)
     })
 
     if (barPill) {
       barPill.classList.toggle('is-deep', scenePos > 0.15)
     }
 
+    if (document.documentElement.dataset.gwScene === String(activeIdx)) return
     dotBtns.forEach((btn, i) => {
       const act = i === activeIdx
       btn.classList.toggle('is-active', act)
@@ -1080,7 +971,11 @@ function initSceneDirector() {
     syncScrollBarToScene(currentScene)
   }, { passive: true })
 
-  window.addEventListener('pageshow', () => {
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted && location.hash.slice(1) in ANCHOR_TO_SCENE) {
+      syncScrollBarToScene(currentScene)
+      return
+    }
     measure()
     const restored = clamp(Math.round(window.scrollY / Math.max(metrics.vh, 1)), 0, SCENE_COUNT - 1)
     transitionTo(restored, 0)
@@ -1107,9 +1002,6 @@ function initSceneDirector() {
 
 function boot() {
   if (!document.querySelector('[data-gw-cinema]')) return
-  setupLiquidGlassRefraction()
-  initGlassHover()
-  initSafeParallax()
   initPathDemo()
   initFailoverDemo()
   initLimitsDemo()

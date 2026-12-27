@@ -5,154 +5,85 @@ import type { GatewayUiCopy } from './ui-copy'
 interface Props {
   path: GatewayCopy['page']['path']
   ui: GatewayUiCopy['pathNodes']
-  crystalSrc: string
   moreHref: string
 }
 
-const { path, ui, crystalSrc, moreHref } = Astro.props
+const { path, ui, moreHref } = Astro.props
+const devices = [
+  ['player', ui.player, 'M5 5h38v26H5z M16 39h16 M24 31v8 M20 12l10 6-10 6z'],
+  ['gateway', ui.gateway, 'M24 2l15 18-15 24L9 20z M9 20h30 M24 2l-5 18 5 24 5-24z'],
+  ['server', 'FYMS / Emby', 'M5 6h38v13H5z M5 25h38v13H5z M11 12.5h2 M11 31.5h2 M22 12.5h14 M22 31.5h14'],
+  ['storage', ui.storage, 'M5 32a10 10 0 0 1 6-17 14 14 0 0 1 27 4 9 9 0 0 1 0 18H13a10 10 0 0 1-8-5Z M21 19l9 6-9 6z'],
+]
 ---
-<div class="gw-path-stage" data-path-stage data-step="0">
-  {/* 悬浮于开阔夜海之上的五步光路 SVG，避开任何岛屿建筑 */}
-  <div class="gw-path-canvas" aria-hidden="true">
-    <svg class="gw-path-svg" viewBox="0 0 860 360" fill="none" preserveAspectRatio="xMidYMid meet">
-      <defs>
-        <filter id="gw-beam-glow" x="-25%" y="-25%" width="150%" height="150%">
-          <feGaussianBlur stdDeviation="5" result="b" />
-          <feMerge>
-            <feMergeNode in="b" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <linearGradient id="gw-grad-req" x1="120" y1="255" x2="430" y2="110" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#f7e4b6" stop-opacity="0.3" />
-          <stop offset="100%" stop-color="#ffd27d" stop-opacity="0.98" />
-        </linearGradient>
-        <linearGradient id="gw-grad-api" x1="430" y1="110" x2="610" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#ffd27d" stop-opacity="0.9" />
-          <stop offset="100%" stop-color="#6ce4d5" stop-opacity="0.95" />
-        </linearGradient>
-        <linearGradient id="gw-grad-direct" x1="742" y1="226" x2="120" y2="255" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#ffe7a8" />
-          <stop offset="48%" stop-color="#f5b454" />
-          <stop offset="100%" stop-color="#53d9c8" />
-        </linearGradient>
-      </defs>
-
-      {/* 底层幽微轨道 */}
-      <path class="p-rail" d="M 122 252 Q 255 156 426 114" />
-      <path class="p-rail" d="M 434 114 Q 535 76 628 60" />
-      <path class="p-rail" d="M 434 122 Q 594 148 738 220" />
-      <path class="p-rail p-rail-direct" d="M 738 228 Q 430 330 122 260" />
-
-      {/* 步骤 1：播放器 -> 网关 */}
-      <path class="p-beam p-beam-1" d="M 122 252 Q 255 156 426 114" stroke="url(#gw-grad-req)" filter="url(#gw-beam-glow)" />
-
-      {/* 步骤 2：网关 <-> FYMS / Emby 查询文件路径 */}
-      <path class="p-beam p-beam-2" d="M 434 114 Q 535 76 628 60" stroke="url(#gw-grad-api)" filter="url(#gw-beam-glow)" />
-
-      {/* 步骤 3 & 4：网关匹配规则并换算存储路径 */}
-      <path class="p-beam p-beam-4" d="M 434 122 Q 594 148 738 220" stroke="url(#gw-grad-api)" filter="url(#gw-beam-glow)" />
-
-      {/* 步骤 5a：网关返回 302 轻量地址给播放器 */}
-      <path class="p-beam p-beam-5a" d="M 426 122 Q 268 182 126 254" stroke="#7be8db" filter="url(#gw-beam-glow)" />
-
-      {/* 步骤 5b：存储 -> 播放器 粗壮璀璨直连视频光束 */}
-      <path class="p-beam p-beam-direct-halo" d="M 738 228 Q 430 330 122 260" stroke="url(#gw-grad-direct)" filter="url(#gw-beam-glow)" />
-      <path class="p-beam p-beam-direct" d="M 738 228 Q 430 330 122 260" stroke="url(#gw-grad-direct)" />
-      <path class="p-beam p-beam-direct-flow" d="M 738 228 Q 430 330 122 260" stroke="#fff7df" />
-
-      {/* 节点光晕 */}
-      <g class="p-node p-node-player" transform="translate(118,256)">
-        <circle class="p-node-ring" r="24" />
-        <circle class="p-node-core" r="7" />
-      </g>
-      <g class="p-node p-node-gateway" transform="translate(430,116)">
-        <circle class="p-node-ring" r="32" />
-        <circle class="p-node-core" r="8" />
-      </g>
-      <g class="p-node p-node-server" transform="translate(632,58)">
-        <circle class="p-node-ring" r="18" />
-        <circle class="p-node-core" r="5.5" />
-      </g>
-      <g class="p-node p-node-storage" transform="translate(742,224)">
-        <circle class="p-node-ring" r="26" />
-        <circle class="p-node-core" r="7.5" />
-      </g>
-    </svg>
-
-    <div class="gw-node-tag is-player">
-      <span class="gw-node-dot"></span>
-      <span>{ui.player}</span>
+<div class="flow" data-path-stage>
+  <header class="flow-title">
+    <h2 id="gw-path-h2" class="gw-h2">{path.h2}</h2>
+    <div class="flow-modes" role="group" aria-labelledby="gw-path-h2">
+      {[ui.withGateway, ui.withoutGateway].map((mode, i) => (
+        <button type="button" data-path-mode={i} aria-pressed={i === 0 ? 'true' : 'false'}>{mode}</button>
+      ))}
     </div>
-    <div class="gw-node-tag is-gateway">
-      <img src={crystalSrc} alt="" class="gw-node-crystal" width="38" height="58" loading="lazy" decoding="async" />
-      <span>{ui.gateway}</span>
-    </div>
-    <div class="gw-node-tag is-server">
-      <span class="gw-node-dot is-soft"></span>
-      <span>{ui.server}</span>
-      <em class="gw-node-sub">{ui.apiLookup}</em>
-    </div>
-    <div class="gw-node-tag is-storage">
-      <span class="gw-node-dot is-amber"></span>
-      <span>{ui.storage}</span>
-    </div>
-    <div class="gw-direct-callout" data-direct-callout>
-      <span class="gw-direct-pill">{ui.redirect302}</span>
-      <span class="gw-direct-text">{ui.directBadge}</span>
-    </div>
+  </header>
+
+  <div aria-live="polite">
+    <p class="flow-summary" data-direct>{path.lead}</p>
+    <p class="flow-summary" data-plain hidden>{path.plain}</p>
   </div>
 
-  {/* 桌面端：五步液态玻璃胶囊条；手机端：五个可点小圆点 + 当前步名，永不截断 */}
-  <div class="gw-step-dock lg-glass" role="tablist" aria-label={path.h2}>
-    {path.steps.map(([name, desc], i) => (
-      <button
-        type="button"
-        class:list={['gw-step-pill', i === 0 && 'is-active']}
-        role="tab"
-        aria-selected={i === 0 ? 'true' : 'false'}
-        data-path-step={i}
-        data-step-name={name}
-        data-step-desc={desc}
-      >
-        <span class="gw-step-num">0{i + 1}</span>
-        <span class="gw-step-name">{name}</span>
-      </button>
+  <div class="flow-map" aria-hidden="true">
+    {devices.map(([id, label, icon]) => (
+      <div class={`device ${id}`}>
+        <svg viewBox="0 0 48 46" width="48" height="46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+          <path d={icon} />
+        </svg>
+        <strong>{label}</strong>
+        {id === 'server' && <small>{ui.server}</small>}
+      </div>
     ))}
+    <div class="lane client" data-direct>
+      <span>{ui.request}</span>
+      <i class="wire request"></i>
+      <i class="wire redirect back"></i>
+      <span class="reply"><b>302</b> · {ui.redirect}</span>
+    </div>
+    <div class="lane api" data-direct>
+      <span>{ui.small}</span>
+      <i class="wire both"><i></i></i>
+      <span>{ui.lookup}</span>
+    </div>
+    <div class="lane download" data-direct>
+      <span>{ui.follow} · GET</span>
+      <i class="wire follow"></i>
+      <i class="wire back movie"></i>
+      <strong>{ui.video}</strong>
+    </div>
+    <div class="lane upload" data-plain hidden>
+      <i class="wire back movie"></i>
+      <strong>{ui.upload}</strong>
+    </div>
+    <div class="lane read" data-plain hidden>
+      <i class="wire back movie"></i>
+      <strong>{ui.read}</strong>
+    </div>
   </div>
 
-  <div class="gw-step-mobile lg-glass" role="tablist" aria-label={path.h2}>
-    <div class="gw-step-dots">
-      {path.steps.map(([name], i) => (
-        <button
-          type="button"
-          class:list={['gw-step-dot', i === 0 && 'is-active']}
-          role="tab"
-          aria-selected={i === 0 ? 'true' : 'false'}
-          aria-label={`0${i + 1} ${name}`}
-          data-path-step-dot={i}
-        >
-          <span aria-hidden="true"></span>
-        </button>
-      ))}
-    </div>
-    <span class="gw-step-mob-cur" data-path-mob-title>01 {path.steps[0][0]}</span>
-  </div>
-
-  {/* 当前步骤说明 + 无竖线光点示例路径追踪 */}
-  <div class="gw-path-foot">
-    <p class="gw-step-detail" data-path-desc>{path.steps[0][1]}</p>
-    <div class="gw-trace-strip" aria-label={path.example.label}>
-      {path.example.rows.map(([label, val], idx) => (
-        <div class:list={['gw-trace-item', idx === 0 && 'is-lit']} data-trace-row={idx}>
-          <span class="gw-trace-k"><i class="gw-micro-dot" aria-hidden="true"></i>{label}</span>
-          <code class="gw-trace-v">{val}</code>
-        </div>
-      ))}
-    </div>
-    <p class="gw-quiet-line">
-      <span>{path.fallback}</span>
+  <div data-direct>
+    <div class="flow-tools">
+      <strong>{path.example}</strong>
+      <button type="button" data-play data-pause={ui.pause} data-resume={ui.resume} data-replay={ui.replay}>{ui.pause}</button>
       <a class="quiet" href={moreHref}>{path.more[0]}</a>
-    </p>
+    </div>
+    <ol class="trace">
+      {path.steps.map(([name, example], i) => (
+        <li>
+          <button type="button" data-path-step={i}>
+            <span class="number" aria-hidden="true">0{i + 1}</span>
+            <strong>{i === 4 && '302 · '}{name}</strong>
+            <code>{example}</code>
+          </button>
+        </li>
+      ))}
+    </ol>
   </div>
 </div>

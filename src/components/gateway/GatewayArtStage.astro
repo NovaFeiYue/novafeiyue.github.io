@@ -1,6 +1,6 @@
 ---
 // 按 layers.json 精确坐标叠放「海上放映室」横竖两套分层舞台
-// 背景、建筑、棱镜与光束锁定在同一世界层内，只给前景（松树/浪花）额外微视差，确保光束落点永不离开建筑
+// 光束和建筑共用坐标系，切屏时只移动前景文字。
 // 遮罩层放在画面与四岛交互点之间，确保四个存储标签永远清晰一致不被压暗
 import { ART_SCENES, type ArtCanvasSpec } from './art-layers'
 
@@ -61,37 +61,28 @@ const mob = buildCanvas(spec.mobile)
           />
         ))}
 
-        {/* 沿 layers.json 真实 rays 路径流动的微光粒子（绝不施加在 broken 残光上） */}
-        <svg
-          class="gw-art-rays"
-          viewBox={`0 0 ${data.size[0]} ${data.size[1]}`}
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {data.rays.map((ray, ri) => {
-            const dx = ray.to[0] - ray.from[0]
-            const dy = ray.to[1] - ray.from[1]
-            const len = Math.hypot(dx, dy)
-            return (
-              <line
-                class:list={[
-                  'gw-ray-flow',
-                  `is-kind-${ray.kind}`,
-                  ray.group && `is-group-${ray.group}`,
-                ]}
-                data-ray-dest={ray.destination ?? ''}
-                x1={ray.from[0]}
-                y1={ray.from[1]}
-                x2={ray.to[0]}
-                y2={ray.to[1]}
-                style={`--ray-len:${Math.round(len)};--ray-delay:${(ri * 0.35).toFixed(2)}s;`}
-              />
-            )
-          })}
-        </svg>
+        {/* 只移动一小段高光，避免整幅 SVG 逐帧重绘。 */}
+        {data.rays.map((ray, i) => {
+          const dx = ray.to[0] - ray.from[0]
+          const dy = ray.to[1] - ray.from[1]
+          return (
+            <span
+              class:list={['gw-ray', ray.group && `is-group-${ray.group}`]}
+              aria-hidden="true"
+              style={{
+                left: `${100 * ray.from[0] / data.size[0]}%`,
+                top: `${100 * ray.from[1] / data.size[1]}%`,
+                width: `${100 * Math.hypot(dx, dy) / data.size[0]}%`,
+                transform: `rotate(${Math.atan2(dy, dx)}rad)`,
+              }}
+            >
+              <i class="gw-ray-flow" style={{ animationDelay: `${i * .35}s` }}></i>
+            </span>
+          )
+        })}
       </div>
 
-      {/* 前景层（松树 / 浪花）：独立微视差（±15px / ±9px） */}
+      {/* 前景层（松树 / 浪花） */}
       {data.fgLayers.map(layer => (
         <img
           class="gw-art-img is-role-fg"
