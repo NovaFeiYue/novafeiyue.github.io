@@ -102,8 +102,8 @@ for (const card of cards) {
 if (cards.size !== 12) bad.push('首页、功能页、文档和网关应各有三种语言的分享图')
 const maps = readdirSync('dist').filter(n => /^sitemap.*\.xml$/.test(n))
 const robots = read('robots.txt')
-if (!config.released) {
-  if (maps.length || !robots.includes('Disallow: /') || robots.includes('Sitemap:')) bad.push('收录关闭时应禁止抓取且不生成站点地图')
+if (!config.indexing) {
+  if (maps.length || !robots.includes('Allow: /') || robots.includes('Disallow:') || robots.includes('Sitemap:')) bad.push('收录关闭时应允许抓取（不写 Disallow）、不写 Sitemap 且不生成站点地图')
 } else {
   if (!robots.includes('Allow: /') || !robots.includes('Sitemap: ' + root + 'sitemap-index.xml')) bad.push('robots.txt 配置错误')
   if (maps.length !== 4) bad.push('应有三份站点地图和一份索引')

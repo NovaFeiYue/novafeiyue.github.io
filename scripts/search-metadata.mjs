@@ -138,7 +138,7 @@ export function searchMetadata() {
           const data = JSON.stringify({ '@context': 'https://schema.org', '@graph': page.graph }).replaceAll('<', '\\u003c')
           writeFileSync(file, html.replace('</head>', () => `<script type="application/ld+json">${data}</script></head>`))
         }
-        if (config.released) maps(out, entries)
+        if (config.indexing) maps(out, entries)
       },
     },
   }

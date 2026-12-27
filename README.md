@@ -42,6 +42,6 @@ npm run dev
 
 在 `site.config.mjs` 顶部修改 `site` 的完整网址，末尾带斜杠。搬到域名根目录时去掉项目目录即可。构建会据此生成站内地址、安装命令、规范网址和语言链接。仓库 README 和 GitHub 问题模板是独立的静态文件，搬家时另行更新。
 
-`released` 为 `false` 时，每页都带 `noindex`，不生成站点地图。搜索引擎只读取域名根目录下的 `robots.txt`，在项目子目录里要靠页面本身的标记。切到 `true` 后，`sitemap-index.xml` 列出三份语言地图。更新时间取自对应内容文件的 Git 历史，源码包没有 Git 历史时采用文件的修改时间。404 页始终不收录。
+`indexing` 为 `false` 时，每页都带 `noindex, nofollow`，不生成站点地图，`robots.txt` 允许抓取但不列 `Sitemap`（方便搜索引擎读到 `noindex`）。搜索引擎只读取域名根目录下的 `robots.txt`，在项目子目录里要靠页面本身的标记。切到 `true` 后，`sitemap-index.xml` 列出三份语言地图。更新时间取自对应内容文件的 Git 历史，源码包没有 Git 历史时采用文件的修改时间。404 页始终不收录。
 
 三种语言的首页都有静态正文和可直接访问的语言链接，`x-default` 对应英文版。文档的标题、描述来自文章开头的 `title` 和 `description`，常见问题中的每个三级标题和后续回答用于生成问答数据。分享图在 `public/cards/`，使用现有电影画面、站标和标题字体，尺寸为 1200 × 630，JPEG 格式。

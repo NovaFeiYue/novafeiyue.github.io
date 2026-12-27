@@ -53,8 +53,8 @@ for (const [url, { html, ids }] of pages) {
     if (!to.pathname.endsWith('/') && !/\.[a-z0-9]+$/.test(to.pathname)) say(`少了末尾的斜杠 ${link}`)
   }
   const missing = /^404(\.html|\/)$/.test(path)
-  const shouldIndex = config.released && !missing
-  if (/name="robots" content="noindex/.test(html) === shouldIndex) say(shouldIndex ? '已发布，却还有 noindex' : '没有 noindex')
+  const shouldIndex = config.indexing && !missing
+  if (/name="robots" content="noindex, nofollow"/.test(html) === shouldIndex) say(shouldIndex ? '已开放收录，却还有 noindex' : '没有 noindex, nofollow')
   if ((html.match(/<h1[\s>]/g) ?? []).length !== 1) say('一页要有一个 h1')
   if (/<img(?![^>]*\salt)/.test(body)) say('图片没有 alt')
   for (const need of ['<title>', 'name="description"', 'property="og:image"']) if (!html.includes(need)) say(`缺 ${need}`)

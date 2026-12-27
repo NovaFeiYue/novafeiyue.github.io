@@ -31,7 +31,7 @@ export function metadata(here: string, title: string, text: string, docs = false
   }
   const names = {
     description,
-    ...(!config.released || missing ? { robots: 'noindex, nofollow' } : {}),
+    ...(!config.indexing || missing ? { robots: 'noindex, nofollow' } : {}),
     'twitter:card': 'summary_large_image', 'twitter:title': title, 'twitter:description': description,
     'twitter:image': image, 'twitter:image:alt': alt,
   }

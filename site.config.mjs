@@ -1,7 +1,7 @@
 // 全站的开关、产品名、镜像地址和版本，只改这一个文件。
 //
-// 下一个正式版发布后：把 released 改成 true，把 latest 改成那个版本。
-// released 为 false 时，全站带 noindex、robots.txt 不许收录、不出站点地图，快速开始里会写明 latest 现在缺什么。
+// 下一个正式版发布后：把 released 改成 true，把 latest 改成那个版本；released 为 false 时，快速开始里会写明 latest 现在缺什么。
+// indexing 控制是否允许搜索引擎收录，等换上正式域名后再改成 true。
 // 产品名和镜像地址在文档正文里写成 %gateway%、%gateway-image%、%fyms-image%，构建时换成这里的值，见 src/names.mjs。
 const gateway = {
   // 改这里全站都变
@@ -21,6 +21,8 @@ const site = new URL('https://novafeiyue.github.io/')
 
 export default {
   released: true,
+  // 等换上正式域名后再改成 true 开放搜索引擎收录。为 false 时全站带 noindex, nofollow、不出站点地图、robots.txt 允许抓取以便搜索引擎读到 noindex。
+  indexing: false,
   latest: { version: '1.11.0', date: '2026-12-27' },
   origin: site.origin,
   base: site.pathname.replace(/\/$/, ''),
