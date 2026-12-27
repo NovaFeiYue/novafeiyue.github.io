@@ -51,6 +51,13 @@
   box-sizing: border-box;
 }
 
+/* 滚动时逐帧改写。不继承，免得整列海报跟着重算样式。 */
+@property --col-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 html.v3-html {
   background: var(--v3-void);
   color: var(--v3-ink);
@@ -654,14 +661,12 @@ html:not(.js) .v3-scene-dots {
 
 /* 小图始终在原图下方，跟随换片、海报对调和专辑切换。 */
 .wall-tile-poster, .smart-poster-art, .hero-poster-morph,
-.music-cover-stage, .album-dot, .music-bg-wrap,
-.player-stage, .handoff-film-bg, .handoff-fullscreen-video, .phone-video-slot {
+.music-cover-stage, .album-dot, .music-bg-cover,
+.player-base, .player-soft, .handoff-film-bg, .handoff-fs-base, .phone-video-slot {
   background-position: center;
   background-size: cover;
 }
 
-.wall-tile-poster, .hero-poster-morph { background-image: var(--poster-preview); }
-.album-dot, .music-cover-stage { background-image: var(--cover-preview); }
 .theater-bg-dark { background-size: 100% 100%; }
 
 /* 暗室放映墙基底纹理（wall.webp + 柔和片色漫射，绝不是死黑底） */
@@ -697,6 +702,21 @@ html:not(.js) .v3-scene-dots {
   will-change: transform, opacity;
 }
 
+/* 动效模式下整面墙铺满视口，缝隙用一块纯色压暗代替逐张投影。纯色层不占显存。 */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .wall-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.28);
+    transform: translate3d(0, 0, -160px) scale(1.4);
+    will-change: transform;
+  }
+  html.js .wall-tile:not(.is-center-tile) {
+    box-shadow: none;
+  }
+}
+
 /* 五列弧形纵深：中间近、两边远且向内微折，各列滚动速度不同 */
 .wall-col {
   display: flex;
@@ -728,16 +748,47 @@ html:not(.js) .v3-scene-dots {
   width: 100%;
   aspect-ratio: 2 / 3;
   border-radius: 14px;
+  box-shadow: 0 28px 60px -22px rgba(0, 0, 0, 0.8);
+}
+
+.wall-tile-body {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   overflow: hidden;
   background: var(--tile-deep, #121722);
-  box-shadow: 0 28px 60px -22px rgba(0, 0, 0, 0.8);
-  transition: box-shadow 360ms var(--v3-ease-out);
+}
+
+/* 片单海报的投影，画在小图里，见 home-previews.ts */
+.card-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+}
+
+/* 宽高取 4 的倍数，1.25、1.5 倍缩放时也落在整像素上，图片正好铺满图层，浏览器才按小图原尺寸存 */
+.card-shadow i {
+  position: absolute;
+  top: -2.5%;
+  left: -15%;
+  width: 130%;
+  height: 120%;
+  background-size: 100% 100%;
+  will-change: transform;
+}
+@supports (width: round(1px, 4px)) {
+  .card-shadow i {
+    width: round(130%, 4px);
+    height: round(120%, 4px);
+  }
 }
 
 /* 首屏拉远落位的中央主海报：保留轻微光环提示「刚才那部片就是这一张」 */
 .wall-tile.is-center-tile {
   box-shadow:
-    0 32px 72px -18px rgba(0, 0, 0, 0.88),
     0 0 0 1.5px color-mix(in srgb, var(--v3-accent) 62%, rgba(255, 255, 255, 0.35)),
     0 0 42px -10px color-mix(in srgb, var(--v3-accent) 44%, transparent);
 }
@@ -745,7 +796,22 @@ html:not(.js) .v3-scene-dots {
 .wall-tile-poster {
   position: absolute;
   inset: 0;
-  will-change: filter, transform;
+}
+
+/* 中央海报与首屏影片交接时淡入 */
+.wall-tile-poster[data-wall-center-poster] {
+  will-change: opacity;
+}
+
+/* 文件名阶段压暗海报，亮起时只改透明度 */
+.wall-tile-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(0, 0, 0, 0.54);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
 }
 
 .wall-tile-poster img {
@@ -771,6 +837,7 @@ html:not(.js) .v3-scene-dots {
   flex-direction: column;
   gap: 2px;
   transition: opacity 280ms var(--v3-ease-out);
+  will-change: opacity;
 }
 
 .wall-stage.is-smart-receded .wall-tile-meta,
@@ -869,9 +936,16 @@ html:not(.js) .v3-scene-dots {
   justify-content: flex-end;
   padding: 96px var(--v3-pad) clamp(26px, 4.4vh, 48px);
   pointer-events: none;
-  background: linear-gradient(12deg, rgba(8, 10, 16, 0.88) 0%, rgba(8, 10, 16, 0.56) 28%, rgba(8, 10, 16, 0) 62%);
   opacity: 0;
   will-change: opacity, transform;
+}
+
+/* 左下压暗，画在小图里，见 home-previews.ts */
+.library-shade {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  will-change: transform;
 }
 
 .library-overlay.is-visible {
@@ -879,6 +953,8 @@ html:not(.js) .v3-scene-dots {
 }
 
 .library-overlay-inner {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: var(--v3-content-w);
   margin: 0 auto;
@@ -895,10 +971,6 @@ html:not(.js) .v3-scene-dots {
 }
 
 /* 文件名飘浮与识别阶段：左下文字平滑退让，不压住任何文件名条 */
-.library-overlay.is-filename-phase {
-  background: linear-gradient(0deg, rgba(8, 10, 16, 0.52) 0%, rgba(8, 10, 16, 0) 28%);
-}
-
 .library-overlay.is-filename-phase .library-text {
   opacity: 0;
   transform: translate3d(0, 22px, 0);
@@ -975,12 +1047,53 @@ html:not(.js) .v3-scene-dots {
   position: absolute;
   inset: 0;
   z-index: 11;
-  background: radial-gradient(76% 74% at 50% 48%, rgba(8, 11, 18, 0.56) 0%, rgba(8, 11, 18, 0.78) 100%);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  overflow: hidden;
+  background:
+    radial-gradient(66% 58% at 50% 42%, color-mix(in srgb, var(--v3-accent) 18%, transparent) 0%, transparent 72%),
+    radial-gradient(85% 78% at 50% 50%, color-mix(in srgb, var(--v3-deep) 56%, rgba(12, 16, 24, 0.85)) 0%, rgba(9, 11, 17, 0.94) 84%),
+    #0b0e15;
+  background-blend-mode: screen, normal, normal;
   opacity: 0;
   pointer-events: none;
-  will-change: opacity;
+  will-change: transform, opacity;
+}
+
+.smart-wall-scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(76% 74% at 50% 48%, rgba(8, 11, 18, 0.56) 0%, rgba(8, 11, 18, 0.78) 100%);
+}
+
+/* 排布与海报墙一致，画进同一层。各列的位置按海报墙在第三幕的落点算成平面。 */
+.soft-wall {
+  position: absolute;
+  inset: -6% -8%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(16px, 1.8vw, 28px);
+  align-items: center;
+  align-content: center;
+}
+.soft-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 1.8vw, 28px);
+}
+.soft-col[data-col='0'] { transform: translate(7.6%, -35px) scale(0.895, 0.915); }
+.soft-col[data-col='1'] { transform: translate(1%, 24px) scale(0.971, 0.975); }
+.soft-col[data-col='2'] { transform: translate(0, calc(12.8% - 12px)) scale(1.055); }
+.soft-col[data-col='3'] { transform: translate(-1%, 28px) scale(0.971, 0.975); }
+.soft-col[data-col='4'] { transform: translate(-7.6%, -33px) scale(0.895, 0.915); }
+.soft-tile {
+  position: relative;
+  aspect-ratio: 2 / 3;
+}
+/* 小图 62×80，中间 36×54 是海报，四周是晕开的边 */
+.soft-tile i {
+  position: absolute;
+  inset: -24.0741% -36.1111%;
+  background-size: 100% 100%;
 }
 
 .smart-wall-layer {
@@ -1225,8 +1338,6 @@ html:not(.js) .v3-scene-dots {
   border-radius: 14px;
   overflow: hidden;
   background-color: var(--item-deep, #121722);
-  background-image: var(--poster-preview);
-  box-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.82);
   transition: transform 320ms var(--v3-spring);
 }
 
@@ -1754,7 +1865,25 @@ html:not(.js) .v3-scene-dots {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background-color: #0b1118;
+  will-change: transform;
+}
+
+/*
+ * 底图、虚化画面和压暗各自成层，圆角逐帧变化时只裁切，不重画。
+ * 这几层只放一张背景图，不加底色：浏览器按小图原尺寸存，铺满整屏也几乎不占显存。
+ */
+.player-base {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* 溶进音乐幕时盖上来的虚化画面 */
+.player-soft {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
 }
 
 .player-still {
@@ -1782,8 +1911,8 @@ html:not(.js) .v3-scene-dots {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(8, 12, 18, 0.56) 0%, rgba(8, 12, 18, 0.08) 22%, rgba(8, 12, 18, 0.04) 58%, rgba(36, 16, 42, 0.84) 100%);
+  background-size: 100% 100%;
+  will-change: transform;
 }
 
 .player-head {
@@ -2142,7 +2271,6 @@ html:not(.js) .v3-scene-dots {
   overflow: hidden;
   pointer-events: none;
   background-color: var(--m-deep);
-  background-image: var(--cover-preview);
 }
 
 .music-bg-cover {
@@ -2150,12 +2278,9 @@ html:not(.js) .v3-scene-dots {
   inset: -12%;
   width: 124%;
   height: 124%;
-  object-fit: cover;
-  filter: blur(46px) saturate(1.6) brightness(0.66);
   transform-origin: center center;
   animation: album-flow 22s var(--v3-ease-io) infinite alternate;
   will-change: transform;
-  transition: opacity 420ms var(--v3-ease-out);
 }
 
 @keyframes album-flow {
@@ -2507,17 +2632,9 @@ html:not(.js) .v3-scene-dots {
 /* 全屏电影环境底（明亮富层次，绝不变黑底）：随影片缩进手机柔和虚化作放映氛围 */
 .handoff-film-bg {
   position: absolute;
-  inset: -4%;
+  inset: -7%;
   z-index: 0;
   overflow: hidden;
-}
-
-.handoff-film-bg img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(14px) saturate(1.28) brightness(0.62);
-  transform: scale(1.06);
 }
 
 .handoff-film-bg::after {
@@ -2539,10 +2656,18 @@ html:not(.js) .v3-scene-dots {
   will-change: transform, opacity, border-radius;
 }
 
+.handoff-fs-base {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
 .handoff-fullscreen-video img {
+  position: relative;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  will-change: transform;
 }
 
 .handoff-fs-hud {
@@ -3181,10 +3306,16 @@ html:not(.js) .v3-scene-dots {
   html.js .act-ending.is-stage-active {
     pointer-events: auto;
   }
-  html.js .phone-video-slot img {
-    filter: brightness(var(--phone-dim, 1));
-    transition: filter 180ms var(--v3-ease-out);
+  html.js .phone-video-slot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: calc(1 - var(--phone-dim, 1));
+    will-change: opacity;
   }
+  html.js .phone-video-pill,
+  html.js .phone-video-badge { z-index: 1; }
 }
 
 /* ==========================================================================
@@ -3301,6 +3432,19 @@ html:not(.js) .v3-scene-dots {
   .wall-col[data-col='4'] {
     display: none;
   }
+  .soft-wall {
+    inset: -3% -10%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    filter: blur(7px);
+  }
+  .soft-col[data-col='0'],
+  .soft-col[data-col='4'] {
+    display: none;
+  }
+  .soft-col[data-col='1'] { transform: translate(1.7%, 24px) scale(0.973, 0.983); }
+  .soft-col[data-col='2'] { transform: translate(0, -12px) scale(1.048); }
+  .soft-col[data-col='3'] { transform: translate(-1.7%, 28px) scale(0.973, 0.983); }
   .wall-col[data-col='1'] { transform: translate3d(0, var(--col-y, 0px), -24px) rotateY(8deg); }
   .wall-col[data-col='2'] { transform: translate3d(0, var(--col-y, 0px), 24px) scale(1.03); }
   .wall-col[data-col='3'] { transform: translate3d(0, var(--col-y, 0px), -24px) rotateY(-8deg); }
@@ -3311,6 +3455,12 @@ html:not(.js) .v3-scene-dots {
   .library-overlay {
     padding: 92px 26px 24px 18px;
     background: linear-gradient(180deg, transparent 22%, rgba(8, 10, 16, 0.74) 64%, rgba(8, 10, 16, 0.94) 100%);
+  }
+  .library-overlay.is-filename-phase {
+    background: linear-gradient(0deg, rgba(8, 10, 16, 0.52) 0%, rgba(8, 10, 16, 0) 28%);
+  }
+  .library-shade {
+    display: none;
   }
   .smart-wall-layer {
     padding: 94px 28px 36px 16px;

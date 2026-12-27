@@ -43,7 +43,6 @@ const theaterBgHalfUrl = layerAsset('theater-bg-half')
 const theaterSubUrl = layerAsset('theater-subject')
 const theaterBeamUrl = layerAsset('theater-beam')
 
-const firstBgUrl = layerAsset('sundial-bg') || firstFilm.backdrop
 const firstSubUrl = layerAsset('sundial-subject')
 
 // 全部 6 个章节标题与起止时间严格对齐 catalog.json（总片长 126 分钟 = 7560 秒）
@@ -228,34 +227,37 @@ const clientPayload = {
                     data-wall-center-tile={isCenter ? '' : undefined}
                     style={`--tile-accent:${film.accent};--tile-deep:${film.bgDeep}`}
                   >
-                    <div class="wall-tile-poster" data-wall-center-poster={isCenter ? '' : undefined}>
-                      {film.poster && (
-                        <img
-                          src={film.poster}
-                          alt={`${film.title} ${home.aria.posterSuffix}`}
-                          loading="lazy"
-                          fetchpriority="low"
-                          decoding="async"
-                          data-tile-img
-                          data-wall-center-img={isCenter ? '' : undefined}
-                          style={`object-position:${film.posterFocus[0] * 100}% ${film.posterFocus[1] * 100}%`}
-                        />
-                      )}
-                      <div class="wall-tile-badges" data-tile-badges aria-hidden="true">
-                        {film.hasNfo && <i class="wall-micro-tag">{home.library.badgeNfo}</i>}
-                        {film.multiVersion && <i class="wall-micro-tag is-accent">{home.library.badgeMulti}</i>}
-                        {film.splitParts && <i class="wall-micro-tag is-accent">{home.library.badgeSplit}</i>}
+                    <div class="wall-tile-body">
+                      <div class="wall-tile-poster" data-wall-center-poster={isCenter ? '' : undefined}>
+                        {film.poster && (
+                          <img
+                            src={film.poster}
+                            alt={`${film.title} ${home.aria.posterSuffix}`}
+                            loading="lazy"
+                            fetchpriority="low"
+                            decoding="async"
+                            data-tile-img
+                            data-wall-center-img={isCenter ? '' : undefined}
+                            style={`object-position:${film.posterFocus[0] * 100}% ${film.posterFocus[1] * 100}%`}
+                          />
+                        )}
+                        <div class="wall-tile-badges" data-tile-badges aria-hidden="true">
+                          {film.hasNfo && <i class="wall-micro-tag">{home.library.badgeNfo}</i>}
+                          {film.multiVersion && <i class="wall-micro-tag is-accent">{home.library.badgeMulti}</i>}
+                          {film.splitParts && <i class="wall-micro-tag is-accent">{home.library.badgeSplit}</i>}
+                        </div>
+                        <div class="wall-tile-meta">
+                          <strong data-tile-title data-wall-center-title={isCenter ? '' : undefined}>{film.title}</strong>
+                          <span data-tile-sub>{film.year} · {film.genres[0]}</span>
+                        </div>
                       </div>
-                      <div class="wall-tile-meta">
-                        <strong data-tile-title data-wall-center-title={isCenter ? '' : undefined}>{film.title}</strong>
-                        <span data-tile-sub>{film.year} · {film.genres[0]}</span>
-                      </div>
-                    </div>
 
-                    <div class="wall-file-ribbon" aria-hidden="true">
-                      <span class="wall-file-ext">MKV</span>
-                      <code data-tile-file>{film.rawFile}</code>
-                      <small data-tile-note hidden={!film.rawNote}>{film.rawNote ?? ''}</small>
+                      <div class="wall-tile-dim" aria-hidden="true"></div>
+                      <div class="wall-file-ribbon" aria-hidden="true">
+                        <span class="wall-file-ext">MKV</span>
+                        <code data-tile-file>{film.rawFile}</code>
+                        <small data-tile-note hidden={!film.rawNote}>{film.rawNote ?? ''}</small>
+                      </div>
                     </div>
                   </div>
                 )
@@ -414,6 +416,7 @@ const clientPayload = {
 
         {/* ===== 幕 2 无框排版（文件名阶段左下文字让位，避免压在文件名条上） ===== */}
         <div class="library-overlay" data-scene-idx="1" data-library-overlay>
+          <div class="library-shade" aria-hidden="true"></div>
           <div class="library-overlay-inner">
             <div class="library-text" data-library-text>
               <h2>{home.library.title}</h2>
@@ -441,8 +444,18 @@ const clientPayload = {
           </div>
         </div>
 
-        {/* 幕 3 柔和虚化遮罩：智能片单浮现时虚化背后海报墙并隐去墙上文字，避免叠字 */}
-        <div class="smart-wall-scrim" data-smart-scrim aria-hidden="true"></div>
+        {/* 幕 3 柔和虚化遮罩：构建时就虚化好的同一面海报墙，转场时只改透明度，不实时模糊整屏 */}
+        <div class="smart-wall-scrim" data-smart-scrim aria-hidden="true">
+          <div class="soft-wall">
+            {wallColumns.map((colIds, colIdx) => (
+              <div class="soft-col" data-col={colIdx}>
+                {colIds.map((id, rowIdx) => (
+                  <div class="soft-tile"><i data-soft-tile={wallColumnOffsets[colIdx] + rowIdx} data-soft-film={(filmMap.get(id) ?? firstFilm).id}></i></div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
 
         {/* ===== 幕 3：同墙智能片单 ===== */}
         <section class="smart-wall-layer" data-scene-idx="2" data-scene-scroll data-smart-wall-layer aria-label={home.aria.smart}>
@@ -529,6 +542,7 @@ const clientPayload = {
                     data-order={idx}
                     style={`--item-deep:${film.bgDeep}`}
                   >
+                    <span class="card-shadow" aria-hidden="true"><i></i></span>
                     <div class="smart-poster-art">
                       {film.poster && (
                         <img
@@ -554,6 +568,7 @@ const clientPayload = {
         {/* ===== 幕 4：就地推近钉住的满屏播放器（直接从墙面放大至 100%，不再出现第二张盐湖） ===== */}
         <section class="act-player" data-scene-idx="3" data-act-player aria-label={home.aria.player}>
           <div class="player-stage" data-player-stage aria-hidden="true">
+            <div class="player-base"></div>
             {playerChapterStills.map((still, idx) => (
               still && (
                 <img
@@ -567,6 +582,7 @@ const clientPayload = {
                 />
               )
             ))}
+            <div class="player-soft" data-player-soft data-chapter="0"></div>
             <div class="player-vignette"></div>
           </div>
 
@@ -665,7 +681,7 @@ const clientPayload = {
           style={`--m-accent:${firstAlbum.accent};--m-deep:${firstAlbum.bgDeep}`}
         >
           <div class="music-bg-wrap" aria-hidden="true">
-            {firstAlbum.cover && <img class="music-bg-cover" data-music-bg-cover src={firstAlbum.cover} alt="" loading="lazy" fetchpriority="low" decoding="sync" />}
+            <div class="music-bg-cover"></div>
             <div class="music-bg-tint"></div>
           </div>
 
@@ -782,11 +798,10 @@ const clientPayload = {
         {/* ===== 幕 6：光里显出影片 -> 缩进实体手机 -> 手机画面变暗衔接入影厅 ===== */}
         <section class="act-handoff" data-scene-idx="5" data-scene-scroll data-act-handoff aria-label={home.aria.handoff}>
           <div class="handoff-sticky" data-handoff-sticky>
-            <div class="handoff-film-bg" aria-hidden="true">
-              {firstBgUrl && <img src={firstBgUrl} alt="" loading="lazy" fetchpriority="low" decoding="async" />}
-            </div>
+            <div class="handoff-film-bg" aria-hidden="true"></div>
 
             <div class="handoff-fullscreen-video" data-handoff-fs>
+              <div class="handoff-fs-base" aria-hidden="true"></div>
               {firstFilm.backdrop && <img src={firstFilm.backdrop} alt={`${firstFilm.title} ${home.aria.bigScreenSuffix}`} loading="lazy" fetchpriority="low" decoding="async" />}
               <div class="handoff-fs-hud" data-handoff-fs-hud>
                 <div class="handoff-fs-meta">
@@ -975,7 +990,7 @@ const clientPayload = {
     ))}
   </nav>
 
-  <style is:inline set:html={await previewStyles(films, lyricAlbumIds)} />
+  <style is:inline set:html={await previewStyles(films, lyricAlbumIds, playerChapterStills.length)} />
   <script id="fyms-v3-data" type="application/json" set:html={JSON.stringify(clientPayload)} />
   <script>
     import '../../scripts/home-v3'

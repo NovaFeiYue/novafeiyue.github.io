@@ -32,6 +32,8 @@ npm run dev
 | `public/api/` | 接口参考用的 OpenAPI 文件，三种语言，由 FYMS 主仓库生成，不要在这里直接改 |
 | `scripts/` | 检查、同步插件文档、裁标题字体 |
 
+改了首页的分屏动效，构建后运行 `node scripts/check-flicker.mjs`，会自动来回滚动，查海报变成纯色块、整屏变空、闪过别的屏，约一分钟。要用到 Playwright，用法写在脚本开头。
+
 一个站放了 FYMS 和网关两个产品，网址、侧栏和名字怎么分见 [docs/site-structure.md](docs/site-structure.md)。
 
 插件开发里的四篇以 [fyms-plugins](https://github.com/NovaFeiYue/fyms-plugins) 的 `docs/` 为准，用 `node scripts/sync-plugin-docs.mjs` 同步，不要在这里直接改。繁体中文和英文的译文在本仓库里维护，同步后要跟着更新。标题里用了新的字，先运行 `node scripts/title-chars.mjs --write`，再用 `scripts/fonts.py` 重裁字体。

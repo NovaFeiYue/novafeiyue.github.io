@@ -305,6 +305,8 @@ function initBrandBeam() {
  */
 function populateWallTile(tile: HTMLElement, film: WallFilmData, payload: HomeV3Payload) {
   tile.dataset.filmId = film.id
+  const soft = document.querySelector<HTMLElement>(`[data-soft-tile="${tile.dataset.wallTile}"]`)
+  if (soft) soft.dataset.softFilm = film.id
   tile.style.setProperty('--tile-accent', film.accent)
   tile.style.setProperty('--tile-deep', film.bgDeep)
 
@@ -567,7 +569,7 @@ function initSceneDirector(payload: HomeV3Payload) {
   const wallTiles = Array.from(document.querySelectorAll<HTMLElement>('[data-wall-tile]')).map((tile, i) => ({
     tile,
     idx: i,
-    poster: tile.querySelector<HTMLElement>('.wall-tile-poster'),
+    dim: tile.querySelector<HTMLElement>('.wall-tile-dim'),
     ribbon: tile.querySelector<HTMLElement>('.wall-file-ribbon'),
     badges: tile.querySelector<HTMLElement>('.wall-tile-badges'),
   }))
@@ -578,6 +580,7 @@ function initSceneDirector(payload: HomeV3Payload) {
 
   const actPlayer = document.querySelector<HTMLElement>('[data-act-player]')
   const playerStage = document.querySelector<HTMLElement>('[data-player-stage]')
+  const playerSoft = document.querySelector<HTMLElement>('[data-player-soft]')
   const playerUi = document.querySelector<HTMLElement>('[data-player-ui]')
 
   const actMusic = document.querySelector<HTMLElement>('[data-act-music]')
@@ -701,17 +704,13 @@ function initSceneDirector(payload: HomeV3Payload) {
     wallSeqPhase = phase
 
     for (let i = 0; i < wallTiles.length; i++) {
-      const { poster, ribbon, badges } = wallTiles[i]
+      const { dim, ribbon, badges } = wallTiles[i]
       const tStart = 0.22 + (i / wallTiles.length) * 0.44
       const tEnd = tStart + 0.20
       const lit = smoothstep(tStart, tEnd, wallSeqProg)
       const fileVis = smoothstep(0.0, 0.08, wallSeqProg) * (1 - lit)
 
-      if (poster) {
-        const bright = lerp(0.46, 1.0, lit)
-        const sat = lerp(0.76, 1.05, lit)
-        poster.style.filter = lit >= 0.99 ? 'none' : `brightness(${bright.toFixed(2)}) saturate(${sat.toFixed(2)})`
-      }
+      if (dim) dim.style.opacity = lit >= 0.99 ? '0' : (1 - lit).toFixed(3)
       if (ribbon) {
         ribbon.style.opacity = fileVis.toFixed(3)
         if (fileVis > 0.01) {
@@ -883,7 +882,10 @@ function initSceneDirector(payload: HomeV3Payload) {
     const smartOut = smoothstep(2.04, 2.38, p)
     const smartAlpha = clamp(smartIn * (1 - smartOut))
     wallStage.classList.toggle('is-smart-receded', smartAlpha > 0.14)
-    if (smartScrim) smartScrim.style.opacity = smartAlpha.toFixed(3)
+    if (smartScrim) {
+      smartScrim.style.opacity = smartAlpha.toFixed(3)
+      smartScrim.style.transform = `scale(${wallScale.toFixed(4)})`
+    }
     smartLayer.style.opacity = smartAlpha.toFixed(3)
     smartLayer.style.transform = `translate3d(0, ${((1 - smartIn) * 24 + smartOut * -18).toFixed(1)}px, 0)`
     smartLayer.classList.toggle('is-active', smartAlpha > 0.55)
@@ -903,9 +905,7 @@ function initSceneDirector(payload: HomeV3Payload) {
           : lerp(0.28, 1.0, pEnter)
         playerStage.style.transform = `scale(${stageScale.toFixed(4)})`
         playerStage.style.borderRadius = `${lerp(22, 0, pEnter).toFixed(1)}px`
-        playerStage.style.filter = pDissolve > 0.01
-          ? `blur(${(pDissolve * 18).toFixed(1)}px) saturate(${lerp(1, 1.38, pDissolve).toFixed(2)})`
-          : 'none'
+        if (playerSoft) playerSoft.style.opacity = smoothstep(0, 0.36, pDissolve).toFixed(3)
 
         const hudIn = smoothstep(2.68, 2.98, p)
         const hudOut = smoothstep(3.04, 3.36, p)
@@ -1690,6 +1690,7 @@ function initVideoPlayer(payload: HomeV3Payload) {
   if (!root) return
 
   const stills = Array.from(root.querySelectorAll<HTMLImageElement>('[data-player-still]'))
+  const soft = root.querySelector<HTMLElement>('[data-player-soft]')
   const scrubHit = root.querySelector<HTMLElement>('[data-player-scrubber]')
   const scrubSegs = Array.from(root.querySelectorAll<HTMLElement>('[data-seg-idx]'))
   const tipTime = root.querySelector<HTMLElement>('[data-scrub-time]')
@@ -1756,6 +1757,7 @@ function initVideoPlayer(payload: HomeV3Payload) {
     })
 
     stills.forEach((img, i) => img.classList.toggle('is-active', i === cIdx))
+    if (soft && soft.dataset.chapter !== String(cIdx)) soft.dataset.chapter = String(cIdx)
     chapBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === cIdx))
 
     // 对白字幕按真实节奏约每 4.6 秒自然换句，随倍速同步
@@ -1919,7 +1921,6 @@ function initMusicStage(payload: HomeV3Payload) {
   const scrub = root.querySelector<HTMLElement>('[data-music-scrub]')
   const curEl = root.querySelector<HTMLElement>('[data-music-cur]')
   const durEl = root.querySelector<HTMLElement>('[data-music-dur]')
-  const bgCoverImg = root.querySelector<HTMLImageElement>('[data-music-bg-cover]')
   const coverImg = root.querySelector<HTMLImageElement>('[data-music-cover]')
   const titleEl = root.querySelector<HTMLElement>('[data-music-title]')
   const artistEl = root.querySelector<HTMLElement>('[data-music-artist]')
@@ -2029,7 +2030,6 @@ function initMusicStage(payload: HomeV3Payload) {
         coverImg.src = alb.cover
         coverImg.alt = `${alb.title} ${payload.coverAltSuffix}`
       }
-      if (bgCoverImg && alb.cover) bgCoverImg.src = alb.cover
       if (titleEl) titleEl.textContent = alb.title
       if (artistEl) artistEl.textContent = `${alb.artist} · ${alb.year}`
       if (durEl) durEl.textContent = alb.durationLabel
