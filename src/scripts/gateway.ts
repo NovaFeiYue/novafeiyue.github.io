@@ -131,7 +131,7 @@ async function warmGatewayScenes() {
   }
 }
 
-/** 第二屏始终展示完整路线。自动演示播完停住，手选步骤后可从该处继续。 */
+/** 第二屏只在停稳后推进。手选某一步直接展示结果，切回直链时保持视频播放，便于对照。 */
 function initPathDemo() {
   const stage = document.querySelector<HTMLElement>('[data-path-stage]')
   const play = stage?.querySelector<HTMLButtonElement>('[data-play]')
@@ -139,7 +139,10 @@ function initPathDemo() {
 
   const modes = stage.querySelectorAll<HTMLButtonElement>('[data-path-mode]')
   const steps = stage.querySelectorAll<HTMLButtonElement>('[data-path-step]')
+  const notes = stage.querySelectorAll<HTMLElement>('[data-explanation]')
+  const mobile = stage.querySelector<HTMLElement>('[data-mobile-step]')
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const durations = [3100, 3900, 3300, 4300, 4400, 3900]
   let visible = false
   let direct = true
   let playing = true
@@ -148,13 +151,21 @@ function initPathDemo() {
 
   const render = () => {
     clearTimeout(timer)
-    const running = visible && direct && playing && !motion.matches && !document.hidden
+    const active = visible && !document.hidden
+    const running = active && direct && playing && !motion.matches
+    stage.classList.toggle('in-view', active)
     stage.classList.toggle('is-playing', running)
-    stage.dataset.step = String(index)
+    stage.classList.toggle('is-static', motion.matches)
+    stage.classList.toggle('is-plain', !direct)
+    stage.dataset.step = String(index + 1)
+    modes.forEach((btn, i) => btn.setAttribute('aria-pressed', String(direct === (i === 0))))
     steps.forEach((btn, i) => {
-      if (i === index) btn.setAttribute('aria-current', 'step')
+      if (!motion.matches && i === index) btn.setAttribute('aria-current', 'step')
       else btn.removeAttribute('aria-current')
+      btn.classList.toggle('past', i < index)
+      notes[i].hidden = !motion.matches && i !== index
     })
+    if (mobile) mobile.textContent = steps[index].getAttribute('aria-label')
     const label = running ? 'pause' : index === steps.length - 1 ? 'replay' : 'resume'
     play.textContent = play.dataset[label] ?? ''
     if (running) {
@@ -162,22 +173,17 @@ function initPathDemo() {
         if (index === steps.length - 1) playing = false
         else index++
         render()
-      }, index === steps.length - 1 ? 4100 : 3200)
+      }, durations[index])
     }
   }
 
-  const showRoute = (withGateway: boolean) => {
-    direct = withGateway
-    modes.forEach((btn, i) => btn.setAttribute('aria-pressed', String(direct === (i === 0))))
-    stage.classList.toggle('is-plain', !direct)
-    stage.querySelectorAll<HTMLElement>('[data-direct]').forEach(el => el.hidden = !direct)
-    stage.querySelectorAll<HTMLElement>('[data-plain]').forEach(el => el.hidden = direct)
-    index = motion.matches ? -1 : 0
-    playing = true
+  modes.forEach((btn, i) => btn.addEventListener('click', () => {
+    if (direct === (i === 0)) return
+    direct = i === 0
+    index = steps.length - 1
+    playing = false
     render()
-  }
-
-  modes.forEach((btn, i) => btn.addEventListener('click', () => showRoute(i === 0)))
+  }))
   steps.forEach((btn, i) => btn.addEventListener('click', () => {
     playing = false
     index = i
@@ -188,15 +194,25 @@ function initPathDemo() {
     if (playing && index === steps.length - 1) index = 0
     render()
   })
+
+  const reset = () => {
+    direct = true
+    index = 0
+    playing = true
+    render()
+  }
   window.addEventListener('gw:scene-change', event => {
     const active = (event as CustomEvent<{ scene: number }>).detail.scene === 1
     if (visible === active) return
     visible = active
-    if (!visible) stage.closest('.gw-scene')?.scrollTo(0, 0)
-    showRoute(true)
+    if (!visible) {
+      stage.closest('.gw-scene')?.scrollTo(0, 0)
+      reset()
+    } else render()
   })
-  motion.addEventListener('change', () => showRoute(direct))
+  motion.addEventListener('change', reset)
   document.addEventListener('visibilitychange', render)
+  render()
 }
 
 /** 4. 第三屏（03 直达/改道）：亲手关掉主用，两张真实光层交叉渐变 */

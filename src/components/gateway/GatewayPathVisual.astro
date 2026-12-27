@@ -15,8 +15,18 @@ const devices = [
   ['server', 'FYMS / Emby', 'M5 6h38v13H5z M5 25h38v13H5z M11 12.5h2 M11 31.5h2 M22 12.5h14 M22 31.5h14'],
   ['storage', ui.storage, 'M5 32a10 10 0 0 1 6-17 14 14 0 0 1 27 4 9 9 0 0 1 0 18H13a10 10 0 0 1-8-5Z M21 19l9 6-9 6z'],
 ]
+const prefix = '/mnt/media/movies'
+const filename = 'tide.mkv'
+const original = prefix + '/' + filename
+const mapped = 'movies/' + filename
+const host = 'https://s.example/'
+const url = host + mapped
+const examples = [
+  'GET /Videos/…/stream', original, prefix + ' → ' + ui.pool,
+  mapped + ' → ' + url, 'Location: ' + url, 'GET /' + mapped,
+]
 ---
-<div class="flow" data-path-stage>
+<div class="flow is-static" data-path-stage>
   <header class="flow-title">
     <h2 id="gw-path-h2" class="gw-h2">{path.h2}</h2>
     <div class="flow-modes" role="group" aria-labelledby="gw-path-h2">
@@ -26,64 +36,87 @@ const devices = [
     </div>
   </header>
 
-  <div aria-live="polite">
-    <p class="flow-summary" data-direct>{path.lead}</p>
-    <p class="flow-summary" data-plain hidden>{path.plain}</p>
-  </div>
-
   <div class="flow-map" aria-hidden="true">
-    {devices.map(([id, label, icon]) => (
-      <div class={`device ${id}`}>
-        <svg viewBox="0 0 48 46" width="48" height="46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-          <path d={icon} />
-        </svg>
-        <strong>{label}</strong>
-        {id === 'server' && <small>{ui.server}</small>}
+    {/* 同一组设备共用两条路线。细线上的小光点是日常请求，粗光束只用于视频。 */}
+    {['client', 'api', 'answer', 'follow', 'video', 'read', 'upload'].map(id => (
+      <div class={`track ${id}`}>
+        <div class="rail">
+          <i class="shaft"></i>
+          <i class="tip"></i>
+          <i class="spark"></i>
+        </div>
       </div>
     ))}
-    <div class="lane client" data-direct>
-      <span>{ui.request}</span>
-      <i class="wire request"></i>
-      <i class="wire redirect back"></i>
-      <span class="reply"><b>302</b> · {ui.redirect}</span>
+    {devices.map(([id, label, icon]) => (
+      <div class={`device ${id}`}>
+        {(id === 'player' ? ['base', 'playing-light'] : ['base']).map(kind => (
+          <svg class={kind} viewBox="0 0 48 46" width="48" height="46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+            <path d={icon} />
+          </svg>
+        ))}
+        <strong>{label}</strong>
+        {id === 'server' && <small><span class="direct">{ui.light}</span><span class="plain">{ui.upload}</span></small>}
+        {id === 'player' && <small>{ui.playing}</small>}
+      </div>
+    ))}
+    <span class="traffic direct">{ui.small}</span>
+    <span class="beam-label plain">{ui.relay}</span>
+    <span class="beam-label direct">{ui.video}</span>
+    <div class="dispatch direct">
+      <code class="packet get">{examples[0]}</code>
+      <span class="packet lookup">{ui.lookup}</span>
+      <div class="file">
+        <span>{ui.file}</span>
+        <code>{original}</code>
+      </div>
+      <div class="match">
+        <span>{ui.match} → {ui.pool}</span>
+        <code><mark>{prefix}</mark>/{filename}</code>
+      </div>
+      <div class="mapping">
+        <div class="key-path"><span>{ui.mapped}</span><code><mark>movies</mark>/{filename}</code></div>
+        <div class="signed"><span>{ui.link}</span><code>{host}<wbr />{mapped}</code></div>
+      </div>
+      <div class="packet reply">
+        <strong>302</strong>
+        <span>{ui.redirect}</span>
+        <code>Location: <wbr />{host}<wbr />{mapped}</code>
+      </div>
+      <code class="packet fetch">{examples[5]}</code>
     </div>
-    <div class="lane api" data-direct>
-      <span>{ui.small}</span>
-      <i class="wire both"><i></i></i>
-      <span>{ui.lookup}</span>
-    </div>
-    <div class="lane download" data-direct>
-      <span>{ui.follow} · GET</span>
-      <i class="wire follow"></i>
-      <i class="wire back movie"></i>
-      <strong>{ui.video}</strong>
-    </div>
-    <div class="lane upload" data-plain hidden>
-      <i class="wire back movie"></i>
-      <strong>{ui.upload}</strong>
-    </div>
-    <div class="lane read" data-plain hidden>
-      <i class="wire back movie"></i>
-      <strong>{ui.read}</strong>
-    </div>
+    {[1, 2, 3, 4, 5, 6].map(n => <span class={`pin pin-${n}`}>{n}</span>)}
   </div>
 
-  <div data-direct>
-    <div class="flow-tools">
-      <strong>{path.example}</strong>
-      <button type="button" data-play data-pause={ui.pause} data-resume={ui.resume} data-replay={ui.replay}>{ui.pause}</button>
-      <a class="quiet" href={moreHref}>{path.more[0]}</a>
+  <div class="flow-foot">
+    <div class="direct">
+      <p class="flow-sr">{path.lead}</p>
+      <div class="step-bar">
+        <ol aria-label={ui.example}>
+          {path.steps.map(([name], i) => (
+            <li>
+              <button type="button" data-path-step={i} aria-label={`${i + 1} ${name}`}>
+                <span>{i + 1}</span><strong>{name}</strong>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <span class="mobile-step" data-mobile-step></span>
+        <button type="button" class="play" data-play data-pause={ui.pause} data-resume={ui.resume} data-replay={ui.replay}>{ui.pause}</button>
+      </div>
+      <ol class="explanation" aria-label={ui.example}>
+        {path.steps.map(([name, desc], i) => (
+          <li data-explanation={i}>
+            <strong>{i + 1} · {name}</strong>
+            <span>{desc}</span>
+            <code>{examples[i]}</code>
+          </li>
+        ))}
+      </ol>
     </div>
-    <ol class="trace">
-      {path.steps.map(([name, example], i) => (
-        <li>
-          <button type="button" data-path-step={i}>
-            <span class="number" aria-hidden="true">0{i + 1}</span>
-            <strong>{i === 4 && '302 · '}{name}</strong>
-            <code>{example}</code>
-          </button>
-        </li>
-      ))}
-    </ol>
+    <div class="plain comparison" aria-live="polite">
+      <strong>{ui.storage} → FYMS / Emby → {ui.player}</strong>
+      <p>{path.plain}</p>
+    </div>
+    <a class="quiet" href={moreHref}>{path.more[0]}</a>
   </div>
 </div>

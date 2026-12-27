@@ -7,21 +7,26 @@ export interface GatewayUiCopy {
   pathNodes: {
     player: string
     gateway: string
-    server: string
     storage: string
     withGateway: string
     withoutGateway: string
-    request: string
-    redirect: string
     small: string
-    lookup: string
-    follow: string
-    video: string
-    read: string
+    light: string
     upload: string
+    playing: string
+    lookup: string
+    file: string
+    match: string
+    pool: string
+    mapped: string
+    link: string
+    redirect: string
+    video: string
+    relay: string
     pause: string
     resume: string
     replay: string
+    example: string
   }
   failover: {
     statusNormal: string
@@ -90,21 +95,26 @@ const UI_COPY: Record<Locale, GatewayUiCopy> = {
     pathNodes: {
       player: '播放器',
       gateway: '网关',
-      server: '媒体服务器',
       storage: '存储',
       withGateway: '有网关',
       withoutGateway: '无网关',
-      request: 'GET · 请求播放',
-      redirect: '只回直链',
       small: '登录 · 浏览 · 海报 · 进度',
-      lookup: '核对账号 · 查询路径',
-      follow: '按直链取片',
+      light: '只处理小请求',
+      upload: '视频占用上行带宽',
+      playing: '正在播放',
+      lookup: '核对账号，查路径',
+      file: '文件路径',
+      match: '匹配目录前缀',
+      pool: '电影资源池',
+      mapped: '存储路径',
+      link: '取到直链',
+      redirect: '只带地址，不带视频',
       video: '视频直达播放器',
-      read: '读取影片',
-      upload: '占用服务器上行',
+      relay: '媒体服务器推送视频',
       pause: '暂停',
       resume: '继续',
-      replay: '重新播放',
+      replay: '重播',
+      example: '播放示例',
     },
     failover: {
       statusNormal: '主用返回直链',
@@ -170,21 +180,26 @@ const UI_COPY: Record<Locale, GatewayUiCopy> = {
     pathNodes: {
       player: '播放器',
       gateway: '閘道',
-      server: '媒體伺服器',
       storage: '儲存空間',
       withGateway: '有閘道',
       withoutGateway: '無閘道',
-      request: 'GET · 請求播放',
-      redirect: '只傳回連結',
       small: '登入 · 瀏覽 · 海報 · 進度',
-      lookup: '核對帳號 · 查詢路徑',
-      follow: '用連結取片',
+      light: '只處理小型請求',
+      upload: '影片佔用上傳頻寬',
+      playing: '播放中',
+      lookup: '核對帳號，查路徑',
+      file: '檔案路徑',
+      match: '比對目錄前綴',
+      pool: '電影資源池',
+      mapped: '儲存路徑',
+      link: '取得直接連結',
+      redirect: '只有位址，沒有影片',
       video: '影片直達播放器',
-      read: '讀取影片',
-      upload: '佔用伺服器上傳頻寬',
+      relay: '媒體伺服器傳送影片',
       pause: '暫停',
       resume: '繼續',
-      replay: '重新播放',
+      replay: '重播',
+      example: '播放範例',
     },
     failover: {
       statusNormal: '主用傳回直接連結',
@@ -250,21 +265,26 @@ const UI_COPY: Record<Locale, GatewayUiCopy> = {
     pathNodes: {
       player: 'Player',
       gateway: 'Gateway',
-      server: 'Media server',
       storage: 'Storage',
       withGateway: 'Gateway',
       withoutGateway: 'No gateway',
-      request: 'GET · Play',
-      redirect: 'Link only',
-      small: 'Sign-in · Library · Posters · Progress',
-      lookup: 'Account & file lookup',
-      follow: 'Follow link',
-      video: 'Direct video',
-      read: 'Read file',
-      upload: 'Server upload',
+      small: 'Sign-in · Browse · Posters · Progress',
+      light: 'Small requests only',
+      upload: 'Video uses server upload',
+      playing: 'Now playing',
+      lookup: 'Check account and find file',
+      file: 'File path',
+      match: 'Match prefix',
+      pool: 'Movies pool',
+      mapped: 'Storage path',
+      link: 'Direct link',
+      redirect: 'Just the address, no video',
+      video: 'Video straight to player',
+      relay: 'Server streams the video',
       pause: 'Pause',
       resume: 'Resume',
       replay: 'Replay',
+      example: 'Playback example',
     },
     failover: {
       statusNormal: 'The primary supplies the link',
