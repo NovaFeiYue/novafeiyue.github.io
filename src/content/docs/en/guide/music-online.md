@@ -28,6 +28,18 @@ Local songs come first in search results. A song that exists in several sources 
 
 To change the order, select **Reorder** on the **Music sources** page.
 
+## Audio quality
+
+Go to **Libraries → Music → Music sources**, select a source and set these under **Plays**:
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Default quality | High | Used for normal playback, usually about 320 kbps. If a song doesn’t have it, the closest one is used |
+| Top quality | Lossless | Playback and downloads never go above this. A song that only has a higher quality doesn’t play |
+| Download and offline quality | Use maximum quality | Used when someone downloads a song |
+
+Users can choose their own quality in the web player, up to the top quality. When a music app saves what it plays, you get the quality it was played in. None of this affects music libraries on your server.
+
 ## Recommendations and charts
 
 If a source provides recommendations, playlists or charts, they appear on the **Music** home page. Under **Recommendations**, choose which sources to use for each section and how many items to show.
@@ -36,7 +48,7 @@ If a source provides recommendations, playlists or charts, they appear on the **
 
 ## Cache online songs
 
-If a source allows caching, songs you’ve played are stored on the server and aren’t downloaded again. Set the limits under **Cache** in **Settings → Music settings**:
+If a source allows caching, songs you’ve played are stored on the server and aren’t downloaded again. Set the limits under **Cache** in **Libraries → Music → Settings**:
 
 | Content | Default limit | Kept for |
 | --- | --- | --- |

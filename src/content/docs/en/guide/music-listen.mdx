@@ -16,12 +16,14 @@ Search covers songs, artists and albums. Local songs with Chinese titles can als
 
 Select the bar at the bottom to open the full player.
 
+When you leave the music pages, the song that’s playing moves to a small bar in the bottom right corner, where you can pause, open or close it. Closing it stops playback and keeps the queue and your position. Music stops when you start a video or a trailer.
+
 <Shot name="doc-lyrics" alt="The full player, with the cover on the left and word-by-word lyrics on the right" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
 
 | Feature | Description |
 | --- | --- |
 | Lyrics | Select a line to play from there. If the timing is off, adjust it under **More** |
-| Audio quality | Automatic, best, lossless, high, standard or data saver. Automatic lowers the quality on slow connections |
+| Audio quality | Shows the qualities available for the song. Playback continues from the same position when you switch. **Default** uses the [default quality](../music-online/#audio-quality) set by an administrator, and **Auto** lowers the quality on slow connections. Your choice is saved in the current browser |
 | Playback speed and sleep timer | At the bottom of the player |
 | Crossfade | Under **More**, 0 to 12 seconds, off by default. Not available in browsers on iPhone |
 
@@ -31,7 +33,7 @@ If you start playing music in another tab or on another device, playback stops o
 
 Browsers can’t play APE, DSF, ALAC or single-file albums with a CUE sheet, so FYMS transcodes them as you listen. It also transcodes when you choose a lower quality.
 
-Transcoding uses the CPU and is limited to 2 songs at a time by default. Administrators can change the limit or turn transcoding off under **Transcoding** in **Settings → Music settings**. With it off, these formats don’t play on the web. MP3, FLAC and AAC aren’t affected.
+Transcoding uses the CPU and is limited to 2 songs at a time by default. Administrators can change the limit or turn transcoding off under **Transcoding** in **Libraries → Music → Settings**. With it off, these formats don’t play on the web. MP3, FLAC and AAC aren’t affected.
 
 ## Playlists
 
@@ -45,17 +47,17 @@ If you’ve installed a plugin that can import playlists, select **Import link**
 
 Go to **Music → Radio** and select **Add by URL**, or look under **Discover** by name, country, language or genre. When an administrator adds a station, they can share it with everyone.
 
-Local network addresses are blocked by default. If your station runs on your own network, an administrator can turn on **Allow local addresses** under **Settings → Music settings**. This applies only to stations shared by administrators.
+Local network addresses are blocked by default. If your station runs on your own network, an administrator can turn on **Allow local addresses** under **Libraries → Music → Settings**. This applies only to stations shared by administrators.
 
 ## Listening stats
 
 **Listening stats** shows how long you listened, your top songs, artists and albums, and your longest streak, by month or year. Select **Share** to create an image. It stays in your browser and is never uploaded.
 
-Play history is kept for 400 days by default. Change this under **Retention** in **Settings → Music settings**. Clearing the history doesn’t affect play counts or listening stats.
+Play history is kept for 400 days by default. Change this under **Retention** in **Libraries → Music → Settings**. Clearing the history doesn’t affect play counts or listening stats.
 
 ## Scrobble to ListenBrainz and Last.fm
 
-1. An administrator goes to **Settings → Music settings** and turns on **Allow scrobbling**. Last.fm also needs an API key, which is free from Last.fm.
+1. An administrator goes to **Libraries → Music → Settings** and turns on **Allow scrobbling**. Last.fm also needs an API key, which is free from Last.fm.
 2. Each user connects their own account in the **Scrobbling** section of **Music → Connect music apps**. ListenBrainz uses a personal token. Last.fm sends you to its website to authorize FYMS.
 
 A play counts once you’ve heard half of the song, or 4 minutes.

@@ -7,7 +7,7 @@ You upgrade FYMS by hand on the host: back up the database, pull the new image a
 
 ## Check for a new version
 
-Go to **System → Maintenance → Updates** and select **Check for updates**. Versions up to 1.10.0 have only a Chinese interface, where this tab is called <span lang="zh-CN">应用更新</span>. The page shows your version and the latest one. To check for stable or nightly builds, change **Update channel** under **Settings → Retention & backup plans**.
+Go to **System → Maintenance → Updates** and select **Check for updates**. Versions up to 1.10.0 have only a Chinese interface, where this tab is called <span lang="zh-CN">应用更新</span>. The page shows your version and the latest one. To check for stable or nightly builds, change **Update channel** under **System → Maintenance → Settings**.
 
 Versions up to 1.10.0 look for updates at the old image address by default and may not find any. Check the [changelog](../../changelog/) to see what the latest version is.
 
@@ -66,7 +66,7 @@ To roll back, restore both the old image and the database from before the upgrad
 2. In `docker-compose.yml`, set `image` to the version you had before, for example:
 
    ```yaml
-       image: %fyms-image%:v1.10.0
+       image: %fyms-image%:v1.11.0
    ```
 
 3. Restore the database and start FYMS:

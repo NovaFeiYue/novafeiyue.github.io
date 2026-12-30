@@ -4,7 +4,7 @@ description: 產生存放庫索引並發布到靜態網站，讓使用者在外�
 editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/repository.md
 ---
 
-外掛存放庫由索引檔案 `index.json` 和安裝檔組成，放在任何靜態檔案服務上都可以，例如 GitHub Pages、物件儲存或自己的網站。使用者在「設定 → 外掛與存放庫」中新增索引的網址後，「探索」中會列出存放庫中的外掛，有新版本時也會收到提示。
+外掛存放庫由索引檔案 `index.json` 和安裝檔組成，放在任何靜態檔案服務上都可以，例如 GitHub Pages、物件儲存或自己的網站。使用者在「系統 → 外掛 → 存放庫」中新增索引的網址後，「探索」中會列出存放庫中的外掛，有新版本時也會收到提示。
 
 ## 產生索引
 

@@ -136,7 +136,7 @@ What to do next depends on the extension point:
 | --- | --- |
 | `danmaku` | Add a source in the plugin and test the connection. FYMS checks sources in configuration order during local playback |
 | `metadata` | Enabled automatically and placed last among similar sources. Change the order under **Settings → Sources & priority** |
-| `backup.target` | Select it when scheduling a cloud backup under **Settings → Retention & backup plans** |
+| `backup.target` | Select it when scheduling a cloud backup under **System → Maintenance → Backup & restore** |
 | `source` | Add a site under **Online media → Sites** and choose the plugin’s name as the type |
 
 ## 6. Release a new version

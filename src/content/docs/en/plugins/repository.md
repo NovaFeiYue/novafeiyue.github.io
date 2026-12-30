@@ -4,7 +4,7 @@ description: Generate a repository index and publish it to a static website, so 
 editUrl: https://github.com/NovaFeiYue/fyms-plugins/blob/main/docs/repository.md
 ---
 
-A plugin repository consists of an index file, `index.json`, and the packages. You can host it anywhere that serves static files, such as GitHub Pages, object storage or your own website. Once a user adds the address of the index under **Settings → Plugins & repositories**, your plugins appear under **Discover**, and the user is told about new versions.
+A plugin repository consists of an index file, `index.json`, and the packages. You can host it anywhere that serves static files, such as GitHub Pages, object storage or your own website. Once a user adds the address of the index under **System → Plugins → Repositories**, your plugins appear under **Discover**, and the user is told about new versions.
 
 ## Generate the index
 

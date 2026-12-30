@@ -7767,7 +7767,7 @@
  },
  "info": {
   "title": "FYMS API",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "The API for third-party players and automation. Libraries, playback and users follow the Emby protocol; music is also available through OpenSubsonic and FYMS’s own endpoints.\n\nEvery path also works with an `/emby` prefix, for example `/emby/System/Info/Public`, except the OpenSubsonic, Navidrome-compatible and dandanplay-compatible ones. Anything not listed here can change at any time, so don’t rely on it."
  },
  "openapi": "3.1.0",
@@ -26488,9 +26488,18 @@
       }
      },
      {
+      "name": "Download",
+      "in": "query",
+      "description": "Use the online download tier with static=true. Ignored by universal.",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
       "name": "tier",
       "in": "query",
-      "description": "Maximum quality tier. Unrestricted by default.",
+      "description": "Online tracks use the default tier unless specified and always respect the maximum. Local tracks prefer direct play.",
       "schema": {
        "type": "string",
        "enum": [
@@ -26798,9 +26807,18 @@
       }
      },
      {
+      "name": "Download",
+      "in": "query",
+      "description": "Use the online download tier with static=true. Ignored by universal.",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
       "name": "tier",
       "in": "query",
-      "description": "Maximum quality tier. Unrestricted by default.",
+      "description": "Online tracks use the default tier unless specified and always respect the maximum. Local tracks prefer direct play.",
       "schema": {
        "type": "string",
        "enum": [
@@ -26878,7 +26896,7 @@
      {
       "name": "static",
       "in": "query",
-      "description": "Request original audio, ignoring the extension, quality cap, bitrate and time offset.",
+      "description": "Request original audio up to the online maximum. Ignores the extension, bitrate and time offset.",
       "schema": {
        "type": "boolean",
        "default": false
@@ -27109,9 +27127,18 @@
       }
      },
      {
+      "name": "Download",
+      "in": "query",
+      "description": "Use the online download tier with static=true. Ignored by universal.",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
       "name": "tier",
       "in": "query",
-      "description": "Maximum quality tier. Unrestricted by default.",
+      "description": "Online tracks use the default tier unless specified and always respect the maximum. Local tracks prefer direct play.",
       "schema": {
        "type": "string",
        "enum": [
@@ -27189,7 +27216,7 @@
      {
       "name": "static",
       "in": "query",
-      "description": "Request original audio, ignoring the extension, quality cap, bitrate and time offset.",
+      "description": "Request original audio up to the online maximum. Ignores the extension, bitrate and time offset.",
       "schema": {
        "type": "boolean",
        "default": false
@@ -35087,7 +35114,7 @@
      {
       "name": "format",
       "in": "query",
-      "description": "Output format. Unknown formats are ignored.",
+      "description": "Output format. Unknown formats are ignored. Online tracks use the default quality unless requested otherwise. `raw` selects the highest allowed original.",
       "schema": {
        "type": "string",
        "enum": [
@@ -35103,7 +35130,7 @@
      {
       "name": "maxBitRate",
       "in": "query",
-      "description": "Bit rate ceiling in kbps. Zero means unlimited.",
+      "description": "Bit rate ceiling in kbps. Zero means unlimited. Higher requests still respect the online quality cap.",
       "schema": {
        "type": "integer",
        "minimum": 0,
@@ -35375,7 +35402,7 @@
   },
   "/rest/download": {
    "get": {
-    "description": "Whether downloads are allowed depends on “Offline downloads in music apps” in the admin area: by default everyone who can play can download, but it can follow each user’s download permission or be turned off. A gateway in front may also block downloads. Refusals return HTTP 403 with error code 50; check `downloadRole` from `getUser` first. `stream` with `format=raw` isn’t affected.\n\nTranscoding options are ignored. Supports HEAD and `Range`.\n\n- **Access**: an app password, created in the web app under **Music → Connect music apps**.\n- **Origin**: OpenSubsonic-compatible.",
+    "description": "Whether downloads are allowed depends on “Offline downloads in music apps” in the admin area: by default everyone who can play can download, but it can follow each user’s download permission or be turned off. A gateway in front may also block downloads. Refusals return HTTP 403 with error code 50; check `downloadRole` from `getUser` first. `stream` with `format=raw` isn’t affected.\n\nTranscoding options are ignored. Supports HEAD and `Range`. Online downloads use the configured download tier or, if unset, the maximum. Local downloads use the original file.\n\n- **Access**: an app password, created in the web app under **Music → Connect music apps**.\n- **Origin**: OpenSubsonic-compatible.",
     "operationId": "ssDownload",
     "parameters": [
      {

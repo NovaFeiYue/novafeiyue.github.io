@@ -7767,7 +7767,7 @@
  },
  "info": {
   "title": "FYMS API",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "第三方播放器和自動化程式可以使用的 API。媒體庫、播放和使用者部分相容 Emby 的協定，音樂部分另外提供 OpenSubsonic 和 FYMS 自有的 API。\n\n路徑前面可以加 `/emby`，例如 `/emby/System/Info/Public`，結果相同。OpenSubsonic、Navidrome 相容和彈彈play 相容的 API 不能加。沒有寫進這份文件的 API 隨時可能改變，不要依賴。"
  },
  "openapi": "3.1.0",
@@ -26488,9 +26488,18 @@
       }
      },
      {
+      "name": "Download",
+      "in": "query",
+      "description": "僅在 static=true 時使用線上歌曲的下載音質。universal 忽略此參數。",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
       "name": "tier",
       "in": "query",
-      "description": "最高音質，未指定時不設限。",
+      "description": "線上歌曲未指定時使用預設音質，指定時仍受最高音質限制。本機歌曲優先直接播放。",
       "schema": {
        "type": "string",
        "enum": [
@@ -26798,9 +26807,18 @@
       }
      },
      {
+      "name": "Download",
+      "in": "query",
+      "description": "僅在 static=true 時使用線上歌曲的下載音質。universal 忽略此參數。",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
       "name": "tier",
       "in": "query",
-      "description": "最高音質，未指定時不設限。",
+      "description": "線上歌曲未指定時使用預設音質，指定時仍受最高音質限制。本機歌曲優先直接播放。",
       "schema": {
        "type": "string",
        "enum": [
@@ -26878,7 +26896,7 @@
      {
       "name": "static",
       "in": "query",
-      "description": "要求原始檔，忽略副檔名、音質上限、位元率及起點時間。",
+      "description": "要求原始檔，仍受線上最高音質限制。忽略副檔名、位元率及起點時間。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -27109,9 +27127,18 @@
       }
      },
      {
+      "name": "Download",
+      "in": "query",
+      "description": "僅在 static=true 時使用線上歌曲的下載音質。universal 忽略此參數。",
+      "schema": {
+       "type": "boolean",
+       "default": false
+      }
+     },
+     {
       "name": "tier",
       "in": "query",
-      "description": "最高音質，未指定時不設限。",
+      "description": "線上歌曲未指定時使用預設音質，指定時仍受最高音質限制。本機歌曲優先直接播放。",
       "schema": {
        "type": "string",
        "enum": [
@@ -27189,7 +27216,7 @@
      {
       "name": "static",
       "in": "query",
-      "description": "要求原始檔，忽略副檔名、音質上限、位元率及起點時間。",
+      "description": "要求原始檔，仍受線上最高音質限制。忽略副檔名、位元率及起點時間。",
       "schema": {
        "type": "boolean",
        "default": false
@@ -35087,7 +35114,7 @@
      {
       "name": "format",
       "in": "query",
-      "description": "輸出格式，無法辨識時視為未指定。",
+      "description": "輸出格式，無法辨識時視為未指定。線上歌曲未指定音質時使用預設值，`raw` 取得允許的最高音質原始檔。",
       "schema": {
        "type": "string",
        "enum": [
@@ -35103,7 +35130,7 @@
      {
       "name": "maxBitRate",
       "in": "query",
-      "description": "位元率上限，kbps。0 不限。",
+      "description": "位元率上限，kbps。0 不限。指定更高位元率仍受線上最高音質限制。",
       "schema": {
        "type": "integer",
        "minimum": 0,
@@ -35375,7 +35402,7 @@
   },
   "/rest/download": {
    "get": {
-    "description": "能不能下載由管理後台的「音樂 App 離線下載」決定：預設所有能播放的使用者都可以，也可以跟隨使用者的下載權限，或者全部關閉。前面的閘道也可以禁止下載。不能下載時回傳 HTTP 403 和錯誤碼 50，用 `getUser` 的 `downloadRole` 先判斷。`stream` 的 `format=raw` 不受影響。\n\n不接受轉碼參數，支援 HEAD 和 `Range`。\n\n- **身分**：音樂 App 的專用密碼，在網頁的「音樂 → 連接音樂 App」產生。\n- **來源**：相容 OpenSubsonic。",
+    "description": "能不能下載由管理後台的「音樂 App 離線下載」決定：預設所有能播放的使用者都可以，也可以跟隨使用者的下載權限，或者全部關閉。前面的閘道也可以禁止下載。不能下載時回傳 HTTP 403 和錯誤碼 50，用 `getUser` 的 `downloadRole` 先判斷。`stream` 的 `format=raw` 不受影響。\n\n不接受轉碼參數，支援 HEAD 和 `Range`。線上歌曲使用下載音質，未設定時跟隨最高音質。本機歌曲下載原始檔。\n\n- **身分**：音樂 App 的專用密碼，在網頁的「音樂 → 連接音樂 App」產生。\n- **來源**：相容 OpenSubsonic。",
     "operationId": "ssDownload",
     "parameters": [
      {

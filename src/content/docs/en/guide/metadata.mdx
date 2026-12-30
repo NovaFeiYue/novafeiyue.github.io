@@ -10,7 +10,7 @@ Metadata is everything FYMS knows about a title: name, overview, poster, backdro
 
 Automatic scraping is off by default. If your titles don’t have NFO files, turn it on:
 
-1. Go to **Settings → Sources & priority**, enter a TMDB API key under **Credentials** and select **Save changes**. Then select **Test** next to TMDB under **Sources** to check it. You can get a key for free at [themoviedb.org](https://www.themoviedb.org/).
+1. Go to **Settings → Sources & priority**, enter a TMDB API key under **Credentials**, select **Test connection** to check it, and then select **Save changes**. You can get a key for free at [themoviedb.org](https://www.themoviedb.org/).
 2. Go to **Settings → Scraping rules**, turn on **Auto-scrape** and save. From now on, FYMS gets metadata for unidentified titles after every scan, including titles you imported earlier.
 3. If you don’t want to wait for the next scan, go to **Metadata → Scraping board** and select **Identify all**.
 
@@ -30,7 +30,7 @@ These are under **Settings → Scraping rules**:
 | Adult content filter | On | Ignores matches marked as adult content |
 | Strictness | Balanced (recommended) | **Strict** accepts only high-confidence matches and leaves the rest for you to confirm. **Lenient** accepts more, with more mistakes |
 
-To choose where episode covers and actor photos come from, go to **Settings → Backfill and actor photos**.
+To choose whether to get episode covers from TMDB, go to **Metadata → Probe & backfill → Settings**. To choose where actor photos come from, go to **Metadata → Actors → Settings**.
 
 ## Sources
 
@@ -57,6 +57,19 @@ To use different settings for one library, open its settings page, turn off **Gl
 ### Using a proxy
 
 If you can’t reach a source directly, set a proxy just for it. HTTP, HTTPS and SOCKS5 are supported. Set the TMDB proxy under **Settings → Sources & priority**, and the others in each plugin’s settings.
+
+### Using a custom TMDB address
+
+If you run your own TMDB service or use a mirror, enter its addresses under **Credentials** in **Settings → Sources & priority**. Select **Test connection**, then save. You can fill in just one of them. A blank field uses the official TMDB address.
+
+| Setting | Example | Notes |
+| --- | --- | --- |
+| API URL | `https://meta.example.com/tmdb` | You can leave out the trailing `/3`. The service must be compatible with TMDB v3 |
+| Image URL | `https://img.example.com` | `/t/p` is added if you enter only a domain. For any other path, enter everything before the image size |
+
+HTTP, HTTPS and local network addresses are supported. FYMS sends your TMDB key to the API URL, so enter only services you trust. The TMDB proxy also applies to custom addresses. Clear it if it can’t reach a service on your local network.
+
+If the custom API can’t be reached, FYMS doesn’t fall back to the official one. The new image address applies only to images scraped from then on.
 
 ## Local NFO files and images
 
@@ -116,7 +129,7 @@ If the same kind of title keeps getting matched wrongly, [put the ID in the fold
 | Problem | Fix |
 | --- | --- |
 | No titles have posters | Make sure **Auto-scrape** is on, then select **Identify all** on the scraping board |
-| TMDB rejects the key | Check the key, correct it and select **Test** |
+| TMDB rejects the key | Check the key, correct it and select **Test connection** |
 | A source times out | The host can’t reach that site. Set a proxy for it |
 | Douban is often cooling down | Douban limits how often it can be used. It recovers after a while. With a TMDB key, FYMS needs Douban less |
 | Images linked in NFO files don’t download | FYMS doesn’t download images from local network addresses by default. If your image host is on your own network, turn on **Allow images from the local network** under **Settings → Search & images** |

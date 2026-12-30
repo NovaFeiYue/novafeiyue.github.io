@@ -6,6 +6,84 @@ tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 
 For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up the database before every upgrade.
 
+## 1.12.0
+
+Released January 1, 2027
+
+### New features
+
+- You can enter your own TMDB API and image addresses, for a self-hosted service or a mirror. They’re under **Credentials** in **Settings → Sources & priority**. Select **Test connection** before you save. See [Using a custom TMDB address](../guide/metadata/#using-a-custom-tmdb-address).
+- A diagnostic bundle for reporting issues. Go to **Settings → About & licenses**, select **Generate preview**, look through the files and download the ZIP. It contains no keys, accounts, titles or file paths, and it isn’t uploaded anywhere.
+- Music sources have separate settings for default quality, top quality, and download and offline quality. On the web, select the quality at the bottom of the player to switch without losing your place. The choice is saved in the current browser, so your phone and computer can use different ones.
+
+### Improvements
+
+**Admin**
+
+- The main menu stays the same when you open **Settings**. Settings that belong to one page are now on that page’s **Settings** tab. The 10 pages of global settings stay under **Settings**.
+- The switch for virtual libraries, item counts on cards, the names of the recently added libraries and the cloud backup schedule could each be changed in two places. Now there’s one.
+
+**Music**
+
+- When you leave the music pages, the player shrinks to a small bar in the bottom right corner, where you can pause, open or close it. It’s hidden when nothing is playing, and goes away if you pause and then open another page.
+- Music stops when you start a video or a trailer. It doesn’t resume on its own afterwards.
+
+**Online media**
+
+- Before a subscription updates its rules, FYMS compares the old and new ones on recently played titles. If the new rules can’t get a stream for more than half of them, FYMS keeps the old rules and tells you in the admin pages. You can also go back to the previous rules yourself.
+- When one address of a rule-based site is slow, FYMS tries the others sooner.
+
+**Interface text**
+
+- Pages and messages for regular users no longer say whether something is local or online. Playback errors now say what to do.
+
+### Bug fixes
+
+- Files with four-digit episode numbers, such as `S01E1000.mkv`, were identified as episode 0.
+- Album and song covers didn’t load for music sources that weren’t open to regular users.
+- An open queue, menu or dialog stayed on screen after leaving the music pages.
+- On phones, the details page of a title could be scrolled sideways.
+
+### Upgrade notes
+
+**The upgrade itself**
+
+- The first start runs 4 database updates, up to number 247. They only create a few tables and add two settings for music sources. They don’t change your titles, and the time doesn’t depend on the size of your library. On two databases of about 9 GB, each with about 520,000 items, all four took less than 0.1 seconds.
+- If you upgrade from 1.10.0 or earlier, the updates for 1.11.0 run too and take longer. Read [the upgrade notes for 1.11.0](#1110) as well.
+- To go back to 1.11.0, restore the database backup you made before upgrading. If you change only the image without restoring the database, first stop scans and folder monitoring. Otherwise the old version identifies episodes from 1000 on as episode 0 again and creates duplicate versions. If you used a custom TMDB address, also replace the key with an official TMDB key, because the old version uses only the official API.
+
+**Where settings are now**
+
+Old URLs redirect. If you can’t find a setting, enter its name in the search box in the admin pages.
+
+| In 1.11.0 | Now |
+| --- | --- |
+| Settings → Libraries | Libraries → Libraries |
+| Settings → Scanning & watch | Libraries → Scanning → Settings. Media probing is under **Metadata → Probe & backfill → Settings** |
+| Settings → Virtual libraries & order | Libraries → Virtual libraries → Settings |
+| Settings → Online media settings | Libraries → Online media → Settings |
+| Settings → Music settings | Libraries → Music → Settings |
+| Settings → Backfill and actor photos | Metadata → Probe & backfill → Settings, and Metadata → Actors → Settings |
+| Settings → Plugins & repositories | System → Plugins → Repositories |
+| Settings → Retention & backup plans | System → Maintenance → Settings. Cloud backup schedules are under **System → Maintenance → Backup & restore** |
+
+**Audio quality**
+
+- The top quality you set for each music source is kept, but normal playback now uses **High** by default, usually about 320 kbps. If songs used to play in lossless, they’ll play in this quality after the upgrade. To keep lossless as the default, open the source under **Libraries → Music → Music sources** and change **Default quality** to **Lossless**. Download and offline quality follows the top quality.
+- The top quality now applies to every song. A song that only has a higher quality no longer plays. Raise **Top quality** if you need it.
+- Music libraries on your server aren’t affected.
+
+**Libraries and names**
+
+- If a library has files for episode 1000 or later, scan it again after upgrading. The scan corrects the episode numbers and keeps the existing items where it can.
+- If you haven’t renamed them, **Online music** is now **Discover music**, and **New online titles** is now **New arrivals**, including in players and music apps. Names you set yourself stay the same. Change the music name under **Names and radio** in **Libraries → Music → Settings**, and names of virtual libraries under **Libraries → Virtual libraries**.
+
+**API**
+
+- For online songs, requests that don’t specify a quality now get the default quality. They used to get lossless where possible. Requests for a specific quality, bitrate or the original file are still limited by the top quality. `/Audio/{id}/stream` has a new `Download=true` parameter, which returns the download quality when used with `static=true`.
+- If an online title has just failed and is requested again shortly afterwards, the stream endpoint returns 422 instead of 502, and `PlaybackInfo` returns `NoCompatibleStream`.
+- The text of some `message` fields has changed. Programs should check the status code and `reason`, not the text.
+
 ## 1.11.0
 
 Released December 27, 2026
