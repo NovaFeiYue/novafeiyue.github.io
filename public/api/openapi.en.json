@@ -952,13 +952,13 @@
       "items": {
        "type": "object",
        "properties": {
-        "Name": {
-         "type": "string",
-         "description": "The name."
-        },
         "Id": {
          "type": "integer",
          "description": "The ID, a number here."
+        },
+        "Name": {
+         "type": "string",
+         "description": "The name."
         }
        }
       }
@@ -976,13 +976,13 @@
       "items": {
        "type": "object",
        "properties": {
-        "Name": {
-         "type": "string",
-         "description": "The name."
-        },
         "Id": {
          "type": "integer",
          "description": "The ID, a number here."
+        },
+        "Name": {
+         "type": "string",
+         "description": "The name."
         }
        }
       }
@@ -993,13 +993,13 @@
       "items": {
        "type": "object",
        "properties": {
-        "Name": {
-         "type": "string",
-         "description": "The name."
-        },
         "Id": {
          "type": "integer",
          "description": "The ID, a number here."
+        },
+        "Name": {
+         "type": "string",
+         "description": "The name."
         }
        }
       }
@@ -1507,6 +1507,10 @@
      "IsDefault": {
       "type": "boolean",
       "description": "Whether this is the default stream."
+     },
+     "FymsOtherVersion": {
+      "type": "boolean",
+      "description": "Whether, judging by the file name, this subtitle belongs to another version. Let people pick it, but don’t select it automatically. Only present when true."
      },
      "IsForced": {
       "type": "boolean",
@@ -2227,13 +2231,13 @@
     "type": "object",
     "description": "Related item.",
     "properties": {
-     "Name": {
-      "type": "string",
-      "description": "Name."
-     },
      "Id": {
       "type": "string",
       "description": "ID."
+     },
+     "Name": {
+      "type": "string",
+      "description": "Name."
      }
     }
    },
@@ -7609,13 +7613,13 @@
       "type": "object",
       "description": "Who caused it, for playback and favorites events.",
       "properties": {
-       "Name": {
-        "type": "string",
-        "description": "The username."
-       },
        "Id": {
         "type": "string",
         "description": "The user ID."
+       },
+       "Name": {
+        "type": "string",
+        "description": "The username."
        }
       }
      },
@@ -7635,6 +7639,14 @@
         "type": "string",
         "description": "The type."
        },
+       "SeriesName": {
+        "type": "string",
+        "description": "The series title, for episodes."
+       },
+       "SeasonName": {
+        "type": "string",
+        "description": "The season name, for episodes in `library.new`."
+       },
        "RunTimeTicks": {
         "type": "integer",
         "description": "The running time; one second is 10,000,000.",
@@ -7646,6 +7658,38 @@
         "additionalProperties": {
          "type": "string"
         }
+       }
+      }
+     },
+     "Library": {
+      "type": "object",
+      "description": "The library it was added to, in `library.new`. Not included for online titles.",
+      "properties": {
+       "Id": {
+        "type": "string",
+        "description": "The library ID."
+       },
+       "Name": {
+        "type": "string",
+        "description": "The library name."
+       }
+      }
+     },
+     "Series": {
+      "type": "object",
+      "description": "The series it belongs to, for episodes in `library.new`. Not included for online titles.",
+      "properties": {
+       "Id": {
+        "type": "string",
+        "description": "The series ID."
+       },
+       "Name": {
+        "type": "string",
+        "description": "The series title."
+       },
+       "ProductionYear": {
+        "type": "integer",
+        "description": "The series year. Missing if unknown. The episode’s own year is in `Item.ProductionYear`."
        }
       }
      },
@@ -9284,8 +9328,8 @@
          ],
          "GenreItems": [
           {
-           "Name": "Science Fiction",
-           "Id": 12
+           "Id": 12,
+           "Name": "Science Fiction"
           }
          ],
          "People": [
@@ -39171,8 +39215,8 @@
           "Version": "1.0.0"
          },
          "User": {
-          "Name": "sample",
-          "Id": "00000000-0000-0000-0000-000000000001"
+          "Id": "00000000-0000-0000-0000-000000000001",
+          "Name": "sample"
          },
          "Item": {
           "Id": "00000000-0000-0000-0000-000000000000",

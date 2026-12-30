@@ -41,6 +41,12 @@ The new version updates the database the first time it starts. With a large libr
 
 When the command returns, sign in, check the version number and your libraries, and play a video.
 
+### Fewer movies after upgrading
+
+After you upgrade from 1.11.0 or earlier, your libraries and players may show fewer movies. **No movies are lost, and no files are deleted.** A movie with several files used to have a poster for each file. Since 1.12.0 they’re merged into one. Open the movie, and every file is still in the list of versions.
+
+Merging starts by itself about 30 seconds after FYMS starts and takes a few minutes in a very large library. Until then you’ll still see the duplicates. For the rules, see [Multiple versions](../../guide/libraries/#multiple-versions).
+
 ### Change the image address
 
 The FYMS image is now `%fyms-image%`. Versions already published at the old address, `%fyms-old-image%`, still work, but we suggest switching. Change only the `image` line of the `fyms` service in `docker-compose.yml`:

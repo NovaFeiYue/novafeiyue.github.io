@@ -9,7 +9,7 @@ description: 订阅事件，请求的内容和格式，重试规则，以及怎�
 
 | 事件 | 发送时间 |
 | --- | --- |
-| `library.new` | 新影片或新的单集入库 |
+| `library.new` | 新影片或新的单集入库，资料读取完以后发送，最多等 15 分钟。同一部电影的几个版本只发送一次 |
 | `library.deleted` | 影片从媒体库移除 |
 | `playback.start`、`playback.pause`、`playback.unpause`、`playback.stop` | 开始播放、暂停、继续、停止影片 |
 | `item.markplayed`、`item.markunplayed` | 用户标记已看或未看 |
@@ -28,10 +28,23 @@ description: 订阅事件，请求的内容和格式，重试规则，以及怎�
   "Title": "New media added",
   "Date": "2026-12-26T12:03:41.0000000Z",
   "Event": "library.new",
-  "Server": { "Name": "FYMS", "Id": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d", "Version": "1.11.0" },
-  "Item": { "Id": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813", "Name": "盐湖校音日", "Type": "Movie", "ProductionYear": 2025 }
+  "Server": { "Name": "FYMS", "Id": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d", "Version": "1.12.0" },
+  "Item": {
+    "Id": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813", "Name": "退潮之前", "Type": "Episode",
+    "ParentIndexNumber": 1, "IndexNumber": 3, "SeriesName": "潮灯值夜簿", "SeasonName": "第 1 季"
+  },
+  "Library": { "Id": "2b8f5d31-7c40-4e9a-b6d2-91a3c5e7f048", "Name": "剧集" },
+  "Series": { "Id": "c91e4a67-0d3b-4f58-9e12-7ab6d8f3c205", "Name": "潮灯值夜簿", "ProductionYear": 2025 }
 }
 ```
+
+从 1.12.0 开始，`library.new` 在最外层带有以下内容。在线影片没有这些字段：
+
+| 字段 | 内容 |
+| --- | --- |
+| `Library` | 所在媒体库的编号和名称 |
+| `Series` | 分集所属的剧的编号、剧名和年份，不知道年份时没有 `ProductionYear`。电影没有这一项 |
+| `Item.SeasonName` | 分集的季名 |
 
 播放事件另外带有 `User`、`Session` 和 `PlaybackInfo`。`library.deleted` 的 `Item` 里有服务器上的文件路径，转发到别处之前先去掉。
 

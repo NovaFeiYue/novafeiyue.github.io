@@ -952,13 +952,13 @@
       "items": {
        "type": "object",
        "properties": {
-        "Name": {
-         "type": "string",
-         "description": "名称。"
-        },
         "Id": {
          "type": "integer",
          "description": "编号，这里是数字。"
+        },
+        "Name": {
+         "type": "string",
+         "description": "名称。"
         }
        }
       }
@@ -976,13 +976,13 @@
       "items": {
        "type": "object",
        "properties": {
-        "Name": {
-         "type": "string",
-         "description": "名称。"
-        },
         "Id": {
          "type": "integer",
          "description": "编号，这里是数字。"
+        },
+        "Name": {
+         "type": "string",
+         "description": "名称。"
         }
        }
       }
@@ -993,13 +993,13 @@
       "items": {
        "type": "object",
        "properties": {
-        "Name": {
-         "type": "string",
-         "description": "名称。"
-        },
         "Id": {
          "type": "integer",
          "description": "编号，这里是数字。"
+        },
+        "Name": {
+         "type": "string",
+         "description": "名称。"
         }
        }
       }
@@ -1507,6 +1507,10 @@
      "IsDefault": {
       "type": "boolean",
       "description": "是不是默认轨道。"
+     },
+     "FymsOtherVersion": {
+      "type": "boolean",
+      "description": "按文件名看，这份字幕是给另一个版本的。可以手动选择，不要自动选上。只有是的时候才有。"
      },
      "IsForced": {
       "type": "boolean",
@@ -2227,13 +2231,13 @@
     "type": "object",
     "description": "关联条目。",
     "properties": {
-     "Name": {
-      "type": "string",
-      "description": "名称。"
-     },
      "Id": {
       "type": "string",
       "description": "编号。"
+     },
+     "Name": {
+      "type": "string",
+      "description": "名称。"
      }
     }
    },
@@ -7609,13 +7613,13 @@
       "type": "object",
       "description": "谁触发的，播放和收藏这类事件才有。",
       "properties": {
-       "Name": {
-        "type": "string",
-        "description": "用户名。"
-       },
        "Id": {
         "type": "string",
         "description": "用户编号。"
+       },
+       "Name": {
+        "type": "string",
+        "description": "用户名。"
        }
       }
      },
@@ -7635,6 +7639,14 @@
         "type": "string",
         "description": "类型。"
        },
+       "SeriesName": {
+        "type": "string",
+        "description": "剧名，分集才有。"
+       },
+       "SeasonName": {
+        "type": "string",
+        "description": "季的名称，分集的 `library.new` 才有。"
+       },
        "RunTimeTicks": {
         "type": "integer",
         "description": "片长，一秒是 10,000,000。",
@@ -7646,6 +7658,38 @@
         "additionalProperties": {
          "type": "string"
         }
+       }
+      }
+     },
+     "Library": {
+      "type": "object",
+      "description": "在哪个媒体库，`library.new` 才有。在线影片没有。",
+      "properties": {
+       "Id": {
+        "type": "string",
+        "description": "媒体库编号。"
+       },
+       "Name": {
+        "type": "string",
+        "description": "媒体库名称。"
+       }
+      }
+     },
+     "Series": {
+      "type": "object",
+      "description": "属于哪部剧，分集的 `library.new` 才有。在线影片没有。",
+      "properties": {
+       "Id": {
+        "type": "string",
+        "description": "剧的编号。"
+       },
+       "Name": {
+        "type": "string",
+        "description": "剧名。"
+       },
+       "ProductionYear": {
+        "type": "integer",
+        "description": "剧的年份，没有时不返回。分集自己的年份在 `Item.ProductionYear`。"
        }
       }
      },
@@ -9284,8 +9328,8 @@
          ],
          "GenreItems": [
           {
-           "Name": "科幻",
-           "Id": 12
+           "Id": 12,
+           "Name": "科幻"
           }
          ],
          "People": [
@@ -39171,8 +39215,8 @@
           "Version": "1.0.0"
          },
          "User": {
-          "Name": "sample",
-          "Id": "00000000-0000-0000-0000-000000000001"
+          "Id": "00000000-0000-0000-0000-000000000001",
+          "Name": "sample"
          },
          "Item": {
           "Id": "00000000-0000-0000-0000-000000000000",

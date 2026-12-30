@@ -18,6 +18,23 @@ Released January 1, 2027
 
 ### Improvements
 
+**Movies with several versions**
+
+- A movie with several files is now merged into one poster, and you choose a version after opening it. This used to require the same studio, which most NFO files don’t include, so the same movie appeared many times.
+- Movies are merged only if they’re in the same library, have the same ID and have filenames that match the title. Uncertain matches stay separate. See [Multiple versions](../guide/libraries/#multiple-versions).
+- If a folder holds several files of one movie and a single `movie.nfo`, every file can use it.
+
+**Resuming and subtitles**
+
+- If you stop partway through a movie or episode with several versions, the details page now selects the version you were watching, and so does the button to continue. It used to select the first version, so the position was wrong when the versions were cut differently. This also works in third-party players that always play the first version.
+- If a folder holds several versions, each one uses its own subtitles by default. FYMS could pick subtitles made for another version, which were out of sync. They’re still in the list if you want them.
+
+**New title notifications**
+
+- Notifications include the library name. For episodes, they also include the show’s title and year and the season name. The fields are listed under **API** below.
+- If other episodes of a show use NFO files and the new one’s NFO hasn’t been read yet, the notification waits for it, for up to 15 minutes.
+- Adding several versions of a movie at once sends one notification. Adding a version to a movie you’ve already been notified about sends none.
+
 **Admin**
 
 - The main menu stays the same when you open **Settings**. Settings that belong to one page are now on that page’s **Settings** tab. The 10 pages of global settings stay under **Settings**.
@@ -39,9 +56,38 @@ Released January 1, 2027
 
 ### Bug fixes
 
+**Identification and NFO files**
+
+- Without real-time monitoring, a scan didn’t read an NFO file that arrived after its video, and the episode stayed as `Episode 1`. The next scan now picks it up. Titles that already have a name and overview from online sources keep them.
+- An invalid date made FYMS ignore the whole NFO file. An empty title left the name blank. A title tag with an attribute, such as `<title lang="zh">`, wasn’t read.
+- Refreshing local metadata missed the NFO file of an episode whose video had an uppercase extension, such as `.TS`.
 - Files with four-digit episode numbers, such as `S01E1000.mkv`, were identified as episode 0.
+
+**Deleting titles**
+
+- If a folder held several videos, deleting one could also delete the subtitles, NFO files or posters of the others. FYMS now deletes only files it’s sure belong to that title and leaves the rest.
+- If a file was in the library twice, through a symbolic link or another mount path, deleting one entry deleted the file and the other could no longer play. Now only the entry is removed and the file stays.
+- Deleting one version of a movie lost the favorite and watched status set on that version. They now pass to the versions left in the same library.
+
+**Merged movies and watch history**
+
+- Titles with different catalog numbers were merged when scraping gave them the same ID and studio.
+- A movie in two libraries was merged into one, so users without access to one of them might not see it. Only movies in the same library are merged now.
+- The number of movies shown in players counted every version of a movie.
+- Opening a version and closing it right away made Continue watching start from that version’s old position.
+- If the version you were watching had been deleted, the remaining ones resumed from its position. They now use only their own progress, or start from the beginning.
+- Restoring a backup of watch data put the records of all merged versions on one version. Favorites with no date got the date of the restore.
+
+**Music**
+
+- When online songs are saved to a folder you chose, a song occasionally wasn’t moved there and was retried only after half an hour. During cleanup, some files were deleted a few minutes late.
+- Songs played while that folder was disconnected were cleaned up as unused once it was back.
 - Album and song covers didn’t load for music sources that weren’t open to regular users.
 - An open queue, menu or dialog stayed on screen after leaving the music pages.
+
+**Other**
+
+- When episodes kept being added to a show, its notifications were put off again and again, and were never sent after a day.
 - On phones, the details page of a title could be scrolled sideways.
 - Removing an online title from Continue watching, marking it as watched or adding it to favorites failed when its source site was unreachable.
 
@@ -49,9 +95,34 @@ Released January 1, 2027
 
 **The upgrade itself**
 
-- The first start runs 4 database updates, up to number 247. They only create a few tables and add two settings for music sources. They don’t change your titles, and the time doesn’t depend on the size of your library. On two databases of about 9 GB, each with about 520,000 items, all four took less than 0.1 seconds.
+- The first start runs 5 database updates, up to number 248. The first four only create a few tables and add two settings for music sources. Their time doesn’t depend on the size of your library, and on two databases of about 9 GB, each with about 520,000 items, they took less than 0.1 seconds in total. The fifth separates movies that were merged across libraries. It doesn’t change metadata, favorites or watch history.
 - If you upgrade from 1.10.0 or earlier, the updates for 1.11.0 run too and take longer. Read [the upgrade notes for 1.11.0](#1110) as well.
-- To go back to 1.11.0, restore the database backup you made before upgrading. If you change only the image without restoring the database, first stop scans and folder monitoring. Otherwise the old version identifies episodes from 1000 on as episode 0 again and creates duplicate versions. If you used a custom TMDB address, also replace the key with an official TMDB key, because the old version uses only the official API.
+- To go back to 1.11.0, restore the [database backup](../start/upgrade/#roll-back) you made before upgrading. 1.11.0 also starts if you change only the image, but note the following:
+  - Merged movies may not show their favorite and watched status at first. Nothing is lost, and it comes back after you scan a library. The duplicate posters come back too.
+  - If a library has files for episode 1000 or later, first stop scans and folder monitoring for it. Otherwise the old version identifies them as episode 0 again and creates duplicate versions.
+  - If you used a custom TMDB address, replace the key with an official TMDB key, because the old version uses only the official API.
+
+**Fewer movies in your lists after merging**
+
+- **No movies are lost, and no files are deleted.** A movie with several files used to have a poster for each file and now has one, so the totals in libraries, on the Movies page and in players go down, in some libraries by a lot. Open the movie, and every file is still in the list of versions.
+- Merging starts by itself about 30 seconds after FYMS starts. You don’t need to scan or select anything. It usually finishes within a minute or two, and takes a few minutes in a very large library. Until then you’ll still see the duplicates. In a library of 58,000 movies, 28,000 of them duplicates, the calculation took under 20 seconds. You can keep playing and scanning meanwhile.
+- Folders where several files share one `movie.nfo` get their metadata at the first scan after the upgrade, and are merged a few minutes later.
+- Only movies in the same library are merged. TV shows aren’t. Movies that were merged across libraries are separated at the first start, and each appears in its own library.
+- Uncertain matches aren’t merged, so you may still see a few duplicates. Usually the IDs differ or the filename doesn’t match the title. Correct that and scan again. See [Multiple versions](../guide/libraries/#multiple-versions). There is no switch to turn merging off, and you can’t split a movie by hand yet.
+- Favorites, watched status and progress apply to the whole movie. If any version is a favorite, the movie is a favorite. Watched status and progress come from the version played last. The original records don’t change. If the version shown has no overview or backdrop, it’s no longer filled in from another version.
+
+**Deleting versions of a movie**
+
+When you delete a movie in a player, how many files are deleted depends on how its versions were added:
+
+- **Versions that each had a poster in 1.11.0 and are now merged**: only the version being shown is deleted, and the others appear again. To delete the whole movie, delete each version. Favorites and watched status pass to the versions left in the same library. The playback position isn’t kept.
+- **Versions that already shared one poster in 1.11.0**, such as `A Sword Sent by Rain (2025) - 1080p.mkv` and `A Sword Sent by Rain (2025) - 4K.mkv` in one folder: the video files of all versions are deleted, as before. To delete only one, delete that file on disk and scan the library. You may need to mark the movie as a favorite or as watched again.
+- Shared files such as `movie.nfo` and `poster.jpg` stay while the folder has other videos, and are deleted with the last one.
+
+**Episodes stuck at `Episode 1`**
+
+- If the NFO file is added after the upgrade, the next scan picks it up.
+- If the NFO file was already there and the name is still `Episode 1` after the upgrade, a normal scan skips the show because nothing has changed. The names are corrected when the show gets a new episode. To correct them now, open the library and select **Force rescan**. It rewrites the metadata of the whole library from the NFO files, including metadata from online sources. Only titles you matched by hand stay the same.
 
 **Where settings are now**
 
@@ -81,6 +152,8 @@ Old URLs redirect. If you can’t find a setting, enter its name in the search b
 
 **API**
 
+- `library.new` notifications have two new top-level fields: `Library` (the library’s `Id` and `Name`) and `Series` (the show’s `Id`, `Name` and `ProductionYear`). `Item` also has a new `SeasonName`. Only episodes have `Series` and `SeasonName`, and online titles have none of these fields. Existing fields haven’t changed, so receivers keep working as they are.
+- `library.new` for a movie is sent after the next merge calculation, usually within 5 minutes of being added and 15 minutes at most.
 - For online songs, requests that don’t specify a quality now get the default quality. They used to get lossless where possible. Requests for a specific quality, bitrate or the original file are still limited by the top quality. `/Audio/{id}/stream` has a new `Download=true` parameter, which returns the download quality when used with `static=true`.
 - If an online title has just failed and is requested again shortly afterwards, the stream endpoint returns 422 instead of 502, and `PlaybackInfo` returns `NoCompatibleStream`.
 - The text of some `message` fields has changed. Programs should check the status code and `reason`, not the text.

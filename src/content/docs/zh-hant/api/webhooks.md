@@ -9,7 +9,7 @@ description: 訂閱事件，請求的內容和格式，重試規則，以及怎�
 
 | 事件 | 傳送時間 |
 | --- | --- |
-| `library.new` | 新影片或新的單集入庫 |
+| `library.new` | 新影片或新的單集入庫，資料讀取完以後傳送，最多等 15 分鐘。同一部電影的幾個版本只傳送一次 |
 | `library.deleted` | 影片從媒體庫移除 |
 | `playback.start`、`playback.pause`、`playback.unpause`、`playback.stop` | 開始播放、暫停、繼續、停止影片 |
 | `item.markplayed`、`item.markunplayed` | 使用者標記已看或未看 |
@@ -28,10 +28,23 @@ description: 訂閱事件，請求的內容和格式，重試規則，以及怎�
   "Title": "New media added",
   "Date": "2026-12-26T12:03:41.0000000Z",
   "Event": "library.new",
-  "Server": { "Name": "FYMS", "Id": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d", "Version": "1.11.0" },
-  "Item": { "Id": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813", "Name": "鹽湖校音日", "Type": "Movie", "ProductionYear": 2025 }
+  "Server": { "Name": "FYMS", "Id": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d", "Version": "1.12.0" },
+  "Item": {
+    "Id": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813", "Name": "退潮之前", "Type": "Episode",
+    "ParentIndexNumber": 1, "IndexNumber": 3, "SeriesName": "潮燈值夜簿", "SeasonName": "第 1 季"
+  },
+  "Library": { "Id": "2b8f5d31-7c40-4e9a-b6d2-91a3c5e7f048", "Name": "影集" },
+  "Series": { "Id": "c91e4a67-0d3b-4f58-9e12-7ab6d8f3c205", "Name": "潮燈值夜簿", "ProductionYear": 2025 }
 }
 ```
+
+從 1.12.0 開始，`library.new` 在最外層帶有以下內容。線上影片沒有這些欄位：
+
+| 欄位 | 內容 |
+| --- | --- |
+| `Library` | 所在媒體庫的編號和名稱 |
+| `Series` | 單集所屬影集的編號、名稱和年份，不知道年份時沒有 `ProductionYear`。電影沒有這一項 |
+| `Item.SeasonName` | 單集的季名 |
 
 播放事件另外帶有 `User`、`Session` 和 `PlaybackInfo`。`library.deleted` 的 `Item` 裡有伺服器上的檔案路徑，轉送到別處之前先去掉。
 

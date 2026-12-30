@@ -86,6 +86,19 @@ Images can be JPG, PNG or WebP. You can put the video’s filename in front, as 
 
 By default, automatic scraping doesn’t touch these files. If a title has an NFO file, FYMS uses it and doesn’t identify the title again. If it has images, FYMS keeps them.
 
+If a folder holds several files of one movie and a single `movie.nfo`, every file whose title and year match it uses that NFO.
+
+### NFO files that arrive after the video
+
+| Library | When the NFO is read |
+| --- | --- |
+| Monitored in real time | A few seconds after it’s written |
+| Scanned on a schedule, or on cloud storage | At the next scan |
+
+A scan fills in only titles that have no metadata yet: episodes still called `Episode 1` or similar, and movies without an overview or an ID. Metadata already fetched from online sources isn’t replaced.
+
+Episodes that were stuck at `Episode 1` before you upgraded to 1.12.0 are updated when the show gets a new episode. To update them now, select **Force rescan** on the library’s settings page. It rewrites the metadata of the whole library from the NFO files, including metadata from online sources. Only titles you matched by hand stay the same.
+
 ### Ignoring local files
 
 To use FYMS’s own results for a whole library:

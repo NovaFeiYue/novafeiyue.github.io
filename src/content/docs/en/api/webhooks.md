@@ -9,7 +9,7 @@ FYMS sends a POST request to an address you choose when a title is added, someon
 
 | Event | Sent when |
 | --- | --- |
-| `library.new` | A new title or episode is added |
+| `library.new` | A new title or episode is added. It’s sent once the metadata has been read, after 15 minutes at most, and only once for several versions of a movie |
 | `library.deleted` | A title is removed from a library |
 | `playback.start`, `playback.pause`, `playback.unpause`, `playback.stop` | A video starts, pauses, resumes or stops |
 | `item.markplayed`, `item.markunplayed` | A user marks something watched or unwatched |
@@ -28,10 +28,23 @@ The body is JSON in the same format as Emby notifications:
   "Title": "New media added",
   "Date": "2026-12-26T12:03:41.0000000Z",
   "Event": "library.new",
-  "Server": { "Name": "FYMS", "Id": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d", "Version": "1.11.0" },
-  "Item": { "Id": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813", "Name": "Salt Lake Tuning Day", "Type": "Movie", "ProductionYear": 2025 }
+  "Server": { "Name": "FYMS", "Id": "9d2f6c1a4b7e4f0a8c3d5e6f7a8b9c0d", "Version": "1.12.0" },
+  "Item": {
+    "Id": "e47b9a20-51c6-4d3f-8a7e-06b2d9f4c813", "Name": "Before the Ebb", "Type": "Episode",
+    "ParentIndexNumber": 1, "IndexNumber": 3, "SeriesName": "The Tide Lantern Night Log", "SeasonName": "Season 1"
+  },
+  "Library": { "Id": "2b8f5d31-7c40-4e9a-b6d2-91a3c5e7f048", "Name": "TV shows" },
+  "Series": { "Id": "c91e4a67-0d3b-4f58-9e12-7ab6d8f3c205", "Name": "The Tide Lantern Night Log", "ProductionYear": 2025 }
 }
 ```
+
+Since 1.12.0, `library.new` also carries these fields, except for online titles:
+
+| Field | Content |
+| --- | --- |
+| `Library` | The ID and name of the library |
+| `Series` | For episodes, the ID, title and year of the show. `ProductionYear` is missing if the year is unknown. Movies don’t have this field |
+| `Item.SeasonName` | For episodes, the season name |
 
 Playback events also carry `User`, `Session` and `PlaybackInfo`. In `library.deleted`, `Item` includes the file path on your server, so remove it before passing the event on.
 

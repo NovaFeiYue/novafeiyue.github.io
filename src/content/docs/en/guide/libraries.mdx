@@ -123,6 +123,35 @@ A Sword Sent by Rain (2025)/
 
 They appear as one title in the library, and you choose a version when you play it. Emby and Jellyfin use the same rule. TV shows don’t need special names. Files with the same episode number in a season folder become versions of that episode.
 
+If the files are named differently, or are in separate folders, FYMS still merges them into one poster when all of these are true:
+
+- They’re in the same library.
+- They have the same TMDB, IMDb, Douban or Bangumi ID.
+- The filename or folder name matches the title. A shared ID isn’t enough, because organizing tools sometimes write one ID to several different movies.
+
+Uncertain matches stay separate, for example when the sequel number differs or the years are more than one apart. A TV show spread over several folders isn’t merged.
+
+FYMS checks for versions about 30 seconds after it starts, and again when the library changes, at least 5 minutes apart. A version you’ve just added may therefore appear on its own for a few minutes. Merging only changes what is shown. It doesn’t move or delete files.
+
+If a movie still has several posters, select **Manage** on the details page and compare their IDs, or rename the files to something like `Title.Year.Quality`, then scan the library.
+
+#### Favorites and progress
+
+Favorites, watched status and progress apply to the whole movie. If any version is a favorite, the movie is a favorite. If you stopped partway, playback continues with the version you were watching.
+
+#### Deleting one version
+
+When you delete a movie in a player, the result depends on how its versions were added:
+
+| Versions | Files deleted |
+| --- | --- |
+| Added separately and merged by FYMS | Only the version being shown. The others appear again, and favorites and watched status are kept |
+| In one folder and recognized as one movie from the start, such as files named as shown above | All versions |
+
+:::caution
+The page doesn’t show which case applies. To delete only one version, delete that file on disk and scan the library. You may need to mark the movie as a favorite or as watched again.
+:::
+
 ### Split files
 
 If a movie is split into several files, end the filenames with `cd1`, `cd2` and so on. `disc` and `disk` also work:
