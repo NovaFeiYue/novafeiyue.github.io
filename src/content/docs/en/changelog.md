@@ -43,6 +43,7 @@ Released January 1, 2027
 - Album and song covers didn’t load for music sources that weren’t open to regular users.
 - An open queue, menu or dialog stayed on screen after leaving the music pages.
 - On phones, the details page of a title could be scrolled sideways.
+- Removing an online title from Continue watching, marking it as watched or adding it to favorites failed when its source site was unreachable.
 
 ### Upgrade notes
 
