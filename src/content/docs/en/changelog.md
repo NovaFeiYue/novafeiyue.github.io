@@ -16,7 +16,7 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 - **Watch history after a split.** Progress and completed plays follow each file. Favorites and manual watched marks stay with the old default file, even if that file is a special. After restoring watch history from before the upgrade, check shows that were split.
 - **Revoking administrator access, disabling an account or deleting it also deletes the API keys that account created.** The confirmation lists the keys and when they were last used. Switch gateways and other programs to keys created by another administrator first. Upgrading alone leaves all keys in place. [Check for keys created by former administrators](../guide/users/#api-keys) under **Keys & AI**.
 - **Music clients must send complete playlists and queues.** FYMS rejects invalid track IDs and incomplete writes, keeping the original list. To clear the queue through the web API, send an empty array.
-- **Cloud backup filenames now have a random suffix.** Existing backups still work. Older releases can retrieve new backups but can’t apply scheduled retention rules to them.
+- **Cloud backup filenames now have a random suffix.** Existing backups still work. Older releases can retrieve new backups but can’t apply scheduled retention rules to them. With **Recent copies to keep** set to 1, FYMS downloads each encrypted backup after upload to verify its contents.
 
 ### New features
 

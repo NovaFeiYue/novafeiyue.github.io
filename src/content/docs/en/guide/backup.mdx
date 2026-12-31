@@ -57,7 +57,9 @@ Failures of manual backups appear on the page. The retries and alerts below appl
 
 If a backup fails, FYMS tries again after 10 minutes and after 1 hour. If it still fails, or there’s been no successful backup within 24 hours of the scheduled time, the dashboard shows a warning. To be told another way, subscribe to **Backups are failing or overdue** under [Outgoing notifications](../activity/#outgoing-notifications). FYMS sends at most one notification per plan per day.
 
-Old backups are deleted only after the new one has been uploaded and verified.
+When the database reconnects, FYMS runs each overdue plan once, even if it missed several runs. It waits up to 10 extra minutes before sending overdue alerts for queued plans. A successful backup cancels the alert.
+
+When **Recent copies to keep** is 1, FYMS downloads each encrypted backup after upload and compares it byte for byte. When you keep more copies, FYMS first checks the file name and size. It downloads the file for comparison if the size differs, the storage provider doesn’t report a size or the file is missing from the listing. If verification fails, FYMS keeps all earlier backups.
 
 Each upload has a random filename suffix. If one backup qualifies for retention, FYMS keeps all backups made in the same second. Older releases can retrieve files with the suffix but won’t clean them up on schedule.
 
@@ -84,6 +86,8 @@ Check shows that were split when you upgraded. If this installation has a record
 
 - If you moved a whole show out of the library, let a scan remove it and put it back at the same path, FYMS can still find the split by that path. Check the watched status of both parts, especially if you restored only some files.
 - When the original path identifies a single show, a split in another library with the same TMDB or IMDb ID won’t affect it. If the path doesn’t identify one show, FYMS also checks those IDs. Renamed files in multi-version episodes may appear as unmatched. Check them and mark them as watched manually.
+
+Episodes removed from **Continue Watching** keep their playback position. Older backups recorded this choice on the original episode only. Files split from it stay off the list if FYMS can match them to that episode.
 
 ## Decrypt a cloud backup by hand
 

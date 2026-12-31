@@ -45,7 +45,7 @@ When the command returns, sign in, check the version number and your libraries, 
 
 ### Episodes or favorites have moved
 
-About 45 seconds after startup, the primary node starts separating [seasons in a shared folder](../../guide/libraries/#multiple-seasons-in-one-folder) by filename. The next regular scan separates files grouped under episode 0 and parts grouped as a single episode once all files are available. Neither step moves media files.
+About 45 seconds after startup, the primary node starts separating [seasons in a shared folder](../../guide/libraries/#multiple-seasons-in-one-folder) by filename. The next regular scan separates files grouped under episode 0 and parts grouped as a single episode once all files are available. Neither step moves media files. If a split happens during playback, players that send the version ID can keep streaming from the original URL.
 
 Progress and completed plays follow each file. Favorites and manual watched marks stay with the old default file, which may be a special. If you import an older backup, [check the affected shows](../../guide/backup/#restoring-watch-history-from-before-a-split).
 
