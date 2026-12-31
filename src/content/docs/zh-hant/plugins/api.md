@@ -379,7 +379,8 @@ throw Object.assign(new Error('存取權杖不對'), { code: 'auth_required' })
 - `playables` 的格式為 `[{ key, name, lines: [{ key, name, codec?, ref? }] }]`。電影的 `key` 為 `movie`，影集為 `e1` 或 `s2e3`。`ref` 的內容由外掛定義，取得播放網址時原樣傳回；沒有宣告 `live_resolve` 時，它就是播放網址。
 - 每次呼叫只處理 `site.endpoint` 這一個網址，由 FYMS 負責切換鏡像站。該網址自動允許存取，不需要在資訊清單中宣告，並且可以重新導向到其他網際網路網域名稱。
 - `store` 依網站隔離。一個網站出現問題時，只暫停該網站。
-- `list` 回傳的 `items` 為空，表示該分類沒有更多內容。請求失敗時必須拋出錯誤，不能回傳空陣列。
+- `list` 回傳的 `items` 為空，表示該分類沒有更多內容。請求失敗時必須拋出錯誤，不能回傳空陣列。頁碼要與請求一致。請求最後一頁的下一頁時，如果仍回傳最後一頁的頁碼，要同時回傳空陣列，並用 `end: true` 或 `pageCount` 標明已到最後一頁。
+- 網站回傳錯誤的頁碼、其他影片的詳細資料或空片名時，FYMS 會嘗試其他鏡像。分類、單集或播放線路清單不為空但內容全部無效時，會視為請求失敗。無效的評分、長度和日期留空，同頁其他影片仍會同步。
 
 **必須區分「網站中沒有該影片」和「網站發生故障」**，否則影片會被錯誤地標記為已下架：
 
@@ -479,7 +480,7 @@ FYMS 依需求請求曲庫的內容，不會取得整個曲庫，也不會自動
 | `resolve` | `{ ref, hint?, tier, exclude? }` | `{ variants: [{ key, tier, label, url }], available?, denied?, hint? }` |
 | `resolveMv` | `{ ref, hint?, height, exclude? }` | `{ variants: [{ key, height, url, label?, codec?, size?, headers?, expiresAt? }], available?, denied? }` |
 | `image` | `{ url }` | `{ url, headers? }` |
-| `lyrics` | `target` | `{ documents: [{ role, lang?, timing, lrc?, lines?, offsetMs? }], instrumental? }` |
+| `lyrics` | `target` | `{ documents: [{ role, lang?, timing, lrc?, lines?, offsetMs? }], instrumental? }`，查不到歌詞時回傳 `documents: []`，純音樂標記 `instrumental: true` |
 | `match` | `{ items: [{ title, artists, album?, durationMs?, isrc?, aliases? }] }` | `{ results: [{ items: entity[] }] }` |
 | `parseLink` | `{ url, cursor? }` | `{ ref }`, `{ list }`, `null` |
 | `isFavorite` | `{ items: target[] }` | `{ ids: string[] }` |

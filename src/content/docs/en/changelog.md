@@ -6,6 +6,85 @@ tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 
 For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up the database before every upgrade.
 
+## Unreleased
+
+### Upgrade notes
+
+- **[Back up the database and data directory](../start/upgrade/) before upgrading.** FYMS will separate seasons and episodes in the database. It won’t move any media files. Neither change has an undo command. To restore the old grouping and watch history, you need the database backup from before the upgrade. A JSON export from the dashboard won’t restore the grouping.
+- **Seasons in one folder.** About 45 seconds after startup, the primary node starts sorting existing files into seasons by filename. For example, `S01E01` and `S02E01` go into different seasons. Files without a clear season number stay in their current season. No scan is needed. See [Multiple seasons in one folder](../guide/libraries/#multiple-seasons-in-one-folder).
+- **Episodes on the next regular scan.** Once the scanner can read all the files, it separates unrelated files grouped under episode 0 and splits multipart episodes into their parts. If files are missing, FYMS waits for a later scan. It leaves episode numbers set by an administrator alone. See [How FYMS reads episode numbers](../guide/libraries/#how-fyms-reads-episode-numbers).
+- **Watch history after a split.** Progress and completed plays follow each file. Favorites and manual watched marks stay with the old default file, even if that file is a special. After restoring watch history from before the upgrade, check shows that were split.
+- **Revoking administrator access, disabling an account or deleting it also deletes the API keys that account created.** The confirmation lists the keys and when they were last used. Switch gateways and other programs to keys created by another administrator first. Upgrading alone leaves all keys in place. [Check for keys created by former administrators](../guide/users/#api-keys) under **Keys & AI**.
+- **Music clients must send complete playlists and queues.** FYMS rejects invalid track IDs and incomplete writes, keeping the original list. To clear the queue through the web API, send an empty array.
+- **Cloud backup filenames now have a random suffix.** Existing backups still work. Older releases can retrieve new backups but can’t apply scheduled retention rules to them.
+
+### New features
+
+- Administrators can select **Delete** on the details page of a movie, show, season or episode to review which files will be deleted and which will stay. You can select individual versions. FYMS stops if the files change before confirmation or if it can’t verify that a version you want to keep is still available. Third-party players that don’t specify a version still delete by item. See [Deleting one version](../guide/libraries/#deleting-one-version).
+- FYMS checks season and episode markers in the filename, then the matching NFO file, then other filenames in the folder. It recognizes names like `S2EP26`, `Ch045`, `01.mkv` and `NightWatch09.mkv`. Files without an episode number appear separately under their filenames. See the count under **Metadata → Probe & backfill → Backfill → No episode number**.
+- `S01E02-Part1` and `S01E02-Part2` appear separately. The next episode after Part 1 is Part 2. Different resolutions of the same part are still available as versions.
+- When an entire season has no episode numbers, the episode list and next episode follow air date, then filename. FYMS reads `premiered` or `aired` from the NFO file or a full date in the filename.
+
+### Fixes
+
+**Scanning and watch history**
+
+- A number in an episode title could override `S01E1485`. A show title containing `3x3` could be read as season 3, episode 3. FYMS now checks explicit markers and other files in the folder.
+- Changing only the resolution or container, or renaming `1.mkv` to `01.mkv`, could lose progress and favorites. Emptying one of two folders for the same season could remove episodes from both.
+- When you delete the main file, the remaining versions keep the item ID, favorites and watched status. Each retains its own playback position. Scans also remove missing versions when it’s safe to do so. If a missing file prevents a split, check the mount first. If the file is gone for good, remove that version from the details page.
+
+**Browsing, search and metadata**
+
+- Some searches reported matches but showed fewer results. Search now filters by library access before paging. Actors’ credits count distinct movies and shows, without counting every episode or version.
+- The next episodes for one library could include shows from others. Recently added items could repeat across pages, and season lists ignored page limits. Recently added items, similar titles and season lists now show your favorites and progress.
+- A scrape in progress could overwrite a new match. FYMS now uses the new title’s IDs. Clients that sync the library also receive changes to titles, episode names and overviews.
+- Multi-field sorting could apply the wrong direction to a column. Sorting by play count now adds up your plays across versions. Actor searches match underscores and percent signs literally.
+- Replacing a poster could leave the old thumbnail in place. Episodes without artwork use the season’s artwork first, then the show’s.
+
+**Web app**
+
+- If setup created the administrator account but sign-in failed, retrying could create a second account. FYMS now retries only sign-in. Retrying a partial library save submits only unfinished changes. A folder that fails to load can no longer leave its parent selected by mistake.
+- Late responses could overwrite edits after you switched libraries, titles or smart lists. Library order and visibility could also revert on screen after a successful save.
+- Going offline during navigation could leave a blank page. You can now retry a failed page of a long list in place. Returning from details restores your position on the home page or in a music list. The library list remembers filters and page numbers.
+
+**Playback**
+
+- Switching versions, retrying and opening an external player now resume from the selected file’s own position. If that version is gone, FYMS won’t play another file in its place.
+- Closing a video immediately, leaving after a seek or receiving a late stop report from the previous version could rewind progress. When a player reports zero at the end, FYMS uses the last valid position to decide whether you finished.
+- Changing titles or versions and switching from a gateway to the server could count one stream twice. Separate devices could also share a slot. FYMS now counts devices separately and frees a local video’s slot once playback stops and outstanding transfers finish.
+- Fixed failures when players request the end of a file or open certain STRM files and HLS playlists. Language preferences now apply to embedded subtitles and audio tracks loaded in batches.
+
+**Music**
+
+- Missing or repeated pages during playlist imports and syncs could duplicate or remove tracks. FYMS now keeps tracks it couldn’t read and uses track IDs to tell recordings with the same name apart. Incomplete charts no longer replace the last full chart.
+- Search results could repeat tracks across pages. Failed refreshes could erase lyrics. Seeking or resuming a download could play from the wrong position or cache only part of a song.
+- Fixed partial playlist deletions, progress saved to the wrong track and repeated scans of linked folders that point back to one another.
+
+**Plugins and online media**
+
+- If a mirror returns the wrong plugin or a damaged package, FYMS tries another mirror. If every index entry is invalid, the previous list stays available. Replacing a music plugin package with the same version now refreshes its cached results.
+- Wrong or repeated pages could keep syncs running indefinitely. Invalid ratings or dates could prevent a whole page from syncing. If show details are temporarily unavailable, third-party players can still browse saved seasons, episodes and progress. Playback still needs a working stream.
+
+**Backups, tasks and notifications**
+
+- When restoring new backups, FYMS skips playlists with missing tracks and keeps the existing copies. Restoring watch history no longer brings back titles removed from **Continue watching**. Settings backups now include the server language.
+- A failed cloud backup could overwrite a successful one made in the same second. Each upload now has its own name. FYMS keeps older backups if it can’t verify the upload. Alerts track each schedule separately and stop after recovery.
+- Re-enabling a task chain could replay old completions. Chains now respond only to tasks that finish after activation. FYMS checks for cycles when you save. FYMS retries saving task results after a brief database outage.
+- Pending retries stop if you delete or disable a notification subscription, change its URL or unsubscribe from an event. Edge nodes keep their copies when an image folder is missing on the primary node.
+
+**Access and logs**
+
+- Knowing an item ID no longer lets a user play or download a title hidden by import rules. Live dashboard updates stop when the login expires.
+- Viewer responses no longer include original actor image URLs. Read-only API keys no longer expose request URLs in scraping errors. Logs omit full URLs for playback redirects and failed image downloads.
+
+### Performance
+
+- The home page loads recent additions in batches and displays posters as you scroll. Switching between video and music lists repeatedly uses less memory.
+- Large libraries can keep importing files while FYMS rebuilds the search index. Rescans skip unchanged episodes. Subtitle updates and cleanup of missing versions also take less time.
+- In a test library with 900,000 episodes and watch history for 400 shows, finding the next episodes took under 0.1 seconds, down from about 90 seconds.
+- Previews and restores of large backups are faster because FYMS can reuse data it has already read.
+- Faster paging by rating, exports by name from a single library, counts of files awaiting probing and watched episode counts for online shows.
+
 ## 1.12.0
 
 Released January 1, 2027

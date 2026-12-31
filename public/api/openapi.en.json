@@ -108,7 +108,7 @@
    "SortBy": {
     "name": "SortBy",
     "in": "query",
-    "description": "Sort fields, compared in order when separated by commas: `SortName`, `DateCreated`, `PremiereDate`, `ProductionYear`, `CommunityRating`, `Runtime`, `DatePlayed`, `IndexNumber`, `Random`.",
+    "description": "Sort fields, compared in order when separated by commas: `SortName`, `DateCreated`, `DateLastContentAdded`, `PremiereDate`, `ProductionYear`, `CommunityRating`, `Runtime`, `DatePlayed`, `PlayCount`, `IndexNumber`, `Random`. For local videos, `PlayCount` sums the current user’s plays across versions.",
     "schema": {
      "type": "string"
     },
@@ -117,7 +117,7 @@
    "SortOrder": {
     "name": "SortOrder",
     "in": "query",
-    "description": "`Ascending` (the default) or `Descending`. With several `SortBy` fields, separate one value for each with commas.",
+    "description": "Use `Ascending` (default) or `Descending`. Separate directions with commas in the same order as the `SortBy` fields. Remaining fields use the first direction.",
     "schema": {
      "type": "string"
     }
@@ -125,7 +125,7 @@
    "Fields": {
     "name": "Fields",
     "in": "query",
-    "description": "`MediaSources` or `MediaStreams` adds versions and streams to each item, which makes the request slower. Other fields are always returned whether you list them or not. Genres, tags and people are only in the item details.",
+    "description": "Request `Genres,People` for genres and cast and crew in video lists. Seasons and episodes inherit missing values from the show. On lists that support versions, `MediaSources` or `MediaStreams` adds versions and tracks, which takes longer.",
     "schema": {
      "type": "string"
     },
@@ -941,7 +941,7 @@
      },
      "Genres": {
       "type": "array",
-      "description": "Genre names. Only in the details.",
+      "description": "Genre names. Included in details. Request `Fields=Genres` in lists.",
       "items": {
        "type": "string"
       }
@@ -1020,7 +1020,7 @@
      },
      "People": {
       "type": "array",
-      "description": "Cast and crew. Only in the details.",
+      "description": "Cast and crew. Included in details. Request `Fields=People` in lists.",
       "items": {
        "type": "object",
        "properties": {
@@ -1061,7 +1061,7 @@
      },
      "MediaSources": {
       "type": "array",
-      "description": "The versions. Always in the details; lists need `Fields`.",
+      "description": "Versions. Included in details and episode lists. Request `Fields=MediaSources` in other lists that support versions.",
       "items": {
        "$ref": "#/components/schemas/MediaSource"
       }
@@ -7811,7 +7811,7 @@
  },
  "info": {
   "title": "FYMS API",
-  "version": "1.12.0",
+  "version": "next",
   "description": "The API for third-party players and automation. Libraries, playback and users follow the Emby protocol; music is also available through OpenSubsonic and FYMS’s own endpoints.\n\nEvery path also works with an `/emby` prefix, for example `/emby/System/Info/Public`, except the OpenSubsonic, Navidrome-compatible and dandanplay-compatible ones. Anything not listed here can change at any time, so don’t rely on it."
  },
  "openapi": "3.1.0",
@@ -8368,7 +8368,7 @@
     ]
    },
    "post": {
-    "description": "Send only what you want to change. Regular users can only rename themselves; only administrators can send `Policy`.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
+    "description": "Send only what you want to change. Regular users can only rename themselves; only administrators can send `Policy`. Revoking administrator access or disabling the account deletes all API keys it created.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
     "operationId": "updateUser",
     "parameters": [
      {
@@ -8538,7 +8538,7 @@
     ]
    },
    "delete": {
-    "description": "Also deletes the user’s watch state and favorites, and can’t be undone. To block someone for a while, set `IsDisabled` to `true` instead. Succeeds even if the user doesn’t exist.\n\n- **Access**: an administrator’s user token or an administrator API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
+    "description": "Permanently deletes the user’s watch history, favorites and API keys they created. To disable the account temporarily, set `IsDisabled=true`. This also deletes the keys. Deleting a nonexistent user succeeds.\n\n- **Access**: an administrator’s user token or an administrator API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
     "operationId": "deleteUser",
     "parameters": [
      {
@@ -9273,7 +9273,7 @@
   },
   "/Users/{userId}/Items/{itemId}": {
    "get": {
-    "description": "Adds people, genres, tags, chapters and versions to what lists return. If the ID was merged into another title, you get that title.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
+    "description": "Returns cast, genres, tags, chapters and versions. If the ID was merged into another title, you get that title.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
     "operationId": "getItem",
     "parameters": [
      {
@@ -9378,7 +9378,7 @@
   },
   "/Users/{userId}/Items/Latest": {
    "get": {
-    "description": "Returns the newest items in one library as a plain array, without a total. **`ParentId` is required**; without it the array is empty. TV libraries return shows, not episodes.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
+    "description": "Filters by watched status before paging and returns an array without a total. Omitting `ParentId` gives an empty array. TV libraries return shows.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
     "operationId": "listLatest",
     "parameters": [
      {
@@ -9404,6 +9404,9 @@
      },
      {
       "$ref": "#/components/parameters/Fields"
+     },
+     {
+      "$ref": "#/components/parameters/StartIndex"
      }
     ],
     "responses": {
@@ -9986,6 +9989,9 @@
        "type": "integer",
        "default": 12
       }
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -10065,7 +10071,7 @@
   },
   "/Shows/NextUp": {
    "get": {
-    "description": "For each show the user has started, returns the next episode.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
+    "description": "Returns the next episode for each show the user has started. Scope the request to a library or show with `ParentId`, or several local libraries with `ParentIds`. Unnumbered seasons follow air date, then filename.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
     "operationId": "listNextUp",
     "parameters": [
      {
@@ -10094,6 +10100,12 @@
      },
      {
       "$ref": "#/components/parameters/EnableTotalRecordCount"
+     },
+     {
+      "$ref": "#/components/parameters/ParentIds"
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -10159,7 +10171,7 @@
   },
   "/Shows/{seriesId}/Seasons": {
    "get": {
-    "description": "Returns every season in order. `UserData.UnplayedItemCount` is the number of unwatched episodes.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
+    "description": "Returns seasons in order. `TotalRecordCount` counts seasons before paging. `UserData.UnplayedItemCount` counts unwatched episodes in that season.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
     "operationId": "listSeasons",
     "parameters": [
      {
@@ -10171,6 +10183,15 @@
        "type": "string"
       },
       "example": "b61d0f7c-2e95-4a38-8c14-f03a7d5e9b20"
+     },
+     {
+      "$ref": "#/components/parameters/StartIndex"
+     },
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -10236,7 +10257,7 @@
   },
   "/Shows/{seriesId}/Episodes": {
    "get": {
-    "description": "Returns episodes in order, each with its versions and streams. For long shows, page with `StartIndex` and `Limit`.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
+    "description": "Returns episodes in season, episode and part order, each with its versions and streams. Unnumbered seasons follow air date, then filename.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
     "operationId": "listEpisodes",
     "parameters": [
      {
@@ -10270,6 +10291,9 @@
      },
      {
       "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -11000,6 +11024,9 @@
     "description": "Without `Limit` you get everyone, so page through it on large servers.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
     "operationId": "listPersons",
     "parameters": [
+     {
+      "$ref": "#/components/parameters/IsFavorite"
+     },
      {
       "$ref": "#/components/parameters/SearchTerm"
      },
@@ -38986,7 +39013,7 @@
     ]
    },
    "delete": {
-    "description": "Notifications already being retried may still arrive.\n\n- **Access**: an administrator’s user token or an administrator API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: FYMS only.",
+    "description": "Requests already in flight may still arrive. Retries stop if you delete or disable the subscription, change its URL or unsubscribe from the event.\n\n- **Access**: an administrator’s user token or an administrator API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: FYMS only.",
     "operationId": "deleteWebhook",
     "parameters": [
      {
@@ -39833,7 +39860,7 @@
   },
   "/Users/{userId}/Policy": {
    "post": {
-    "description": "Send only what you want to change, unlike Emby, which expects the whole policy. Disabling a user signs them out on every device.\n\n- **Access**: an administrator’s user token or an administrator API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
+    "description": "Send only what you want to change, unlike Emby, which expects the whole policy. Disabling a user signs them out on every device. Revoking administrator access or disabling the account deletes all API keys it created.\n\n- **Access**: an administrator’s user token or an administrator API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: Emby-compatible.",
     "operationId": "updateUserPolicy",
     "parameters": [
      {

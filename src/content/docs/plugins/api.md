@@ -379,7 +379,8 @@ throw Object.assign(new Error('访问令牌不对'), { code: 'auth_required' })
 - `playables` 的格式为 `[{ key, name, lines: [{ key, name, codec?, ref? }] }]`。电影的 `key` 为 `movie`，剧集为 `e1` 或 `s2e3`。`ref` 的内容由插件定义，获取播放地址时原样传回；没有声明 `live_resolve` 时，它就是播放地址。
 - 每次调用只处理 `site.endpoint` 这一个地址，由 FYMS 负责切换镜像。该地址自动允许访问，不需要在清单中声明，并且可以重定向到其他公网域名。
 - `store` 按站点隔离。一个站点出现问题时，只暂停该站点。
-- `list` 返回的 `items` 为空，表示该分类没有更多内容。请求失败时必须抛出错误，不能返回空数组。
+- `list` 返回的 `items` 为空，表示该分类没有更多内容。请求失败时必须抛出错误，不能返回空数组。页码要与请求一致。请求末页的下一页时，如果仍返回末页页码，要同时返回空数组，并用 `end: true` 或 `pageCount` 标明已到末页。
+- 站点返回错误的页码、其他影片的详情或空片名时，FYMS 会尝试其他镜像。分类、分集或播放线路列表不为空但内容全部无效时，按请求失败处理。无效的评分、时长和日期留空，同页其他影片仍会同步。
 
 **必须区分「站点中没有该影片」和「站点出现故障」**，否则影片会被错误地标记为已下架：
 
@@ -479,7 +480,7 @@ FYMS 按需请求曲库的内容，不会获取整个曲库，也不会自动翻
 | `resolve` | `{ ref, hint?, tier, exclude? }` | `{ variants: [{ key, tier, label, url }], available?, denied?, hint? }` |
 | `resolveMv` | `{ ref, hint?, height, exclude? }` | `{ variants: [{ key, height, url, label?, codec?, size?, headers?, expiresAt? }], available?, denied? }` |
 | `image` | `{ url }` | `{ url, headers? }` |
-| `lyrics` | `target` | `{ documents: [{ role, lang?, timing, lrc?, lines?, offsetMs? }], instrumental? }` |
+| `lyrics` | `target` | `{ documents: [{ role, lang?, timing, lrc?, lines?, offsetMs? }], instrumental? }`，查不到歌词时返回 `documents: []`，纯音乐标记 `instrumental: true` |
 | `match` | `{ items: [{ title, artists, album?, durationMs?, isrc?, aliases? }] }` | `{ results: [{ items: entity[] }] }` |
 | `parseLink` | `{ url, cursor? }` | `{ ref }`, `{ list }`, `null` |
 | `isFavorite` | `{ items: target[] }` | `{ ids: string[] }` |

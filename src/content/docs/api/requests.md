@@ -7,15 +7,15 @@ description: 列表的分页和排序参数、时间单位、错误的格式，�
 
 ## 分页和过滤
 
-Emby 兼容的列表使用以下参数，返回 `Items` 和 `TotalRecordCount`：
+多数 Emby 兼容列表使用以下参数，返回 `Items` 和 `TotalRecordCount`。最近添加直接返回数组，没有总数。
 
 | 参数 | 说明 |
 | --- | --- |
 | `StartIndex` | 从第几条开始，第一条是 0 |
 | `Limit` | 最多返回多少条 |
-| `SortBy`、`SortOrder` | 排序字段和方向，方向是 `Ascending` 或 `Descending` |
+| `SortBy`、`SortOrder` | 字段和方向分别用逗号分隔。方向为 `Ascending` 或 `Descending`，没写方向的字段沿用第一个方向 |
 | `IncludeItemTypes` | 只要哪些类型，用逗号分隔，例如 `Movie,Series` |
-| `Fields` | 写 `MediaSources` 时，每条带上版本和轨道，请求会慢一些。其余字段总是返回 |
+| `Fields` | 影视列表用 `Genres,People` 取得类型和演职员。季和分集缺少的字段沿用剧集资料。支持版本的列表可用 `MediaSources` 取得版本和轨道 |
 
 下一页的 `StartIndex` 按实际收到的条数累加，收到空列表时结束。搜索结果的 `TotalRecordCount` 可能是估计值，不要用它计算页数。
 

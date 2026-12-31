@@ -7,15 +7,15 @@ These rules apply across the API.
 
 ## Paging and filtering
 
-Emby-compatible lists take these parameters and return `Items` and `TotalRecordCount`:
+Most Emby-compatible lists take the following parameters and return `Items` and `TotalRecordCount`. Recently added items come back as an array without a total.
 
 | Parameter | Description |
 | --- | --- |
 | `StartIndex` | Where to start. The first item is 0 |
 | `Limit` | The most items to return |
-| `SortBy`, `SortOrder` | The sort field, and `Ascending` or `Descending` |
+| `SortBy`, `SortOrder` | Comma-separated fields and directions (`Ascending` or `Descending`). If you give fewer directions than fields, remaining fields use the first direction |
 | `IncludeItemTypes` | Only these types, separated by commas, such as `Movie,Series` |
-| `Fields` | Set to `MediaSources` to include versions and tracks, which takes a little longer. Other fields are always returned |
+| `Fields` | Request `Genres,People` for genres and cast and crew. Seasons and episodes inherit missing values from the show. Use `MediaSources` for versions and tracks on lists that support them |
 
 For the next page, add the number of items you actually received to `StartIndex`, and stop at an empty list. In search results `TotalRecordCount` can be an estimate, so don’t calculate page counts from it.
 

@@ -108,7 +108,7 @@
    "SortBy": {
     "name": "SortBy",
     "in": "query",
-    "description": "排序字段，用逗号写几个时依次比较：`SortName`、`DateCreated`、`PremiereDate`、`ProductionYear`、`CommunityRating`、`Runtime`、`DatePlayed`、`IndexNumber`、`Random`。",
+    "description": "排序字段，用逗号写几个时依次比较：`SortName`、`DateCreated`、`DateLastContentAdded`、`PremiereDate`、`ProductionYear`、`CommunityRating`、`Runtime`、`DatePlayed`、`PlayCount`、`IndexNumber`、`Random`。本地影视的 `PlayCount` 按当前用户在各版本上的播放次数合计。",
     "schema": {
      "type": "string"
     },
@@ -117,7 +117,7 @@
    "SortOrder": {
     "name": "SortOrder",
     "in": "query",
-    "description": "`Ascending` 或 `Descending`，默认升序。`SortBy` 有几个字段时，可以用逗号分别指定。",
+    "description": "`Ascending` 或 `Descending`，默认升序。多个方向用逗号分隔，按顺序对应 `SortBy` 的字段。没写方向的字段沿用第一个方向。",
     "schema": {
      "type": "string"
     }
@@ -125,7 +125,7 @@
    "Fields": {
     "name": "Fields",
     "in": "query",
-    "description": "写 `MediaSources` 或 `MediaStreams` 时，每条另外带上版本和轨道，请求会慢一些。其余字段总是返回，写不写都一样。类型、标签和演员只有详情里才有。",
+    "description": "在影视列表里写 `Genres,People` 可取类型和演职员。季和分集缺少的字段沿用剧集资料。支持选择版本的列表可写 `MediaSources` 或 `MediaStreams` 取得版本和轨道，请求会慢一些。",
     "schema": {
      "type": "string"
     },
@@ -941,7 +941,7 @@
      },
      "Genres": {
       "type": "array",
-      "description": "类型名称，只有详情里才有。",
+      "description": "类型名称。详情里有，列表用 `Fields=Genres` 取得。",
       "items": {
        "type": "string"
       }
@@ -1020,7 +1020,7 @@
      },
      "People": {
       "type": "array",
-      "description": "演职人员，只有详情里才有。",
+      "description": "演职人员。详情里有，列表用 `Fields=People` 取得。",
       "items": {
        "type": "object",
        "properties": {
@@ -1061,7 +1061,7 @@
      },
      "MediaSources": {
       "type": "array",
-      "description": "各个版本。详情里总有，列表要在 `Fields` 里写明。",
+      "description": "各个版本。详情和分集列表里有，其他支持版本的列表可用 `Fields=MediaSources` 取得。",
       "items": {
        "$ref": "#/components/schemas/MediaSource"
       }
@@ -7811,7 +7811,7 @@
  },
  "info": {
   "title": "FYMS API",
-  "version": "1.12.0",
+  "version": "next",
   "description": "第三方播放器和自动化程序可以使用的接口。媒体库、播放和用户部分兼容 Emby 的协议，音乐部分另外提供 OpenSubsonic 和 FYMS 自有的接口。\n\n地址前面可以加 `/emby`，例如 `/emby/System/Info/Public`，结果相同。OpenSubsonic、Navidrome 兼容和弹弹play 兼容的接口不能加。没有写进这份文档的接口随时可能改变，不要依赖。"
  },
  "openapi": "3.1.0",
@@ -8368,7 +8368,7 @@
     ]
    },
    "post": {
-    "description": "只写要改的项，没有写的不变。普通用户只能改自己的名称，`Policy` 只有管理员能写。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
+    "description": "只写要改的项，没有写的不变。普通用户只能改自己的名称，`Policy` 只有管理员能写。收回管理员权限或停用账号时，会删除该账号创建的全部 API 密钥。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
     "operationId": "updateUser",
     "parameters": [
      {
@@ -8538,7 +8538,7 @@
     ]
    },
    "delete": {
-    "description": "同时删除他的播放记录和收藏，不能恢复。只是暂时不让用时，把 `IsDisabled` 设为 `true`。用户不存在时也返回成功。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
+    "description": "同时删除该用户的播放记录、收藏和创建的 API 密钥，不能恢复。临时停用账号可以设 `IsDisabled=true`，仍会删除密钥。用户不存在时也返回成功。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
     "operationId": "deleteUser",
     "parameters": [
      {
@@ -9273,7 +9273,7 @@
   },
   "/Users/{userId}/Items/{itemId}": {
    "get": {
-    "description": "比列表多出演员、类型、标签、章节和各个版本。查询合并前的编号时，返回合并后的那一部。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "返回演员、类型、标签、章节和各个版本。查询合并前的编号时，返回合并后的那一部。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "getItem",
     "parameters": [
      {
@@ -9378,7 +9378,7 @@
   },
   "/Users/{userId}/Items/Latest": {
    "get": {
-    "description": "返回一个媒体库里最近加入的内容，直接是数组，没有总数。**必须写 `ParentId`**，不写时返回空数组。剧集库返回剧集，不是单集。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "按观看状态筛选后分页，返回数组，没有总数。不写 `ParentId` 时返回空数组。剧集库按整部剧返回。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "listLatest",
     "parameters": [
      {
@@ -9404,6 +9404,9 @@
      },
      {
       "$ref": "#/components/parameters/Fields"
+     },
+     {
+      "$ref": "#/components/parameters/StartIndex"
      }
     ],
     "responses": {
@@ -9986,6 +9989,9 @@
        "type": "integer",
        "default": 12
       }
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -10065,7 +10071,7 @@
   },
   "/Shows/NextUp": {
    "get": {
-    "description": "每部看过一部分的剧集，返回下一集。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "每部开始看的剧返回下一集。`ParentId` 可指定媒体库或剧，`ParentIds` 可指定多个本地媒体库。整季没有集号时，按播出日期、再按文件名选下一集。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "listNextUp",
     "parameters": [
      {
@@ -10094,6 +10100,12 @@
      },
      {
       "$ref": "#/components/parameters/EnableTotalRecordCount"
+     },
+     {
+      "$ref": "#/components/parameters/ParentIds"
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -10159,7 +10171,7 @@
   },
   "/Shows/{seriesId}/Seasons": {
    "get": {
-    "description": "按季号排列，一次返回全部。`UserData.UnplayedItemCount` 是还没看的集数。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "按季号排列，支持分页。`TotalRecordCount` 是分页前的季数，`UserData.UnplayedItemCount` 是该季还没看的集数。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "listSeasons",
     "parameters": [
      {
@@ -10171,6 +10183,15 @@
        "type": "string"
       },
       "example": "b61d0f7c-2e95-4a38-8c14-f03a7d5e9b20"
+     },
+     {
+      "$ref": "#/components/parameters/StartIndex"
+     },
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -10236,7 +10257,7 @@
   },
   "/Shows/{seriesId}/Episodes": {
    "get": {
-    "description": "按季号和集号排列，每集都带着版本和轨道。集数多时用 `StartIndex` 和 `Limit` 分页。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "按季号和集号排列，同一集的各段按顺序返回。整季没有集号时按播出日期、再按文件名排。每集带版本和轨道。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "listEpisodes",
     "parameters": [
      {
@@ -10270,6 +10291,9 @@
      },
      {
       "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -11000,6 +11024,9 @@
     "description": "不写 `Limit` 时返回全部，人数多时请分页。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "listPersons",
     "parameters": [
+     {
+      "$ref": "#/components/parameters/IsFavorite"
+     },
      {
       "$ref": "#/components/parameters/SearchTerm"
      },
@@ -38986,7 +39013,7 @@
     ]
    },
    "delete": {
-    "description": "正在重试的通知可能还会送到。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。",
+    "description": "已发出的请求可能还会送到。重试前会检查订阅，删除、停用、更换地址或取消该事件后不再重发。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。",
     "operationId": "deleteWebhook",
     "parameters": [
      {
@@ -39833,7 +39860,7 @@
   },
   "/Users/{userId}/Policy": {
    "post": {
-    "description": "只写要改的项，没有写的不变，和 Emby 要写完整一份不同。停用后，这个用户在所有设备上的登录都会失效。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
+    "description": "只写要改的项，没有写的不变，和 Emby 要写完整一份不同。停用后，这个用户在所有设备上的登录都会失效。收回管理员权限或停用账号时，会删除该账号创建的全部 API 密钥。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：兼容 Emby。",
     "operationId": "updateUserPolicy",
     "parameters": [
      {

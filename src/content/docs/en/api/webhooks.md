@@ -52,6 +52,8 @@ Playback events also carry `User`, `Session` and `PlaybackInfo`. In `library.del
 
 Any 2xx status means you received it. After any other status, a timeout or a connection failure, FYMS tries again 2, 4 and 8 seconds later, then gives up. The same event can arrive twice, so record it before acting on it. Notifications that haven’t gone out are lost if FYMS restarts.
 
+FYMS checks the subscription before each retry. Retries stop if you delete or disable it, change its URL or unsubscribe from the event. Requests already in flight may still arrive.
+
 ## Check where it came from
 
 While editing a subscription, click Generate, copy the signing secret to your receiver, then save. Every delivery then carries three headers:

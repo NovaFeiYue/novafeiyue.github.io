@@ -33,6 +33,8 @@ Video elements and WebSockets can’t send headers. For those, put the token in 
 
 Go to **Access & security → Keys & AI → API keys**, select **New API key** and choose a type. The key is shown only once, and you can’t change its type later.
 
+Keys stop working when their creator loses administrator access or the account is disabled or deleted. [Replace keys in use](../../guide/users/#api-keys) before making the change.
+
 Use a read-only key for programs that only read data. It can still see usernames, playback history and file paths, so delete it right away if it leaks.
 
 Changing your own password and opening the live connection only accept a user token. API keys can’t fetch video or audio unless **Let API keys stream media** is on under **Settings → Accounts & access limits**.

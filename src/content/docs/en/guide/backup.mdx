@@ -53,9 +53,13 @@ While the host is running, you can see the key by selecting **View again** on th
 
 ### Retries and old backups
 
+Failures of manual backups appear on the page. The retries and alerts below apply to scheduled backups.
+
 If a backup fails, FYMS tries again after 10 minutes and after 1 hour. If it still fails, or there’s been no successful backup within 24 hours of the scheduled time, the dashboard shows a warning. To be told another way, subscribe to **Backups are failing or overdue** under [Outgoing notifications](../activity/#outgoing-notifications).
 
 Old backups are deleted only after the new one has been uploaded and verified.
+
+Each upload has a random filename suffix. If one backup qualifies for retention, FYMS keeps all backups made in the same second. Older releases can retrieve files with the suffix but won’t clean them up on schedule.
 
 ## Restore on a new host
 
@@ -71,6 +75,15 @@ Old backups are deleted only after the new one has been uploaded and verified.
 Watch history is matched to titles in your libraries, so do this step only after the scan. If some titles aren’t matched, run it again when scraping is finished.
 
 Restoring replaces the settings you selected with those in the backup. It doesn’t delete anything extra on the new host. If a user already exists there, their password and permissions stay as they are. API keys aren’t included in backups, so create them again.
+
+Settings include the server language. Review the preview before restoring music. If tracks are missing from a playlist in a new backup, FYMS skips that playlist and keeps the existing copy. Older backups have no per-playlist track counts, so FYMS can’t detect missing tracks in individual playlists.
+
+### Restoring watch history from before a split
+
+Check shows that were split when you upgraded. If this installation has a record of the split, FYMS matches progress and watched status for multi-version episodes by the path of the file played. It matches favorites by the original item’s file path. Missing paths appear as unmatched. A fresh installation has no record of the split and may assign watch history to the old main file.
+
+- If you moved a whole show out of the library, let a scan remove it and put it back at the same path, FYMS can still find the split by that path. Check the watched status of both parts, especially if you restored only some files.
+- When the original path identifies a single show, a split in another library with the same TMDB or IMDb ID won’t affect it. If the path doesn’t identify one show, FYMS also checks those IDs. Renamed files in multi-version episodes may appear as unmatched. Check them and mark them as watched manually.
 
 ## Decrypt a cloud backup by hand
 

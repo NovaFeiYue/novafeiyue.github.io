@@ -108,7 +108,7 @@
    "SortBy": {
     "name": "SortBy",
     "in": "query",
-    "description": "排序欄位，用逗號寫幾個時依次比較：`SortName`、`DateCreated`、`PremiereDate`、`ProductionYear`、`CommunityRating`、`Runtime`、`DatePlayed`、`IndexNumber`、`Random`。",
+    "description": "排序欄位，用逗號寫幾個時依次比較：`SortName`、`DateCreated`、`DateLastContentAdded`、`PremiereDate`、`ProductionYear`、`CommunityRating`、`Runtime`、`DatePlayed`、`PlayCount`、`IndexNumber`、`Random`。本機影視的 `PlayCount` 會加總目前使用者在各版本的播放次數。",
     "schema": {
      "type": "string"
     },
@@ -117,7 +117,7 @@
    "SortOrder": {
     "name": "SortOrder",
     "in": "query",
-    "description": "`Ascending` 或 `Descending`，預設遞增。`SortBy` 有幾個欄位時，可以用逗號分別指定。",
+    "description": "`Ascending` 或 `Descending`，預設遞增。多個方向以逗號分隔，依序對應 `SortBy` 的欄位。未指定方向的欄位沿用第一個方向。",
     "schema": {
      "type": "string"
     }
@@ -125,7 +125,7 @@
    "Fields": {
     "name": "Fields",
     "in": "query",
-    "description": "寫 `MediaSources` 或 `MediaStreams` 時，每筆另外帶上版本和軌道，請求會慢一些。其餘欄位總是回傳，寫不寫都一樣。類型、標籤和演員只有詳細資料裡才有。",
+    "description": "在影視清單中寫 `Genres,People` 可取得類型和演職人員。季和單集缺少的欄位沿用影集資料。支援選擇版本的清單可寫 `MediaSources` 或 `MediaStreams` 取得版本和軌道，請求會慢一些。",
     "schema": {
      "type": "string"
     },
@@ -941,7 +941,7 @@
      },
      "Genres": {
       "type": "array",
-      "description": "類型名稱，只有詳細資料裡才有。",
+      "description": "類型名稱。詳細資料裡有，清單用 `Fields=Genres` 取得。",
       "items": {
        "type": "string"
       }
@@ -1020,7 +1020,7 @@
      },
      "People": {
       "type": "array",
-      "description": "演職人員，只有詳細資料裡才有。",
+      "description": "演職人員。詳細資料裡有，清單用 `Fields=People` 取得。",
       "items": {
        "type": "object",
        "properties": {
@@ -1061,7 +1061,7 @@
      },
      "MediaSources": {
       "type": "array",
-      "description": "各個版本。詳細資料裡總有，清單要在 `Fields` 裡寫明。",
+      "description": "各個版本。詳細資料和單集清單裡有，其他支援版本的清單可用 `Fields=MediaSources` 取得。",
       "items": {
        "$ref": "#/components/schemas/MediaSource"
       }
@@ -7811,7 +7811,7 @@
  },
  "info": {
   "title": "FYMS API",
-  "version": "1.12.0",
+  "version": "next",
   "description": "第三方播放器和自動化程式可以使用的 API。媒體庫、播放和使用者部分相容 Emby 的協定，音樂部分另外提供 OpenSubsonic 和 FYMS 自有的 API。\n\n路徑前面可以加 `/emby`，例如 `/emby/System/Info/Public`，結果相同。OpenSubsonic、Navidrome 相容和彈彈play 相容的 API 不能加。沒有寫進這份文件的 API 隨時可能改變，不要依賴。"
  },
  "openapi": "3.1.0",
@@ -8368,7 +8368,7 @@
     ]
    },
    "post": {
-    "description": "只寫要改的項，沒有寫的不變。一般使用者只能改自己的名稱，`Policy` 只有管理員能寫。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：相容 Emby。",
+    "description": "只寫要改的項，沒有寫的不變。一般使用者只能改自己的名稱，`Policy` 只有管理員能寫。撤銷管理員權限或停用帳號時，會刪除該帳號建立的所有 API 金鑰。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：相容 Emby。",
     "operationId": "updateUser",
     "parameters": [
      {
@@ -8538,7 +8538,7 @@
     ]
    },
    "delete": {
-    "description": "同時刪除他的播放紀錄和收藏，不能復原。只是暫時不讓用時，把 `IsDisabled` 設為 `true`。使用者不存在時也回傳成功。\n\n- **身分**：管理員的使用者權杖或管理員 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：相容 Emby。",
+    "description": "同時刪除該使用者的播放紀錄、收藏和建立的 API 金鑰，無法復原。暫時停用帳號可設定 `IsDisabled=true`，仍會刪除金鑰。使用者不存在時也回傳成功。\n\n- **身分**：管理員的使用者權杖或管理員 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：相容 Emby。",
     "operationId": "deleteUser",
     "parameters": [
      {
@@ -9273,7 +9273,7 @@
   },
   "/Users/{userId}/Items/{itemId}": {
    "get": {
-    "description": "比清單多出演員、類型、標籤、章節和各個版本。查詢合併前的編號時，回傳合併後的那一部。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
+    "description": "回傳演員、類型、標籤、章節和各個版本。查詢合併前的編號時，回傳合併後的那一部。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
     "operationId": "getItem",
     "parameters": [
      {
@@ -9378,7 +9378,7 @@
   },
   "/Users/{userId}/Items/Latest": {
    "get": {
-    "description": "回傳一個媒體庫裡最近加入的內容，直接是陣列，沒有總數。**必須寫 `ParentId`**，不寫時回傳空陣列。影集媒體庫回傳影集，不是單集。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
+    "description": "依觀看狀態篩選後分頁，回傳陣列，沒有總數。未指定 `ParentId` 時回傳空陣列。影集庫以整部影集為單位回傳。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
     "operationId": "listLatest",
     "parameters": [
      {
@@ -9404,6 +9404,9 @@
      },
      {
       "$ref": "#/components/parameters/Fields"
+     },
+     {
+      "$ref": "#/components/parameters/StartIndex"
      }
     ],
     "responses": {
@@ -9986,6 +9989,9 @@
        "type": "integer",
        "default": 12
       }
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -10065,7 +10071,7 @@
   },
   "/Shows/NextUp": {
    "get": {
-    "description": "每部看過一部分的影集，回傳下一集。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
+    "description": "每部開始看的影集回傳下一集。`ParentId` 可指定媒體庫或影集，`ParentIds` 可指定多個本機媒體庫。整季沒有集號時，依播出日期、再依檔名選擇下一集。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
     "operationId": "listNextUp",
     "parameters": [
      {
@@ -10094,6 +10100,12 @@
      },
      {
       "$ref": "#/components/parameters/EnableTotalRecordCount"
+     },
+     {
+      "$ref": "#/components/parameters/ParentIds"
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -10159,7 +10171,7 @@
   },
   "/Shows/{seriesId}/Seasons": {
    "get": {
-    "description": "按季號排列，一次回傳全部。`UserData.UnplayedItemCount` 是還沒看的集數。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
+    "description": "依季號排列，支援分頁。`TotalRecordCount` 是分頁前的季數，`UserData.UnplayedItemCount` 是該季還沒看的集數。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
     "operationId": "listSeasons",
     "parameters": [
      {
@@ -10171,6 +10183,15 @@
        "type": "string"
       },
       "example": "b61d0f7c-2e95-4a38-8c14-f03a7d5e9b20"
+     },
+     {
+      "$ref": "#/components/parameters/StartIndex"
+     },
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -10236,7 +10257,7 @@
   },
   "/Shows/{seriesId}/Episodes": {
    "get": {
-    "description": "按季號和集號排列，每集都帶著版本和軌道。集數多時用 `StartIndex` 和 `Limit` 分頁。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
+    "description": "依季號和集號排列，同一集的各段依序回傳。整季沒有集號時依播出日期、再依檔名排序。每集包含版本和軌道。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
     "operationId": "listEpisodes",
     "parameters": [
      {
@@ -10270,6 +10291,9 @@
      },
      {
       "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Fields"
      }
     ],
     "responses": {
@@ -11000,6 +11024,9 @@
     "description": "不寫 `Limit` 時回傳全部，人數多時請分頁。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
     "operationId": "listPersons",
     "parameters": [
+     {
+      "$ref": "#/components/parameters/IsFavorite"
+     },
      {
       "$ref": "#/components/parameters/SearchTerm"
      },
@@ -38986,7 +39013,7 @@
     ]
    },
    "delete": {
-    "description": "正在重試的通知可能還會送到。\n\n- **身分**：管理員的使用者權杖或管理員 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：FYMS 自有。",
+    "description": "已送出的請求可能還會送到。重試前會檢查訂閱，刪除、停用、更換網址或取消該事件後不再重送。\n\n- **身分**：管理員的使用者權杖或管理員 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：FYMS 自有。",
     "operationId": "deleteWebhook",
     "parameters": [
      {
@@ -39833,7 +39860,7 @@
   },
   "/Users/{userId}/Policy": {
    "post": {
-    "description": "只寫要改的項，沒有寫的不變，和 Emby 要寫完整一份不同。停用後，這個使用者在所有裝置上的登入都會失效。\n\n- **身分**：管理員的使用者權杖或管理員 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：相容 Emby。",
+    "description": "只寫要改的項，沒有寫的不變，和 Emby 要寫完整一份不同。停用後，這個使用者在所有裝置上的登入都會失效。撤銷管理員權限或停用帳號時，會刪除該帳號建立的所有 API 金鑰。\n\n- **身分**：管理員的使用者權杖或管理員 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：相容 Emby。",
     "operationId": "updateUserPolicy",
     "parameters": [
      {

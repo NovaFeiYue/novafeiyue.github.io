@@ -58,7 +58,7 @@ This creates `dist/index.json` and `dist/icons/`. Names, descriptions, icons and
 | `replacedBy` | Optional. `id` of the plugin that replaces this one, taken from the manifest. When the new plugin can be installed, the old one no longer appears under **Discover**. Works only within one repository |
 | `host` | Same as `engines.host` in the manifest. FYMS offers only the newest version it can run |
 | `urls` | Download addresses, tried in order, up to 5. They can be relative to the index or full URLs on another site. If the index is on the public internet, they can’t point to local addresses |
-| `sha256` | Optional. Used to verify the download. Skipped if missing |
+| `sha256` | Optional checksum for the download. FYMS still checks the plugin ID, version and package contents if omitted. It tries the next address if the script or manifest is corrupt |
 | `changelog` | Changes shown with the update |
 | `i18n` | Since 1.8, optional translated `name` and `description` fields from the manifest |
 | `changelogI18n` | Translated version notes, keyed by locale. `fp index` reads `CHANGELOG.<locale>.md` |
@@ -74,6 +74,7 @@ If a plugin or version has invalid data, only that entry is skipped.
 ## How users get updates
 
 - FYMS reads the index every 6 hours. Administrators can also check by hand.
+- Blank and duplicate URLs don’t count toward the mirror limit. If all entries in a nonempty index are invalid, FYMS keeps the last list. To remove all plugins, set `"plugins": []`.
 - By default, FYMS only tells users about a new version and lets them decide. They can turn on automatic updates for each plugin. Versions that need more permissions or add a required setting still need approval.
 - If a plugin crashes repeatedly within 10 minutes of an automatic update, FYMS goes back to the previous version and doesn’t install that version automatically again. After fixing the problem, publish a higher version number. Don’t replace a package you’ve already published.
 - If the repository can’t be reached, installed plugins keep working.

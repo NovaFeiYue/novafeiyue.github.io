@@ -97,6 +97,8 @@ If a folder holds several files of one movie and a single `movie.nfo`, every fil
 
 A scan fills in only titles that have no metadata yet: episodes still called `Episode 1` or similar, and movies without an overview or an ID. Metadata already fetched from online sources isn’t replaced.
 
+For an unnumbered episode, add `<season>` and `<episode>` to the matching NFO file and scan the library. Explicit season and episode numbers in the filename take priority. See [How FYMS reads episode numbers](../libraries/#how-fyms-reads-episode-numbers).
+
 Episodes that were stuck at `Episode 1` before you upgraded to 1.12.0 are updated when the show gets a new episode. To update them now, select **Force rescan** on the library’s settings page. It rewrites the metadata of the whole library from the NFO files, including metadata from online sources. Only titles you matched by hand stay the same.
 
 ### Ignoring local files
@@ -116,6 +118,8 @@ As an administrator, open the title’s details page and select **Manage**.
 
 - **Wrong title**: Select **Change match**, search by TMDB ID or name, and select **Accept** next to the right result.
 - **Right title, but details are missing or out of date**: Select **Scrape again**.
+
+After a change of title, future scrapes use the new title’s IDs. Choosing the same title again keeps IDs already found for it. A region you set manually stays in place.
 
 If the folder contains NFO files and images from another tool, you can turn on **Also replace existing NFO files and images in the folder**. It’s off by default, in which case the new match is stored only in FYMS, your files stay as they are, and later scans won’t change it back. If you turn it on, the originals are kept with a `.bak` extension. Files can’t be replaced in a read-only media folder, but the new match still applies.
 

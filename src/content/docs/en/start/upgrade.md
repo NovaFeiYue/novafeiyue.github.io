@@ -26,6 +26,8 @@ Make sure the file isn’t empty, and write down your current version. You’ll 
 
 This is a full copy of the database, for rolling back. The backups you create under **Backup & restore** contain only settings, accounts and watch history. They’re for moving to a new host and don’t replace this one. See [Choosing a backup method](../../guide/backup/#choosing-a-backup-method).
 
+Keep a copy of the data directory and record the current image tag. There’s no undo command for separating seasons or episodes. Restoring the original grouping and watch history requires the database backup from before the upgrade.
+
 ## Upgrade
 
 If `image` is still `%fyms-old-image%`, [change the image address](#change-the-image-address) first. Then run:
@@ -41,11 +43,17 @@ The new version updates the database the first time it starts. With a large libr
 
 When the command returns, sign in, check the version number and your libraries, and play a video.
 
+### Episodes or favorites have moved
+
+About 45 seconds after startup, the primary node starts separating [seasons in a shared folder](../../guide/libraries/#multiple-seasons-in-one-folder) by filename. The next regular scan separates files grouped under episode 0 and parts grouped as a single episode once all files are available. Neither step moves media files.
+
+Progress and completed plays follow each file. Favorites and manual watched marks stay with the old default file, which may be a special. If you import an older backup, [check the affected shows](../../guide/backup/#restoring-watch-history-from-before-a-split).
+
 ### Fewer movies after upgrading
 
 After you upgrade from 1.11.0 or earlier, your libraries and players may show fewer movies. **No movies are lost, and no files are deleted.** A movie with several files used to have a poster for each file. Since 1.12.0 they’re merged into one. Open the movie, and every file is still in the list of versions.
 
-Merging starts by itself about 30 seconds after FYMS starts and takes a few minutes in a very large library. Until then you’ll still see the duplicates. For the rules, see [Multiple versions](../../guide/libraries/#multiple-versions).
+Merging starts by itself about 40 seconds after FYMS starts and takes a few minutes in a very large library. Until then you’ll still see the duplicates. For the rules, see [Multiple versions](../../guide/libraries/#multiple-versions).
 
 ### Change the image address
 
@@ -61,7 +69,9 @@ Then run the two upgrade commands above. Your data and settings aren’t affecte
 
 ## Roll back
 
-To roll back, restore both the old image and the database from before the upgrade. You lose watch history, users and settings added since then. Media files aren’t affected.
+Before switching back to 1.12.0 temporarily for playback, stop scans and file monitoring. Switching images leaves the new seasons in place. Scanning with the old version can group separate episodes together again.
+
+For a full rollback, save a copy of the current database first. Then restore the old image and database as described below. You lose watch history, users and settings added since the upgrade. Media files aren’t affected.
 
 1. Stop FYMS:
 

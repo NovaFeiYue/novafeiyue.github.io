@@ -7,15 +7,15 @@ description: 清單的分頁和排序參數、時間單位、錯誤的格式，�
 
 ## 分頁和篩選
 
-Emby 相容的清單使用以下參數，回傳 `Items` 和 `TotalRecordCount`：
+多數 Emby 相容清單使用以下參數，回傳 `Items` 和 `TotalRecordCount`。最近新增直接回傳陣列，沒有總數。
 
 | 參數 | 說明 |
 | --- | --- |
 | `StartIndex` | 從第幾筆開始，第一筆是 0 |
 | `Limit` | 最多回傳多少筆 |
-| `SortBy`、`SortOrder` | 排序欄位和方向，方向是 `Ascending` 或 `Descending` |
+| `SortBy`、`SortOrder` | 欄位和方向分別用逗號分隔。方向為 `Ascending` 或 `Descending`，未指定方向的欄位沿用第一個方向 |
 | `IncludeItemTypes` | 只要哪些類型，用逗號分隔，例如 `Movie,Series` |
-| `Fields` | 寫 `MediaSources` 時，每筆帶上版本和軌道，請求會慢一些。其餘欄位總是回傳 |
+| `Fields` | 影視清單用 `Genres,People` 取得類型和演職人員。季和單集缺少的欄位沿用影集資料。支援版本的清單可用 `MediaSources` 取得版本和軌道 |
 
 下一頁的 `StartIndex` 按實際收到的筆數累加，收到空清單時結束。搜尋結果的 `TotalRecordCount` 可能是估計值，不要用它計算頁數。
 

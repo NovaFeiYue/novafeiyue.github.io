@@ -379,7 +379,8 @@ The plugin provides an engine. Users add the actual sites under **Online media**
 - `playables` is `[{ key, name, lines: [{ key, name, codec?, ref? }] }]`. `key` is `movie` for movies and `e1` or `s2e3` for episodes. The plugin decides what `ref` contains. It’s passed back unchanged when the playback address is needed. Without `live_resolve`, it is the playback address.
 - Each call handles only the address in `site.endpoint`. FYMS switches between mirrors. That address is allowed automatically, doesn’t need to be declared in the manifest, and may redirect to other public domains.
 - Each site has its own `store`. If one site has a problem, only that site is paused.
-- Empty `items` from `list` means the category has no more content. If the request failed, throw an error and don’t return an empty array.
+- Empty `items` from `list` means the category has no more content. If the request failed, throw an error and don’t return an empty array. Return the requested page number. For a request past the end, you can return the last page number with an empty array and either `end: true` or a matching `pageCount`.
+- FYMS tries another mirror for a wrong page number, details for the wrong title or a blank title. It treats nonempty lists of categories, episodes or streams with no valid entries as failures. Invalid ratings, durations and dates are left blank so the rest of the page can sync.
 
 **Always distinguish “this title isn’t on the site” from “the site has a problem”.** Otherwise titles are wrongly marked as removed:
 
@@ -479,7 +480,7 @@ Cover addresses are saved in the database and must not contain sign-in informati
 | `resolve` | `{ ref, hint?, tier, exclude? }` | `{ variants: [{ key, tier, label, url }], available?, denied?, hint? }` |
 | `resolveMv` | `{ ref, hint?, height, exclude? }` | `{ variants: [{ key, height, url, label?, codec?, size?, headers?, expiresAt? }], available?, denied? }` |
 | `image` | `{ url }` | `{ url, headers? }` |
-| `lyrics` | `target` | `{ documents: [{ role, lang?, timing, lrc?, lines?, offsetMs? }], instrumental? }` |
+| `lyrics` | `target` | `{ documents: [{ role, lang?, timing, lrc?, lines?, offsetMs? }], instrumental? }`. Return `documents: []` if no lyrics are available. Set `instrumental: true` for instrumentals |
 | `match` | `{ items: [{ title, artists, album?, durationMs?, isrc?, aliases? }] }` | `{ results: [{ items: entity[] }] }` |
 | `parseLink` | `{ url, cursor? }` | `{ ref }`, `{ list }`, `null` |
 | `isFavorite` | `{ items: target[] }` | `{ ids: string[] }` |

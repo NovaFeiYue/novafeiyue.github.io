@@ -76,7 +76,7 @@ movies/
 
 ### TV shows
 
-Give each show its own folder, with a subfolder for each season.
+Give each show its own folder. You can use a subfolder for each season or put several seasons directly in the show folder.
 
 ```text
 tv/
@@ -94,11 +94,29 @@ tv/
 | Specials | `Specials`, `SP`, `Season 0` |
 | Episode number | `S01E02`, `1x02`, `EP02`, `E02`, `S01E1000`, `[02]` |
 
-Chinese names for seasons, specials and episodes also work, in Simplified or Traditional characters and with Arabic or Chinese numerals. A season can span several folders, such as `Season 2` and `Season 2 4K`. Files with the same episode number become versions of that episode.
+Chinese names for seasons, specials and episodes also work, in Simplified or Traditional characters and with Arabic or Chinese numerals. A season can span several folders, such as `Season 2` and `Season 2 4K`.
 
 Episode numbers can have up to four digits. Sort files into the seasons your metadata source uses. FYMS doesn’t convert continuous numbering into another season’s episode numbers.
 
-If a show has only one season, you can leave out the season folder and everything goes into season 1. With more than one season, use a folder for each. Otherwise, files with the same episode number from different seasons are treated as versions of one episode.
+#### Multiple seasons in one folder
+
+Include the season and episode in each filename. For example, `Night Watch S01E01.mkv` and `Night Watch S02E01.mkv` go into seasons 1 and 2. `Night Watch S00E01.mkv` goes into Specials.
+
+- A new file labeled only `E05` goes into season 1. When FYMS gets the episode number from an NFO file, it also uses the season from that file. In a shared folder, `2x05` identifies the episode. Use `S02E05` to put it in season 2.
+- If the show folder names one season and a file names another, FYMS skips automatic sorting for that folder. If a season already has a folder, put new files for it there.
+- After an upgrade, FYMS separates seasons automatically. If the destination season already has that episode or an administrator set the episode number, the original entry stays in place. See [Upgrading and rolling back](../../start/upgrade/).
+
+#### How FYMS reads episode numbers
+
+1. FYMS checks the filename for a season and episode like `S2EP26` or `1x02`, then for episode markers such as `EP07` or `Ch045`.
+2. It checks `<season>` and `<episode>` in a matching NFO file, such as `Prologue.nfo` for `Prologue.mkv`.
+3. It compares filenames in the folder, such as `NightWatch01.mkv` and `NightWatch02.mkv`. A filename like `01.mkv` also works on its own.
+
+Files with no episode number appear separately under their filenames. If the whole season is unnumbered, the episode list and next episode follow air date, then filename. If only some files lack numbers, they appear last and are skipped when choosing the next episode.
+
+When an episode has distinct parts, such as `S01E02-Part1` and `S01E02-Part2`, each part appears separately and plays in order. Different resolutions of each part remain available as versions.
+
+A regular scan separates unrelated files grouped under episode 0 and parts grouped as one episode once all files are available. If they stay together, check the mount. If a file has been permanently removed, delete that version on the details page and select **Force rescan**. FYMS skips episodes numbered manually by an administrator.
 
 ### Metadata IDs in folder names
 
@@ -121,7 +139,7 @@ A Sword Sent by Rain (2025)/
 └── A Sword Sent by Rain (2025) - 4K HDR.mkv
 ```
 
-They appear as one title in the library, and you choose a version when you play it. Emby and Jellyfin use the same rule. TV shows don’t need special names. Files with the same episode number in a season folder become versions of that episode.
+They appear as one title in the library, and you choose a version when you play it. Emby and Jellyfin use the same rule. Different resolutions of the same episode can appear as versions. Files from different seasons or different parts of one episode appear separately.
 
 If the files are named differently, or are in separate folders, FYMS still merges them into one poster when all of these are true:
 
@@ -131,7 +149,7 @@ If the files are named differently, or are in separate folders, FYMS still merge
 
 Uncertain matches stay separate, for example when the sequel number differs or the years are more than one apart. A TV show spread over several folders isn’t merged.
 
-FYMS checks for versions about 30 seconds after it starts, and again when the library changes, at least 5 minutes apart. A version you’ve just added may therefore appear on its own for a few minutes. Merging only changes what is shown. It doesn’t move or delete files.
+FYMS checks for versions about 40 seconds after it starts, and again when the library changes, at least 5 minutes apart. A version you’ve just added may therefore appear on its own for a few minutes. Merging only changes what is shown. It doesn’t move or delete files.
 
 If a movie still has several posters, select **Manage** on the details page and compare their IDs, or rename the files to something like `Title.Year.Quality`, then scan the library.
 
@@ -141,16 +159,20 @@ Favorites, watched status and progress apply to the whole movie. If any version 
 
 #### Deleting one version
 
+Deleting files from disk requires [write access to the media folder](../reference/#writing-to-media-folders).
+
+1. As an administrator, open a movie or episode in the web app and select **Delete**. Use the filename, quality and size to select versions. None are selected by default.
+2. Review the list of videos, subtitles, NFO files and images. FYMS keeps shared files. When you delete a whole show, the list is grouped by season.
+3. Select **Delete** to confirm. If anything has changed, review the list again. To delete only some versions, FYMS must be able to find at least one file you’re keeping. Check the mount if it can’t.
+
+After the main file is deleted, the remaining versions keep favorites and watched status. Each resumes from its own position.
+
 When you delete a movie in a player, the result depends on how its versions were added:
 
 | Versions | Files deleted |
 | --- | --- |
 | Added separately and merged by FYMS | Only the version being shown. The others appear again, and favorites and watched status are kept |
 | In one folder and recognized as one movie from the start, such as files named as shown above | All versions |
-
-:::caution
-The page doesn’t show which case applies. To delete only one version, delete that file on disk and scan the library. You may need to mark the movie as a favorite or as watched again.
-:::
 
 ### Split files
 
@@ -212,6 +234,8 @@ If you overwrite a file with a new one of the same name, such as a better-qualit
 
 When a file is deleted from a media folder, the next scan removes the title.
 
+When scanning an item, FYMS removes a missing version if it finds another version in the same folder. At the end of the library scan, it also removes missing versions nobody has played if the main file is present and it found other videos in the missing file’s folder. If an episode is waiting to be split and some files are missing, FYMS keeps the whole entry.
+
 So that you don’t lose records when cloud storage or a drive goes offline, FYMS holds off on removing titles when:
 
 - a library folder can’t be read or is suddenly empty;
@@ -235,6 +259,8 @@ Rules check the contents of NFO files, so once a rule is on, new titles in those
 FYMS can also connect to online sites through plugins or custom rules. Go to **Libraries → Online media** and select **Add site**. FYMS doesn’t come with any sites. The content is provided by the site, and it’s up to you to make sure you’re allowed to watch it.
 
 The sync interval, whether online media appears in Emby clients, and import notifications are under **Libraries → Online media → Settings**.
+
+If show details are temporarily unavailable, third-party players can still browse saved seasons, episodes and watch progress. Playback still requires a working stream.
 
 If titles from a site often fail to play, go to **Libraries → Online media → Sync & health** and check **Streams served (last 50 here)**. It covers the last 50 playback requests and lists the reasons for failures, such as **Access denied**, **Domain not found** or **Media missing**. The count starts over when FYMS restarts.
 

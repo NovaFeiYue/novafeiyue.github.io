@@ -16,13 +16,15 @@ Each user has their own watch progress, favorites, playlists and history. Create
 | --- | --- |
 | Standard user | Can open all libraries |
 | Watch only | Can open all libraries, but can’t download |
-| Limited guest | Can’t open any library until an administrator chooses some. One stream at a time |
+| Limited guest | An administrator selects local libraries and music sources. One stream at a time |
 
 Then give them the FYMS address, their username and password.
 
 ## Library access
 
 Select **Edit** next to a user, turn off **Allow all libraries** and choose the ones they can open. Local music libraries and online music sources are listed here too.
+
+Online video libraries have separate settings. Users can still access online video libraries open to users even when you select no libraries here. Check **Libraries → Online media** before creating a guest account.
 
 <Shot name="doc-user" alt="Editing a user, with access to all libraries turned off and only Movies selected" sizes="(max-width: 40rem) 92vw, 36rem" class="figure narrow" />
 
@@ -78,6 +80,10 @@ After 10 failed sign-in attempts in 15 minutes, the account or IP can’t sign i
 ## API keys
 
 Other programs use API keys to call the FYMS API. Go to **Access & security → Keys & AI → API keys** and select **New API key**. The key is shown only once, and you can’t change its type later.
+
+Revoking administrator access, disabling an account or deleting it deletes all keys created by that account. Re-enabling the account won’t restore them. Before confirming, check the list and last use times. Switch gateways and scripts to keys created by another administrator first.
+
+Upgrading alone leaves all keys in place. Check who created each key and delete unused ones manually. Keys created using another API key have no account owner and aren’t deleted with an account.
 
 | Type | Permissions | Use it for |
 | --- | --- | --- |
