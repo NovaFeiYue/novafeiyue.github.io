@@ -43,8 +43,8 @@ import Shot from '../../../../components/Shot.astro'
 
 | 文件 | 内容 |
 | --- | --- |
-| `logs/error.log` | 系统日志，每个文件 20 MB，保留最近 4 个旧文件 |
+| `logs/error.log` | 系统日志 |
 | `logs/admin-access.log` | 管理界面的访问记录 |
 | `logs/proxy-源的ID-access.log` | 每个 Emby 源的访问记录 |
 
-访问记录文件不会自动清理。按[安装](../install/)中的步骤部署时，它们在 `logs` 目录中，可以用 logrotate 定期处理，使用 `copytruncate` 方式。
+网关分别管理上面的每个文件。再写一条记录会超过 20 MiB 时，网关会另起新文件，保留最近 4 个旧文件。每个 Emby 源单独计算。需要长期保存时，定期把旧文件复制到其他目录。数据库中的[请求日志](../monitoring/#请求日志)按保留天数清理。

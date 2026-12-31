@@ -3,7 +3,7 @@ title: Upgrading and backups
 description: Check your version, back up the database and license files, upgrade, roll back to an earlier version, and move the gateway to a new host.
 ---
 
-The gateway updates its database schema when you upgrade, and an older version may not be able to read the updated database. Back up before every upgrade.
+Back up before every upgrade. Some releases change the database schema, and older versions may no longer be able to read the data.
 
 ## Check your version
 
@@ -12,8 +12,16 @@ The top right corner of the admin interface shows your version. Select it, then 
 | Image tag | Contents |
 | --- | --- |
 | `latest` | The latest stable release |
-| A version such as `v2.1.0` | That version |
-| `nightly` | The version in development, for early testing. Not recommended for long-term use |
+| A version such as `v2.1.1` | That version |
+| `nightly` | Available only when a development build has been published. If this tag is missing, use `latest` or a specific stable version |
+
+## Upgrading from 2.1.0 to 2.1.1
+
+The database schema stays the same. Follow the steps below to back up and replace only the gateway image. Keep your database, data directory and license files in place. After restarting, reload the admin interface and sign in with your existing account. Check your license status, Emby sources and usage statistics.
+
+Back up the database first if you need per-minute bandwidth statistics or per-file STRM records older than 30 days. The gateway removes expired records at startup even if you’ve disabled the feature. The backup commands below exclude the `logs` directory. Copy any [access logs](../logs/) you need to keep separately.
+
+To return to 2.1.0 and keep changes made since the upgrade, set the image to `%gateway-image%:v2.1.0` and run the upgrade commands below again. To recover deleted records, [restore your pre-upgrade backup](#roll-back).
 
 ## Back up
 
@@ -56,7 +64,7 @@ Continue only if the commands succeed and `gateway-backup/complete` exists. Stor
 
 ## Upgrade
 
-Complete the backup above. Set the gateway `image` in `docker-compose.yml` to the target version, for example `%gateway-image%:v2.1.0`. Keep the service name and volume mounts unchanged.
+Complete the backup above. Set the gateway `image` in `docker-compose.yml` to the target version, for example `%gateway-image%:v2.1.1`. Keep the service name and volume mounts unchanged.
 
 ```bash
 (
@@ -70,7 +78,7 @@ Complete the backup above. Set the gateway `image` in `docker-compose.yml` to th
 )
 ```
 
-Videos playing from a direct link aren’t affected by the upgrade. Those going through the gateway are interrupted.
+Restarting interrupts streams that pass through the gateway. Players already streaming directly from storage can usually continue.
 
 After the upgrade, check that:
 

@@ -43,8 +43,8 @@ Select an entry, then ⟦复制脱敏记录⟧. Access tokens, cookies, keys and
 
 | File | Contents |
 | --- | --- |
-| `logs/error.log` | The system log. Each file is up to 20 MB, and the last 4 old files are kept |
+| `logs/error.log` | The system log |
 | `logs/admin-access.log` | Access to the admin interface |
 | `logs/proxy-SOURCE_ID-access.log` | Access to each Emby source |
 
-Access logs aren’t cleaned up automatically. If you followed [Installation](../install/), they’re in the `logs` folder. You can rotate them with logrotate, using `copytruncate`.
+The gateway starts a new file when the next entry would take a log over 20 MiB. It keeps four archives for each log, including a separate set for each Emby source. For longer retention, copy the archives to another directory regularly. The [request log](../monitoring/) in the database has its own retention period in days.

@@ -7,7 +7,7 @@ const gateway = {
   // 改这里全站都变
   name: { 'zh-CN': '飞跃网关', 'zh-TW': '飛躍閘道', en: 'FeiYue Gateway' },
   // 网关最新的正式版，发布后改这里
-  latest: { version: '2.1.0', date: '2026-12-27' },
+  latest: { version: '2.1.1', date: '2027-01-02' },
   image: 'novafeiyue/gateway',
   // 以前的镜像地址，已发布的版本仍可使用，升级文档里会提到
   oldImage: 'renzhengfei/emby-gateway',

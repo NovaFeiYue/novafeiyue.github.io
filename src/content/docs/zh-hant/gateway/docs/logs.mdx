@@ -43,8 +43,8 @@ import Shot from '../../../../../components/Shot.astro'
 
 | 檔案 | 內容 |
 | --- | --- |
-| `logs/error.log` | 系統日誌，每個檔案 20 MB，保留最近 4 個舊檔案 |
+| `logs/error.log` | 系統日誌 |
 | `logs/admin-access.log` | 管理介面的存取紀錄 |
 | `logs/proxy-源的ID-access.log` | 每個 Emby 來源的存取紀錄 |
 
-存取紀錄檔案不會自動清理。按[安裝](../install/)中的步驟部署時，它們在 `logs` 目錄中，可以用 logrotate 定期處理，使用 `copytruncate` 方式。
+閘道分別管理上面的每個檔案。再寫一筆紀錄會超過 20 MiB 時，閘道會改用新檔案，保留最近 4 個舊檔案。每個 Emby 來源分開計算。需要長期保存時，定期把舊檔案複製到其他目錄。資料庫中的[請求日誌](../monitoring/)依保留天數清理。

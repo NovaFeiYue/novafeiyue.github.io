@@ -34,6 +34,7 @@ The gateway normalizes paths first: `\` becomes `/`, and repeated `/` are remove
 - **Regular expression**: matches if any part of the path does. Start it with `^` to match from the beginning. It uses Go syntax, which has no lookahead or backreferences. Invalid expressions are ignored and written to the system log.
 - With several prefixes and expressions in one route, any one of them is enough.
 - With no prefix and no expression, the route matches every path.
+- If a route has no prefix and all its regular expressions are invalid, the gateway skips it and checks the next route.
 
 Routes are checked by priority, lowest number first. Those with the same number are checked in list order, which you can change with the arrows on the right. The first match applies, and the rest aren’t checked.
 

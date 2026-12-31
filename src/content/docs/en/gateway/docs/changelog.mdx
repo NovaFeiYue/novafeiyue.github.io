@@ -6,6 +6,25 @@ tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 }
 
 To upgrade, see [Upgrading and backups](../upgrade/). Files are on the [download page](%gateway-releases%).
 
+## 2.1.1
+
+Released January 2, 2027
+
+### Before you upgrade
+
+- No database migration is needed from 2.1.0. [Back up first](../upgrade/) and keep your database, data directory and license files in place. Restarting interrupts streams that pass through the gateway. Choose a quiet time and reload the admin interface afterwards.
+- If you need long-term access logs, copy them before upgrading. The gateway rotates the admin log and each Emby source’s access log separately at 20 MiB, keeping the four most recent archives of each.
+- The gateway removes per-minute bandwidth statistics and per-file STRM records older than 30 days even after you turn off limits or remove a job. Reverting the application alone won’t recover those records.
+
+### Fixes
+
+- **Direct links** now use the version you selected in the player. When the upstream returns multiple items, the gateway checks which one you requested. Slow cloud lookups and switching to backup storage no longer cut short the lifetime of the link.
+- **Routes** containing only invalid regular expressions no longer match every path. The gateway can listen on more IPv6 address formats, and swapping ports on Linux no longer occasionally hangs. It stops waiting for an unresponsive upstream and lets the player detect incomplete transfers.
+- **Cached pages** now reflect the latest refresh and the language you selected. Cache cleanup now leaves unrelated files alone. STRM metadata downloads preserve existing temporary files, and job numbers continue across restarts.
+- **Saving settings** in one section preserves another administrator’s changes to other sections. Edits made while saving are preserved. Charts and job details no longer show results from a previously selected source or page.
+- **Bandwidth limits** now change without applying the new rate to data already sent. Turning limits off releases waiting transfers immediately. The gateway counts traffic more accurately across minute and day boundaries and keeps users’ traffic separate on shared devices.
+- **Logs and statistics** no longer lose entire batches when a name is too long or a Chinese character is cut off. Interrupted exports no longer appear as successful. After you move a SQLite database to a different time zone, cleanup uses the actual time of each event.
+
 ## 2.1.0
 
 Released December 27, 2026
