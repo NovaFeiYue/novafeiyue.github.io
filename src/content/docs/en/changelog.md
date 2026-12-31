@@ -81,6 +81,7 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 
 - The home page loads recent additions in batches and displays posters as you scroll. Switching between video and music lists repeatedly uses less memory.
 - Large libraries can keep importing files while FYMS rebuilds the search index. Rescans skip unchanged episodes. Subtitle updates and cleanup of missing versions also take less time.
+- Recent additions, similar titles and search results load progress for the current page only, reducing the wait for viewers with long watch histories.
 - In a test library with 900,000 episodes and watch history for 400 shows, finding the next episodes took under 0.1 seconds, down from about 90 seconds.
 - Previews and restores of large backups are faster because FYMS can reuse data it has already read.
 - Faster paging by rating, exports by name from a single library, counts of files awaiting probing and watched episode counts for online shows.

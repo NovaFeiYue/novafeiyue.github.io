@@ -104,3 +104,5 @@ FYMS supports one primary node and several edge nodes. The primary node handles 
 | `FYMS_PLUGIN_SECRET_KEY` | At least 32 characters, the same on all nodes |
 
 All nodes must use the same database and Redis, and media folders must have the same paths in every container. When you upgrade, bring all nodes to the same version.
+
+If a previously synced `images`, `metadata` or `library-images` folder goes missing on the primary node, edge nodes keep their copies. Sync resumes when the folder is back. To clear the copies, delete the files on the primary node and leave the empty folder in place.
