@@ -9378,7 +9378,7 @@
   },
   "/Users/{userId}/Items/Latest": {
    "get": {
-    "description": "按观看状态筛选后分页，返回数组，没有总数。不写 `ParentId` 时返回空数组。剧集库按整部剧返回。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
+    "description": "按观看状态筛选后分页，返回数组，没有总数。不写 `ParentId` 时返回空数组。剧集库按整部剧返回。本地影视按观看状态筛选时，最多检查前 `StartIndex + max(Limit, 500)` 条。同步整个库请用 `/Users/{userId}/Items`。\n\n- **身份**：用户令牌或 API 密钥。\n- **只读密钥**：可以使用。\n- **来源**：兼容 Emby。",
     "operationId": "listLatest",
     "parameters": [
      {

@@ -9378,7 +9378,7 @@
   },
   "/Users/{userId}/Items/Latest": {
    "get": {
-    "description": "依觀看狀態篩選後分頁，回傳陣列，沒有總數。未指定 `ParentId` 時回傳空陣列。影集庫以整部影集為單位回傳。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
+    "description": "依觀看狀態篩選後分頁，回傳陣列，沒有總數。未指定 `ParentId` 時回傳空陣列。影集庫以整部影集為單位回傳。本機影片依觀看狀態篩選時，最多檢查前 `StartIndex + max(Limit, 500)` 筆。同步整個媒體庫請用 `/Users/{userId}/Items`。\n\n- **身分**：使用者權杖或 API 金鑰。\n- **唯讀金鑰**：可以使用。\n- **來源**：相容 Emby。",
     "operationId": "listLatest",
     "parameters": [
      {

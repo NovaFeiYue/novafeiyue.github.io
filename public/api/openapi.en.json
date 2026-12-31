@@ -9378,7 +9378,7 @@
   },
   "/Users/{userId}/Items/Latest": {
    "get": {
-    "description": "Filters by watched status before paging and returns an array without a total. Omitting `ParentId` gives an empty array. TV libraries return shows.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
+    "description": "Filters by watched status before paging and returns an array without a total. Omitting `ParentId` gives an empty array. TV libraries return shows. The watched filter for local videos checks at most the first `StartIndex + max(Limit, 500)` items. To sync the entire library, use `/Users/{userId}/Items`.\n\n- **Access**: a user token or an API key.\n- **Read-only keys**: allowed.\n- **Origin**: Emby-compatible.",
     "operationId": "listLatest",
     "parameters": [
      {
