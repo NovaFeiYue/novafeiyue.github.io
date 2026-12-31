@@ -29,6 +29,10 @@ Released January 1, 2027
 - If you stop partway through a movie or episode with several versions, the details page now selects the version you were watching, and so does the button to continue. It used to select the first version, so the position was wrong when the versions were cut differently. This also works in third-party players that always play the first version.
 - If a folder holds several versions, each one uses its own subtitles by default. FYMS could pick subtitles made for another version, which were out of sync. They’re still in the list if you want them.
 
+**Importing into large libraries**
+
+- New episodes are added much faster when the library is very large. In a test library with 1.1 million episodes, the rate went from about 400 to about 7,000 episodes a minute.
+
 **New title notifications**
 
 - Notifications include the library name. For episodes, they also include the show’s title and year and the season name. The fields are listed under **API** below.
@@ -95,7 +99,7 @@ Released January 1, 2027
 
 **The upgrade itself**
 
-- The first start runs 5 database updates, up to number 248. The first four only create a few tables and add two settings for music sources. Their time doesn’t depend on the size of your library, and on two databases of about 9 GB, each with about 520,000 items, they took less than 0.1 seconds in total. The fifth separates movies that were merged across libraries. It doesn’t change metadata, favorites or watch history.
+- The first start runs 6 database updates, up to number 249. The first four only create a few tables and add two settings for music sources. Their time doesn’t depend on the size of your library, and on two databases of about 9 GB, each with about 520,000 items, they took less than 0.1 seconds in total. The fifth separates movies that were merged across libraries. It doesn’t change metadata, favorites or watch history. The sixth replaces a function used by search and takes less than 0.1 seconds. After startup, FYMS also builds an index in the background. That takes about 10 seconds on a database with 1.25 million items, and you can keep using FYMS while it runs.
 - If you upgrade from 1.10.0 or earlier, the updates for 1.11.0 run too and take longer. Read [the upgrade notes for 1.11.0](#1110) as well.
 - To go back to 1.11.0, restore the [database backup](../start/upgrade/#roll-back) you made before upgrading. 1.11.0 also starts if you change only the image, but note the following:
   - Merged movies may not show their favorite and watched status at first. Nothing is lost, and it comes back after you scan a library. The duplicate posters come back too.
