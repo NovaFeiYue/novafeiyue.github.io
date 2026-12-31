@@ -15,18 +15,21 @@ Before you upgrade, read the upgrade notes for each version in the [changelog](.
 
 ## Back up the database
 
-In the `fyms` directory, run:
+Pause scheduled backups, scans, folder monitoring and external imports. Stop accepting new playback requests and let active streams and progress updates finish.
+
+In the `fyms` directory, stop FYMS and back up the database. Leave the database service running.
 
 ```bash
+docker compose stop fyms
 docker compose exec -T db pg_dump -U postgres -Fc -C media_server > fyms-db.dump
 ls -lh fyms-db.dump
 ```
 
-Make sure the file isn’t empty, and write down your current version. You’ll need it to roll back.
+Check that the backup file isn’t empty. While FYMS is stopped, back up the data directory, record the current image tag and make sure you can restore both backups.
 
-This is a full copy of the database, for rolling back. The backups you create under **Backup & restore** contain only settings, accounts and watch history. They’re for moving to a new host and don’t replace this one. See [Choosing a backup method](../../guide/backup/#choosing-a-backup-method).
+A JSON export from the dashboard can move settings, accounts, watch history and playlists to a new host. It can’t replace a full database backup. See [Choosing a backup method](../../guide/backup/#choosing-a-backup-method).
 
-Keep a copy of the data directory and record the current image tag. There’s no undo command for separating seasons or episodes. Restoring the original grouping and watch history requires the database backup from before the upgrade.
+There’s no undo command for separating seasons or episodes. Restoring the original grouping and watch history requires the database backup from before the upgrade.
 
 ## Upgrade
 
@@ -41,11 +44,13 @@ If `image` in `docker-compose.yml` names a specific version, change it to the ne
 
 The new version updates the database the first time it starts. With a large library this can take several minutes, and the website is unavailable until it’s done. Don’t force the container to stop. Run `docker compose logs -f fyms` to follow the progress.
 
-When the command returns, sign in, check the version number and your libraries, and play a video.
+When the command returns, sign in, check the version, play a video and switch episodes. Scan a small library first. Check episode 0, multipart episodes, favorites and progress before resuming the paused tasks. On multi-node installations, start the primary node first, then the edge nodes on the same version.
+
+For accounts limited to one stream, allow 125 seconds between the last video transfer on the old server and reopening playback. You can run the backup during this time. Switching episodes before the old slot expires may return HTTP 429. Wait about two minutes and retry. Leave Redis intact.
 
 ### Episodes or favorites have moved
 
-About 45 seconds after startup, the primary node starts separating [seasons in a shared folder](../../guide/libraries/#multiple-seasons-in-one-folder) by filename. The next regular scan separates files grouped under episode 0 and parts grouped as a single episode once all files are available. Neither step moves media files. If a split happens during playback, players that send the version ID can keep streaming from the original URL.
+About 45 seconds after startup, the primary node starts separating [seasons in a shared folder](../../guide/libraries/#multiple-seasons-in-one-folder) by filename. The next regular scan separates files grouped under episode 0 and parts grouped as a single episode once all files are available. Neither step moves media files. If a split happens during playback, players that send the version ID can keep streaming from the original URL. Pausing scans doesn’t stop automatic season separation.
 
 Progress and completed plays follow each file. Favorites and manual watched marks stay with the old default file, which may be a special. If you import an older backup, [check the affected shows](../../guide/backup/#restoring-watch-history-from-before-a-split).
 
@@ -71,7 +76,7 @@ Then run the two upgrade commands above. Your data and settings aren’t affecte
 
 Before switching back to 1.12.0 temporarily for playback, stop scans and file monitoring. Switching images leaves the new seasons in place. Scanning with the old version can group separate episodes together again.
 
-For a full rollback, save a copy of the current database first. Then restore the old image and database as described below. You lose watch history, users and settings added since the upgrade. Media files aren’t affected.
+For a full rollback, stop FYMS and save the current database and data directory separately. Restore the old image, database and matching data directory as described below. You’ll need to recover any watch history, users and settings added since the backup separately. Media files aren’t affected.
 
 1. Stop FYMS:
 
@@ -85,7 +90,7 @@ For a full rollback, save a copy of the current database first. Then restore the
        image: %fyms-image%:v1.11.0
    ```
 
-3. Restore the database and start FYMS:
+3. Put the pre-upgrade data directory back in place, restore the matching database and start FYMS:
 
    ```bash
    docker compose exec -T db pg_restore -U postgres -d postgres --clean --if-exists --create < fyms-db.dump

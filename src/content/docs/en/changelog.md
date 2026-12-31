@@ -11,6 +11,7 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 ### Upgrade notes
 
 - **[Back up the database and data directory](../start/upgrade/) before upgrading.** FYMS will separate seasons and episodes in the database. It won’t move any media files. Neither change has an undo command. To restore the old grouping and watch history, you need the database backup from before the upgrade. A JSON export from the dashboard won’t restore the grouping.
+- **Accounts limited to one stream may need to retry the next episode.** If you were watching during the upgrade, the old server may still hold your slot. If switching episodes returns HTTP 429, try again about two minutes after playback on the old server stopped.
 - **Seasons in one folder.** About 45 seconds after startup, the primary node starts sorting existing files into seasons by filename. For example, `S01E01` and `S02E01` go into different seasons. Files without a clear season number stay in their current season. No scan is needed. See [Multiple seasons in one folder](../guide/libraries/#multiple-seasons-in-one-folder).
 - **Episodes on the next regular scan.** Once the scanner can read all the files, it separates unrelated files grouped under episode 0 and splits multipart episodes into their parts. If files are missing, FYMS waits for a later scan. It leaves episode numbers set by an administrator alone. See [How FYMS reads episode numbers](../guide/libraries/#how-fyms-reads-episode-numbers).
 - **Watch history after a split.** Progress and completed plays follow each file. Favorites and manual watched marks stay with the old default file, even if that file is a special. After restoring watch history from before the upgrade, check shows that were split.
@@ -45,11 +46,13 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 
 - If setup created the administrator account but sign-in failed, retrying could create a second account. FYMS now retries only sign-in. Retrying a partial library save submits only unfinished changes. A folder that fails to load can no longer leave its parent selected by mistake.
 - Late responses could overwrite edits after you switched libraries, titles or smart lists. Library order and visibility could also revert on screen after a successful save.
-- Going offline during navigation could leave a blank page. You can now retry a failed page of a long list in place. Returning from details restores your position on the home page or in a music list. The library list remembers filters and page numbers.
+- Going offline during navigation could leave a blank page. The home page loads missing sections when you reconnect. If a tab left open during an upgrade fails to load, it refreshes once and then offers a manual retry.
+- You can retry a failed page of a long list in place. Returning from details restores your position on the home page or in a music list. The library list remembers filters and page numbers.
 
 **Playback**
 
 - Switching versions, retrying and opening an external player now resume from the selected file’s own position. If that version is gone, FYMS won’t play another file in its place.
+- If FYMS splits an episode during playback, players that send the version ID can keep using the original URL for the next part of the stream.
 - Closing a video immediately, leaving after a seek or receiving a late stop report from the previous version could rewind progress. When a player reports zero at the end, FYMS uses the last valid position to decide whether you finished.
 - Changing titles or versions and switching from a gateway to the server could count one stream twice. Separate devices could also share a slot. FYMS now counts devices separately and frees a local video’s slot once playback stops and outstanding transfers finish.
 - Fixed failures when players request the end of a file or open certain STRM files and HLS playlists. Language preferences now apply to embedded subtitles and audio tracks loaded in batches.
@@ -67,7 +70,8 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 
 **Backups, tasks and notifications**
 
-- When restoring new backups, FYMS skips playlists with missing tracks and keeps the existing copies. Restoring watch history no longer brings back titles removed from **Continue watching**. Settings backups now include the server language.
+- Restoring watch history keeps separate episodes marked as watched even if they finished in the same second. Episodes removed from **Continue watching** keep their progress and stay off the list.
+- When restoring new backups, FYMS skips playlists with missing tracks and keeps the existing copies. Settings backups now include the server language.
 - Uploading a backup close to 256 MiB could fail because the form counted against the file limit. FYMS now accepts the full 256 MiB. If you use a reverse proxy, allow a 257 MiB request body.
 - A failed cloud backup could overwrite a successful one made in the same second. Each upload now has its own name. FYMS keeps older backups if it can’t verify the upload. Alerts track each schedule separately and stop after recovery.
 - Re-enabling a task chain could replay old completions. Chains now respond only to tasks that finish after activation. FYMS checks for cycles when you save. FYMS retries saving task results after a brief database outage.
