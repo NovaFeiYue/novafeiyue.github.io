@@ -68,6 +68,7 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 **Backups, tasks and notifications**
 
 - When restoring new backups, FYMS skips playlists with missing tracks and keeps the existing copies. Restoring watch history no longer brings back titles removed from **Continue watching**. Settings backups now include the server language.
+- Uploading a backup close to 256 MiB could fail because the form counted against the file limit. FYMS now accepts the full 256 MiB. If you use a reverse proxy, allow a 257 MiB request body.
 - A failed cloud backup could overwrite a successful one made in the same second. Each upload now has its own name. FYMS keeps older backups if it can’t verify the upload. Alerts track each schedule separately and stop after recovery.
 - Re-enabling a task chain could replay old completions. Chains now respond only to tasks that finish after activation. FYMS checks for cycles when you save. FYMS retries saving task results after a brief database outage.
 - Pending retries stop if you delete or disable a notification subscription, change its URL or unsubscribe from an event. Edge nodes keep their copies when an image folder is missing on the primary node.
@@ -84,7 +85,7 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 - Recent additions, similar titles and search results load progress for the current page only, reducing the wait for viewers with long watch histories.
 - In a test library with 900,000 episodes and watch history for 400 shows, finding the next episodes took under 0.1 seconds, down from about 90 seconds.
 - Previews and restores of large backups are faster because FYMS can reuse data it has already read.
-- Faster paging by rating, exports by name from a single library, counts of files awaiting probing and watched episode counts for online shows.
+- Actor searches, paging by rating and exports by name from a single library take less time. FYMS also counts files awaiting probing and watched episodes of online shows faster.
 
 ## 1.12.0
 

@@ -45,7 +45,7 @@ server {
     ssl_certificate     /etc/ssl/fyms/fullchain.pem;
     ssl_certificate_key /etc/ssl/fyms/privkey.pem;
 
-    client_max_body_size 200m;
+    client_max_body_size 257m;
 
     location / {
         proxy_pass http://127.0.0.1:8961;
@@ -64,7 +64,7 @@ server {
 
 | Setting | Purpose |
 | --- | --- |
-| `client_max_body_size` | Allows larger backup and plugin uploads |
+| `client_max_body_size` | Allows a 256 MiB backup plus 1 MiB for the upload form |
 | `X-Forwarded-For`, `X-Real-IP` | Pass on the visitor’s real IP address, used for access limits and bans |
 | `Upgrade`, `Connection` | Forward WebSocket connections, which [remote control](../../guide/activity/#remote-control) needs |
 | `proxy_buffering off` | Keeps the proxy from buffering video, so playback and seeking start faster |

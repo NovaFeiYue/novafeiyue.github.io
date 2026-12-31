@@ -65,6 +65,8 @@ Each upload has a random filename suffix. If one backup qualifies for retention,
 
 ## Restore on a new host
 
+**Upload backup** accepts files up to 256 MiB. If you get an HTTP 413 error, check the file size. To upload a full 256 MiB through a [reverse proxy](../../start/remote/), allow a 257 MiB request body. The extra 1 MiB covers the upload form.
+
 1. [Install FYMS](../../start/install/) on the new host and create the administrator. Mount your media folders at the same container paths as before, or you’ll have to set the library paths again.
 2. Go to **System → Maintenance → Backup & restore** and choose a backup:
    - Local backup: Select **Upload backup** and choose the JSON file.

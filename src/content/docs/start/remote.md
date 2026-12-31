@@ -45,7 +45,7 @@ server {
     ssl_certificate     /etc/ssl/fyms/fullchain.pem;
     ssl_certificate_key /etc/ssl/fyms/privkey.pem;
 
-    client_max_body_size 200m;
+    client_max_body_size 257m;
 
     location / {
         proxy_pass http://127.0.0.1:8961;
@@ -64,7 +64,7 @@ server {
 
 | 配置项 | 作用 |
 | --- | --- |
-| `client_max_body_size` | 允许上传较大的备份文件和插件 |
+| `client_max_body_size` | 上传 256 MiB 的备份时，另留 1 MiB 给表单 |
 | `X-Forwarded-For`、`X-Real-IP` | 传递访问者的真实 IP，用于访问限额和封禁 |
 | `Upgrade`、`Connection` | 转发 WebSocket，[远程控制](../../guide/activity/#远程控制)依赖它 |
 | `proxy_buffering off` | 不在代理上缓存视频，减少起播和拖动进度时的等待 |
