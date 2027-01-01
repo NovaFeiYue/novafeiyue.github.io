@@ -7335,14 +7335,14 @@
        },
        "EnabledFolders": {
         "type": "array",
-        "description": "`EnableAllFolders` 为 `false` 时，能看的媒体库编号。",
+        "description": "`EnableAllFolders` 为 `false` 时，能看的媒体库编号。在线影视库用 `emby_id`，新开放的库需单独加入。",
         "items": {
          "type": "string"
         }
        },
        "BlockedMediaFolders": {
         "type": "array",
-        "description": "不能看的媒体库编号。",
+        "description": "不能看的媒体库编号或库名，在线影视库用 `emby_id`。",
         "items": {
          "type": "string"
         }
@@ -8423,14 +8423,14 @@
            },
            "EnabledFolders": {
             "type": "array",
-            "description": "`EnableAllFolders` 为 `false` 时，能看的媒体库编号。",
+            "description": "`EnableAllFolders` 为 `false` 时，能看的媒体库编号。在线影视库用 `emby_id`，新开放的库需单独加入。",
             "items": {
              "type": "string"
             }
            },
            "BlockedMediaFolders": {
             "type": "array",
-            "description": "不能看的媒体库编号。",
+            "description": "不能看的媒体库编号或库名，在线影视库用 `emby_id`。",
             "items": {
              "type": "string"
             }
@@ -38770,7 +38770,7 @@
     ]
    },
    "post": {
-    "description": "通知的内容、重试规则和收到后怎样处理，见左侧文档的「通知」。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。",
+    "description": "同一事件发往同一地址只投递一份。重启后自动继续，超过 24 小时不再补发。响应丢失时可能重发，请按 `X-FYMS-Event-Id` 去重。签名请求的 `webhook-id` 与它相同。通知内容见左侧文档的「通知」。\n\n- **身份**：管理员的用户令牌或管理员 API 密钥。\n- **只读密钥**：不能使用，返回 403。\n- **来源**：FYMS 自有。",
     "operationId": "createWebhook",
     "requestBody": {
      "required": true,
@@ -39767,6 +39767,13 @@
           "type": "string",
           "description": "用户名，不能和别人重复。"
          },
+         "EnabledFolders": {
+          "type": "array",
+          "description": "只允许访问列出的媒体库。在线影视库用 `emby_id`。空数组表示一个都不允许，省略表示允许全部。",
+          "items": {
+           "type": "string"
+          }
+         },
          "Password": {
           "type": "string",
           "description": "密码，最长 72 个字节，一个汉字算 3 个。",
@@ -39907,14 +39914,14 @@
          },
          "EnabledFolders": {
           "type": "array",
-          "description": "`EnableAllFolders` 为 `false` 时，能看的媒体库编号。",
+          "description": "`EnableAllFolders` 为 `false` 时，能看的媒体库编号。在线影视库用 `emby_id`，新开放的库需单独加入。",
           "items": {
            "type": "string"
           }
          },
          "BlockedMediaFolders": {
           "type": "array",
-          "description": "不能看的媒体库编号。",
+          "description": "不能看的媒体库编号或库名，在线影视库用 `emby_id`。",
           "items": {
            "type": "string"
           }

@@ -7335,14 +7335,14 @@
        },
        "EnabledFolders": {
         "type": "array",
-        "description": "`EnableAllFolders` 為 `false` 時，能看的媒體庫編號。",
+        "description": "`EnableAllFolders` 為 `false` 時，能看的媒體庫編號。線上影視庫用 `emby_id`，新開放的庫需單獨加入。",
         "items": {
          "type": "string"
         }
        },
        "BlockedMediaFolders": {
         "type": "array",
-        "description": "不能看的媒體庫編號。",
+        "description": "不能看的媒體庫編號或庫名，線上影視庫用 `emby_id`。",
         "items": {
          "type": "string"
         }
@@ -8423,14 +8423,14 @@
            },
            "EnabledFolders": {
             "type": "array",
-            "description": "`EnableAllFolders` 為 `false` 時，能看的媒體庫編號。",
+            "description": "`EnableAllFolders` 為 `false` 時，能看的媒體庫編號。線上影視庫用 `emby_id`，新開放的庫需單獨加入。",
             "items": {
              "type": "string"
             }
            },
            "BlockedMediaFolders": {
             "type": "array",
-            "description": "不能看的媒體庫編號。",
+            "description": "不能看的媒體庫編號或庫名，線上影視庫用 `emby_id`。",
             "items": {
              "type": "string"
             }
@@ -38770,7 +38770,7 @@
     ]
    },
    "post": {
-    "description": "通知的內容、重試規則和收到後怎樣處理，見左側文件的「通知」。\n\n- **身分**：管理員的使用者權杖或管理員 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：FYMS 自有。",
+    "description": "同一事件傳送至同一網址只送一份。重新啟動後自動繼續，超過 24 小時不再補送。回應遺失時可能重送，請以 `X-FYMS-Event-Id` 辨識重複通知。已簽署要求的 `webhook-id` 與這個編號相同。通知內容見左側文件的「通知」。\n\n- **身分**：管理員的使用者權杖或管理員 API 金鑰。\n- **唯讀金鑰**：不能使用，會收到 403。\n- **來源**：FYMS 自有。",
     "operationId": "createWebhook",
     "requestBody": {
      "required": true,
@@ -39767,6 +39767,13 @@
           "type": "string",
           "description": "使用者名稱，不能和別人重複。"
          },
+         "EnabledFolders": {
+          "type": "array",
+          "description": "只允許存取列出的媒體庫。線上影視庫用 `emby_id`。空陣列表示一個都不允許，省略表示允許全部。",
+          "items": {
+           "type": "string"
+          }
+         },
          "Password": {
           "type": "string",
           "description": "密碼，最長 72 個位元組，一個漢字算 3 個。",
@@ -39907,14 +39914,14 @@
          },
          "EnabledFolders": {
           "type": "array",
-          "description": "`EnableAllFolders` 為 `false` 時，能看的媒體庫編號。",
+          "description": "`EnableAllFolders` 為 `false` 時，能看的媒體庫編號。線上影視庫用 `emby_id`，新開放的庫需單獨加入。",
           "items": {
            "type": "string"
           }
          },
          "BlockedMediaFolders": {
           "type": "array",
-          "description": "不能看的媒體庫編號。",
+          "description": "不能看的媒體庫編號或庫名，線上影視庫用 `emby_id`。",
           "items": {
            "type": "string"
           }

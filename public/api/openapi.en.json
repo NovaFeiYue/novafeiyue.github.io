@@ -7335,14 +7335,14 @@
        },
        "EnabledFolders": {
         "type": "array",
-        "description": "IDs of the libraries the user can see when `EnableAllFolders` is `false`.",
+        "description": "IDs of the libraries the user can see when `EnableAllFolders` is `false`. Use `emby_id` for online video libraries. Add newly shared libraries explicitly.",
         "items": {
          "type": "string"
         }
        },
        "BlockedMediaFolders": {
         "type": "array",
-        "description": "IDs of libraries the user can’t see.",
+        "description": "IDs or names of blocked libraries. Use `emby_id` for online video libraries.",
         "items": {
          "type": "string"
         }
@@ -8423,14 +8423,14 @@
            },
            "EnabledFolders": {
             "type": "array",
-            "description": "IDs of the libraries the user can see when `EnableAllFolders` is `false`.",
+            "description": "IDs of the libraries the user can see when `EnableAllFolders` is `false`. Use `emby_id` for online video libraries. Add newly shared libraries explicitly.",
             "items": {
              "type": "string"
             }
            },
            "BlockedMediaFolders": {
             "type": "array",
-            "description": "IDs of libraries the user can’t see.",
+            "description": "IDs or names of blocked libraries. Use `emby_id` for online video libraries.",
             "items": {
              "type": "string"
             }
@@ -38770,7 +38770,7 @@
     ]
    },
    "post": {
-    "description": "The Notifications guide covers the payload, the retry rules and how to handle deliveries.\n\n- **Access**: an administrator’s user token or an administrator API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: FYMS only.",
+    "description": "Subscriptions with the same URL share one delivery per event. Pending deliveries resume after a restart and expire after 24 hours. A lost response can cause a retry. Deduplicate by `X-FYMS-Event-Id`, which matches `webhook-id` on signed requests. See Notifications for the payload.\n\n- **Access**: an administrator’s user token or an administrator API key.\n- **Read-only keys**: not allowed, returns 403.\n- **Origin**: FYMS only.",
     "operationId": "createWebhook",
     "requestBody": {
      "required": true,
@@ -39767,6 +39767,13 @@
           "type": "string",
           "description": "The username. Must be unique."
          },
+         "EnabledFolders": {
+          "type": "array",
+          "description": "Limit access to the listed libraries. Use `emby_id` for online video libraries. An empty array grants access to none. Omit to allow all.",
+          "items": {
+           "type": "string"
+          }
+         },
          "Password": {
           "type": "string",
           "description": "The password, up to 72 bytes; a Chinese character counts as 3.",
@@ -39907,14 +39914,14 @@
          },
          "EnabledFolders": {
           "type": "array",
-          "description": "IDs of the libraries the user can see when `EnableAllFolders` is `false`.",
+          "description": "IDs of the libraries the user can see when `EnableAllFolders` is `false`. Use `emby_id` for online video libraries. Add newly shared libraries explicitly.",
           "items": {
            "type": "string"
           }
          },
          "BlockedMediaFolders": {
           "type": "array",
-          "description": "IDs of libraries the user can’t see.",
+          "description": "IDs or names of blocked libraries. Use `emby_id` for online video libraries.",
           "items": {
            "type": "string"
           }

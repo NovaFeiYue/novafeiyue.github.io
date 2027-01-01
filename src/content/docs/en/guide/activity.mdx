@@ -45,6 +45,8 @@ To investigate a problem, set `FYMS_FILE_LOG_LEVEL` to `debug` in `docker-compos
 
 FYMS can send an HTTP request to an address you choose when a title is added, playback starts, a backup fails and so on. Go to **Settings → Notifications & webhooks**, select **New subscription** under **Outgoing notifications**, enter a name and target URL, choose the events and select **Create subscription**. Then select **Test** to make sure it arrives.
 
+After a restart or power outage, the primary node resumes pending notifications within their 24-hour lifetime. An unconfirmed delivery may arrive again. Receivers can [deduplicate by event ID](../../api/webhooks/#retries).
+
 | Group | Events |
 | --- | --- |
 | Library | Media added, media removed |

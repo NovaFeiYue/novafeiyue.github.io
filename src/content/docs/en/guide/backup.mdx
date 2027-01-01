@@ -80,6 +80,8 @@ Watch history is matched to titles in your libraries, so do this step only after
 
 Restoring replaces the settings you selected with those in the backup. It doesn’t delete anything extra on the new host. If a user already exists there, their password and permissions stay as they are. API keys aren’t included in backups, so create them again.
 
+For newly restored users, FYMS matches online video libraries by ID and name. If a blocked library can’t be matched, the preview warns you and the account can access only confirmed local libraries. For older backups without online library selections, restricted accounts get the online video libraries open at restore time. Review [library access](../users/#library-access) after restoring.
+
 Settings include the server language. Review the preview before restoring music. If tracks are missing from a playlist in a new backup, FYMS skips that playlist and keeps the existing copy. Older backups have no per-playlist track counts, so FYMS can’t detect missing tracks in individual playlists. If an older backup is missing the entire track list section, FYMS skips all playlists. A playlist explicitly saved as empty is restored as empty.
 
 ### Restoring watch history from before a split

@@ -16,21 +16,23 @@ Each user has their own watch progress, favorites, playlists and history. Create
 | --- | --- |
 | Standard user | Can open all libraries |
 | Watch only | Can open all libraries, but can’t download |
-| Limited guest | An administrator selects local libraries and music sources. One stream at a time |
+| Limited guest | An administrator selects local libraries, online video libraries and music sources. One stream at a time |
 
 Then give them the FYMS address, their username and password.
 
 ## Library access
 
-Select **Edit** next to a user, turn off **Allow all libraries** and choose the ones they can open. Local music libraries and online music sources are listed here too.
+When adding or editing a user, turn off **Allow all libraries** and select each library they can access. The list includes local libraries, online video libraries open to users and online music sources.
 
-Online video libraries have separate settings. Users can still access online video libraries open to users even when you select no libraries here. Check **Libraries → Online media** before creating a guest account.
+The upgrade selects all currently open online video libraries for existing users with limited library access and for the **Limited guest** template. Select libraries opened later individually. Clearing a selection hides the titles and their playback history. Restoring access brings back the user’s favorites and watch history.
 
 <Shot name="doc-user" alt="Editing a user, with access to all libraries turned off and only Movies selected" sizes="(max-width: 40rem) 92vw, 36rem" class="figure narrow" />
 
 While **Allow all libraries** is on, the user can also open any library you add later.
 
-To change several users at once, select them in the list and choose **Libraries** or **Change permissions**.
+To change several users at once, select them in the list and choose **Libraries** or **Change permissions**. Setting library access in bulk replaces the entire list. To add a library while keeping each user’s other selections, edit users individually. Applying a permissions template leaves the list alone unless you change it.
+
+When syncing permissions, include the `emby_id` of each allowed online video library in `EnabledFolders`. Sending only local library IDs revokes online library access. `BlockedMediaFolders` takes precedence, including online library IDs already listed there.
 
 ## Permissions
 

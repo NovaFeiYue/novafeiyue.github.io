@@ -50,7 +50,11 @@ Playback events also carry `User`, `Session` and `PlaybackInfo`. In `library.del
 
 ## Retries
 
-Any 2xx status means you received it. After any other status, a timeout or a connection failure, FYMS tries again 2, 4 and 8 seconds later, then gives up. The same event can arrive twice, so record it before acting on it. Notifications that haven’t gone out are lost if FYMS restarts.
+Return a 2xx response after handling the request. If delivery fails, times out or loses the connection, FYMS retries after delays of 2, 4 and 8 seconds, for up to four attempts in total. Manual tests run once.
+
+After a restart or power outage, the primary node resumes pending deliveries. Events expire 24 hours after FYMS records them. For new titles, the clock starts at import. If several subscriptions send the same event to one URL, FYMS sends one request, preferring a signed subscription.
+
+If the primary node can’t record a successful response, you may receive the event again. Every request includes `X-FYMS-Event-Id`. Retries reuse that ID, and signed requests use the same value for `webhook-id`. Store the IDs you’ve processed and return 2xx for duplicates without processing them again.
 
 FYMS checks the subscription before each retry. Retries stop if you delete or disable it, change its URL or unsubscribe from the event. Requests already in flight may still arrive.
 

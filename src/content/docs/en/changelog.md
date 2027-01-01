@@ -11,6 +11,9 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 ### Upgrade notes
 
 - **[Back up the database and data directory](../start/upgrade/) before upgrading.** FYMS will separate seasons and episodes in the database. It won’t move any media files. Neither change has an undo command. To restore the old grouping and watch history, you need the database backup from before the upgrade. A JSON export from the dashboard won’t restore the grouping.
+- **Upgrade the primary node before the edge nodes.** Notifications held only in memory by the old version can’t be recovered.
+- **FYMS updates the search index for existing titles in the background.** New search options such as Pinyin may miss some older titles until the update finishes. Try the original title in the meantime. The update resumes after a restart. No rescan is needed.
+- **Users with access to selected libraries keep access to the online video libraries already open to them.** The upgrade selects those libraries automatically. An explicit block by online library ID now takes precedence. Select newly opened libraries under **Access & security → Users**. If you sync permissions with a script, include the IDs of the allowed online libraries in the list.
 - **Accounts limited to one stream may need to retry the next episode.** If you were watching during the upgrade, the old server may still hold your slot. If switching episodes returns HTTP 429, try again about two minutes after playback on the old server stopped.
 - **Seasons in one folder.** About 45 seconds after startup, the primary node starts sorting existing files into seasons by filename. For example, `S01E01` and `S02E01` go into different seasons. Files without a clear season number stay in their current season. No scan is needed. See [Multiple seasons in one folder](../guide/libraries/#multiple-seasons-in-one-folder).
 - **Episodes on the next regular scan.** Once the scanner can read all the files, it separates unrelated files grouped under episode 0 and splits multipart episodes into their parts. If files are missing, FYMS waits for a later scan. It leaves episode numbers set by an administrator alone. See [How FYMS reads episode numbers](../guide/libraries/#how-fyms-reads-episode-numbers).
@@ -25,11 +28,19 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 - FYMS checks season and episode markers in the filename, then the matching NFO file, then other filenames in the folder. It recognizes names like `S2EP26`, `Ch045`, `01.mkv` and `NightWatch09.mkv`. Files without an episode number appear separately under their filenames. See the count under **Metadata → Probe & backfill → Backfill → No episode number**.
 - `S01E02-Part1` and `S01E02-Part2` appear separately. The next episode after Part 1 is Part 2. Different resolutions of the same part are still available as versions.
 - When an entire season has no episode numbers, the episode list and next episode follow air date, then filename. FYMS reads `premiered` or `aired` from the NFO file or a full date in the filename.
+- Unified search now matches titles, actors and collections by full Pinyin, initials and Simplified or Traditional Chinese. For a title pronounced Chao Deng, try `chaodeng` or `cd`. You can also search for `ABC-123` as `ABC123`.
+- Administrators can [select individual online video libraries](../guide/users/#library-access) for each user. Removing access hides the titles but keeps favorites and watch history.
+- To show one poster for a show spread across folders in one library, turn on **Merge folders of the same show** under **Libraries → Virtual libraries → Settings**. It’s off by default. Seasons and episodes appear together, with a version picker for duplicate episodes. Files stay in place and keep their own playback positions. When you turn it off, each poster keeps favorites and watched status.
+- You can’t delete a merged show, season or episode. Open **Manage** on the show, select **Split off** for the folder you want to delete, then open the separate show to delete it. You can also check why folders stayed separate or select **Merge another folder**. See [One poster for a show in several folders](../guide/libraries/#one-poster-for-a-show-in-several-folders).
 
 ### Fixes
 
 **Scanning and watch history**
 
+- If you rename a movie folder, show folder or parent folder, or move it within a library, the next scan can match it even if FYMS missed the rename event. A match keeps the item ID, favorites and progress.
+- When you move files between libraries or in batches, FYMS may have already removed the old entries. If the files return within 90 days, FYMS restores each user’s favorites, watched status and progress for unique matches they can access. Conflicting IDs, ambiguous matches and items deleted by an administrator are excluded. See [Recovering watch history when files return](../guide/libraries/#recovering-watch-history-when-files-return).
+- Numbers in disc menus, opening and closing credits and trailers no longer take episode numbers from the main show. A scan separates extras grouped as versions once all files are available. Explicit season and episode numbers in filenames and episode numbers in matching NFO files still take precedence.
+- FYMS also recognizes `S02EP15END`, `S02EE01` and `S02EPP01`. When only new files without season numbers remain in a show folder, FYMS no longer assigns them to a previously emptied season.
 - A number in an episode title could override `S01E1485`. A show title containing `3x3` could be read as season 3, episode 3. FYMS now checks explicit markers and other files in the folder.
 - Changing only the resolution or container, or renaming `1.mkv` to `01.mkv`, could lose progress and favorites. Emptying one of two folders for the same season could remove episodes from both.
 - When you delete the main file, the remaining versions keep the item ID, favorites and watched status. Each retains its own playback position. Scans also remove missing versions when it’s safe to do so. If a missing file prevents a split, check the mount first. If the file is gone for good, remove that version from the details page.
@@ -75,6 +86,7 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 - Uploading a backup close to 256 MiB could fail because the form counted against the file limit. FYMS now accepts the full 256 MiB. If you use a reverse proxy, allow a 257 MiB request body.
 - A failed cloud backup could overwrite a successful one made in the same second. Each upload now has its own name. FYMS keeps older backups if it can’t verify the upload. Alerts track each schedule separately and stop after recovery.
 - Re-enabling a task chain could replay old completions. Chains now respond only to tasks that finish after activation. FYMS checks for cycles when you save. FYMS retries saving task results after a brief database outage.
+- After a restart or power outage, the primary node resumes pending notifications and webhooks. They expire after 24 hours, measured from import for new titles. Receivers can [deduplicate requests](../api/webhooks/#retries) by `X-FYMS-Event-Id`.
 - Pending retries stop if you delete or disable a notification subscription, change its URL or unsubscribe from an event. Edge nodes keep their copies when an image folder is missing on the primary node.
 
 **Access and logs**
@@ -86,10 +98,11 @@ For instructions, see [Upgrading and rolling back](../start/upgrade/). Back up t
 
 - The home page loads recent additions in batches and displays posters as you scroll. Switching between video and music lists repeatedly uses less memory.
 - Large libraries can keep importing files while FYMS rebuilds the search index. Rescans skip unchanged episodes. Subtitle updates and cleanup of missing versions also take less time.
-- Recent additions, similar titles and search results load progress for the current page only, reducing the wait for viewers with long watch histories.
-- In a test library with 900,000 episodes and watch history for 400 shows, finding the next episodes took under 0.1 seconds, down from about 90 seconds.
+- Large libraries return exact counts by library and media type faster. Pages near the end of lists sorted by name, rating or date load faster, and notifications go out sooner after large imports.
+- Users with long watch histories spend less time loading **Continue watching**, listing watched titles and finding the next episode. Recent additions, similar titles and search results load progress only for the current page. In a test library with 900,000 episodes and watch history for 400 shows, finding the next episodes took under 0.1 seconds, down from about 90 seconds.
+- Online video libraries are faster at filtering by genre or studio, counting favorites and playable episodes, and finding similar titles. Background tasks also spend less time finding titles with missing metadata.
 - Previews and restores of large backups are faster because FYMS can reuse data it has already read.
-- Actor searches, paging by rating and exports by name from a single library take less time. FYMS also counts files awaiting probing and watched episodes of online shows faster.
+- Actor searches and exports by name from a single library take less time. FYMS also counts files awaiting probing and watched episodes of online shows faster.
 
 ## 1.12.0
 

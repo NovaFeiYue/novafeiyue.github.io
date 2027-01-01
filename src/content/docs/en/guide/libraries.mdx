@@ -102,7 +102,8 @@ Episode numbers can have up to four digits. Sort files into the seasons your met
 
 Include the season and episode in each filename. For example, `Night Watch S01E01.mkv` and `Night Watch S02E01.mkv` go into seasons 1 and 2. `Night Watch S00E01.mkv` goes into Specials.
 
-- A new file labeled only `E05` goes into season 1. When FYMS gets the episode number from an NFO file, it also uses the season from that file. In a shared folder, `2x05` identifies the episode. Use `S02E05` to put it in season 2.
+- A file labeled only `E05` defaults to season 1 if there’s no other season information. When FYMS gets the episode number from an NFO file, it also uses the season from that file. In a shared folder, `2x05` identifies the episode. Use `S02E05` to put it in season 2.
+- If none of the filenames specify a season, new files inherit a season only if files from that season remain in the folder. If `E02` was assigned to season 2 this way and you add `S02E02`, they stay separate unless the matching NFO file confirms the season for `E02`.
 - If the show folder names one season and a file names another, FYMS skips automatic sorting for that folder. If a season already has a folder, put new files for it there.
 - After an upgrade, FYMS separates seasons automatically. If the destination season already has that episode or an administrator set the episode number, the original entry stays in place. See [Upgrading and rolling back](../../start/upgrade/).
 
@@ -111,6 +112,8 @@ Include the season and episode in each filename. For example, `Night Watch S01E0
 1. FYMS checks the filename for a season and episode like `S2EP26` or `1x02`, then for episode markers such as `EP07` or `Ch045`.
 2. It checks `<season>` and `<episode>` in a matching NFO file, such as `Prologue.nfo` for `Prologue.mkv`.
 3. It compares filenames in the folder, such as `NightWatch01.mkv` and `NightWatch02.mkv`. A filename like `01.mkv` also works on its own.
+
+Numbers in disc menus, credits and trailers, such as `[Menu01_2]`, `NCOP01` and `NCED02`, no longer count as regular episode numbers. FYMS still uses explicit season and episode numbers, episode numbers from matching NFO files and numbers in the specials folder. Scans separate extras previously grouped with episodes once all files are available.
 
 Files with no episode number appear separately under their filenames. If the whole season is unnumbered, the episode list and next episode follow air date, then filename. If only some files lack numbers, they appear last and are skipped when choosing the next episode.
 
@@ -147,7 +150,7 @@ If the files are named differently, or are in separate folders, FYMS still merge
 - They have the same TMDB, IMDb, Douban or Bangumi ID.
 - The filename or folder name matches the title. A shared ID isn’t enough, because organizing tools sometimes write one ID to several different movies.
 
-Uncertain matches stay separate, for example when the sequel number differs or the years are more than one apart. A TV show spread over several folders isn’t merged.
+Movies stay separate when the match is uncertain, for example if the sequel numbers differ or the years are more than one apart.
 
 FYMS checks for versions about 40 seconds after it starts, and again when the library changes, at least 5 minutes apart. A version you’ve just added may therefore appear on its own for a few minutes. Merging only changes what is shown. It doesn’t move or delete files.
 
@@ -157,7 +160,18 @@ If a movie still has several posters, select **Manage** on the details page and 
 
 Favorites, watched status and progress apply to the whole movie. If any version is a favorite, the movie is a favorite. If you stopped partway, playback continues with the version you were watching.
 
+#### One poster for a show in several folders
+
+By default, each folder has its own poster. To combine folders in the same library, turn on **Merge folders of the same show** under **Libraries → Virtual libraries → Settings**. Files stay in place. You see all seasons and episodes together, with a choice of versions for each shared episode. Specials stay separate.
+
+FYMS checks the show ID, title or folder name, and the season and episode numbers of every file. If two copies of a season overlap but end on different episodes, they could be different cuts. The entire show stays separate. If one folder is missing the latest episode, FYMS checks again when it catches up.
+
+- Open **Manage** on the show’s details page to see why folders stayed separate or select **Merge another folder**. Manual merges still require consistent episode numbering.
+- FYMS copies favorites and watched status to each folder when it merges them. Each poster keeps those records when you turn the setting off. Playback positions always stay with the individual files.
+
 #### Deleting one version
+
+You can’t delete a merged show, season or episode, even from a player. Open **Manage** on the show and select **Split off** for the folder you want to delete. Then open the separate show to delete it. If you just turned merging off, wait for the posters to separate first.
 
 Deleting files from disk requires [write access to the media folder](../reference/#writing-to-media-folders).
 
@@ -230,6 +244,12 @@ Walking through a large cloud drive takes a long time. For those, set the interv
 
 If you overwrite a file with a new one of the same name, such as a better-quality version, a normal scan may not notice, because the filenames in the folder haven’t changed. Select **Force rescan** instead. It rereads all files, NFO files and images, and takes longer than a normal scan.
 
+### Renaming and moving folders
+
+When renaming or moving a movie, show or parent folder within a library, finish the move before scanning if possible. Even if file monitoring missed the rename event, a scan can match filenames, folder names, metadata IDs and file details. Matched items keep their IDs, favorites and playback positions.
+
+Names such as `01.mkv` and `S01E01.strm` may not identify a show after you rename its folder. Add an NFO file with the show ID before moving it. If you move files in batches or between libraries, scan the affected libraries after the move.
+
 ## When files are deleted
 
 When a file is deleted from a media folder, the next scan removes the title.
@@ -242,11 +262,19 @@ So that you don’t lose records when cloud storage or a drive goes offline, FYM
 - a subfolder that held several titles is suddenly empty;
 - more than half of the contents disappear at once, and that’s at least 20 movies or shows, or at least 200 episodes.
 
-Mount the storage and scan again, and everything returns to normal, including favorites and watch progress. If you did delete the files, go to **Deletions to confirm** at the top of **Libraries → Scanning** and select **I deleted them**. This also deletes favorites and watch progress for those titles, and it can’t be undone.
+Remount the storage and scan again to bring back the titles with their favorites and progress. If you’re sure the files are gone, go to **Deletions to confirm** at the top of **Libraries → Scanning** and select **I deleted them**.
 
 <Shot name="doc-holds" alt="Deletions to confirm, showing that 16 titles in /mnt/movies are missing" sizes="(max-width: 50rem) 92vw, 46rem" class="figure" />
 
 **Delete this library** on a library’s settings page removes only the records in FYMS. The files on disk stay where they are.
+
+### Recovering watch history when files return
+
+When scans, file monitoring or external notifications remove missing items, FYMS keeps each user’s records for up to 90 days. This includes removals you confirm after a scan. Only the latest one million records across the server are kept. Deleting a title or removing a library folder yourself skips this step. Records lost before the upgrade can’t be recovered this way.
+
+- When a file appears in any library, FYMS checks the movie ID or the show ID plus season and episode numbers. Without an ID, it needs a matching full filename and video size and enough information to identify the title. The size of a STRM text file doesn’t count. Without the video size or a metadata ID, FYMS can’t recover records for a removed STRM entry.
+- For a unique match, FYMS restores favorites, watched status and progress to the original user if they have access. If they regain access during the retention period, FYMS tries again. Newer records take precedence.
+- Conflicting IDs, years, episode parts or content fingerprints prevent recovery, as do ambiguous matches and episodes awaiting a split. If versions arrive in batches, FYMS waits until it can match each file the user played.
 
 ## Import filters
 

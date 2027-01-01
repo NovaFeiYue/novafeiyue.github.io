@@ -46,6 +46,9 @@ The new version updates the database the first time it starts. With a large libr
 
 When the command returns, sign in, check the version, play a video and switch episodes. Scan a small library first. Check episode 0, multipart episodes, favorites and progress before resuming the paused tasks. On multi-node installations, start the primary node first, then the edge nodes on the same version.
 
+- The primary node updates the search index for existing titles in the background. If Pinyin or initials miss a title, try its original name. No rescan is needed.
+- FYMS selects currently open online video libraries for users with limited access. Review [library access](../../guide/users/#library-access), especially for accounts managed by external tools. Select libraries opened later individually.
+
 For accounts limited to one stream, allow 125 seconds between the last video transfer on the old server and reopening playback. You can run the backup during this time. Switching episodes before the old slot expires may return HTTP 429. Wait about two minutes and retry. Leave Redis intact.
 
 ### Episodes or favorites have moved
@@ -75,6 +78,10 @@ Then run the two upgrade commands above. Your data and settings aren’t affecte
 ## Roll back
 
 Before switching back to 1.12.0 temporarily for playback, stop scans and file monitoring. Switching images leaves the new seasons in place. Scanning with the old version can group separate episodes together again.
+
+- If you enabled **Merge folders of the same show**, turn it off and wait for the posters to separate. Each keeps the favorites and watched status copied during the merge.
+- Let the primary node finish sending [outgoing notifications](../../api/webhooks/#retries). Roll back edge nodes first, then the primary node. The old version ignores pending deliveries.
+- The old version gives ordinary users access to all open online video libraries again. The upgrade selects libraries automatically only once. After upgrading again, check accounts created and libraries opened while running the old version.
 
 For a full rollback, stop FYMS and save the current database and data directory separately. Restore the old image, database and matching data directory as described below. You’ll need to recover any watch history, users and settings added since the backup separately. Media files aren’t affected.
 
