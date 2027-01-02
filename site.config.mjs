@@ -23,7 +23,7 @@ export default {
   released: true,
   // 等换上正式域名后再改成 true 开放搜索引擎收录。为 false 时全站带 noindex, nofollow、不出站点地图、robots.txt 允许抓取以便搜索引擎读到 noindex。
   indexing: false,
-  latest: { version: '1.12.0', date: '2027-01-01' },
+  latest: { version: '1.13.0', date: '2027-01-02' },
   origin: site.origin,
   base: site.pathname.replace(/\/$/, ''),
   repo: 'https://github.com/NovaFeiYue/novafeiyue.github.io',

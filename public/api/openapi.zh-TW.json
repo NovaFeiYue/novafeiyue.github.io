@@ -7811,7 +7811,7 @@
  },
  "info": {
   "title": "FYMS API",
-  "version": "next",
+  "version": "1.13.0",
   "description": "第三方播放器和自動化程式可以使用的 API。媒體庫、播放和使用者部分相容 Emby 的協定，音樂部分另外提供 OpenSubsonic 和 FYMS 自有的 API。\n\n路徑前面可以加 `/emby`，例如 `/emby/System/Info/Public`，結果相同。OpenSubsonic、Navidrome 相容和彈彈play 相容的 API 不能加。沒有寫進這份文件的 API 隨時可能改變，不要依賴。"
  },
  "openapi": "3.1.0",

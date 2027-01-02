@@ -46,10 +46,22 @@ The new version updates the database the first time it starts. With a large libr
 
 When the command returns, sign in, check the version, play a video and switch episodes. Scan a small library first. Check episode 0, multipart episodes, favorites and progress before resuming the paused tasks. On multi-node installations, start the primary node first, then the edge nodes on the same version.
 
-- The primary node updates the search index for existing titles in the background. If Pinyin or initials miss a title, try its original name. No rescan is needed.
+- If you first installed a version earlier than 1.10.0, legacy search is still in use after the upgrade. To search by Pinyin, by initials, or across Simplified and Traditional Chinese, an administrator needs to [turn on the new search](#turn-on-the-new-search).
 - FYMS selects currently open online video libraries for users with limited access. Review [library access](../../guide/users/#library-access), especially for accounts managed by external tools. Select libraries opened later individually.
 
 For accounts limited to one stream, allow 125 seconds between the last video transfer on the old server and reopening playback. You can run the backup during this time. Switching episodes before the old slot expires may return HTTP 429. Wait about two minutes and retry. Leave Redis intact.
+
+### Turn on the new search
+
+Searching by full Pinyin, by initials, or across Simplified and Traditional Chinese requires the new search. So does showing actors in web search results. It’s on by default if you first installed FYMS with 1.10.0 or later. If you installed an earlier version and never switched, legacy search is still in use after the upgrade. An administrator can turn on the new search:
+
+1. Go to **Settings → Search & images** and check **In use** under **Search**. If it says **New search**, there’s nothing to do.
+2. If it says **Legacy search**, select **Use new search** and confirm. This switches search on the web and in clients.
+3. The primary node builds the index in the background. No rescan is needed. Until it’s done, **In use** says **Using legacy search until new search is ready**, and you can still search by original title. Pinyin and the other options work once it says **New search**.
+
+To switch back, select **Use legacy search** in the same place.
+
+If you already used the new search before upgrading, FYMS adds the new spellings for existing titles in batches and resumes after a restart. If you can’t find an older title in the meantime, search by its original title.
 
 ### Episodes or favorites have moved
 
@@ -94,7 +106,7 @@ For a full rollback, stop FYMS and save the current database and data directory 
 2. In `docker-compose.yml`, set `image` to the version you had before, for example:
 
    ```yaml
-       image: %fyms-image%:v1.11.0
+       image: %fyms-image%:v1.12.0
    ```
 
 3. Put the pre-upgrade data directory back in place, restore the matching database and start FYMS:
