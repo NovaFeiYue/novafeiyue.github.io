@@ -940,12 +940,20 @@ html:not(.js) .v3-scene-dots {
   will-change: opacity, transform;
 }
 
-/* 左下压暗，画在小图里，见 home-previews.ts */
+/* 左下压暗，画在小图里，见 home-previews.ts。文件名阶段和海报墙阶段各一层，换阶段时互相淡入淡出，直接换图会整屏闪一下 */
 .library-shade {
   position: absolute;
   inset: 0;
   background-size: 100% 100%;
-  will-change: transform;
+  transition: opacity 420ms var(--v3-ease-io);
+  will-change: opacity;
+}
+.library-shade.is-filename,
+.is-filename-phase > .library-shade {
+  opacity: 0;
+}
+.is-filename-phase > .library-shade.is-filename {
+  opacity: 1;
 }
 
 .library-overlay.is-visible {
@@ -1774,6 +1782,7 @@ html:not(.js) .v3-scene-dots {
   transform: scaleX(var(--hero-timer, 0));
   background: var(--v3-accent);
   border-radius: inherit;
+  will-change: transform;
 }
 
 .dock-item {
@@ -3316,6 +3325,12 @@ html:not(.js) .v3-scene-dots {
   }
   html.js .phone-video-pill,
   html.js .phone-video-badge { z-index: 1; }
+
+  /* 切屏由脚本接管，不让浏览器同时滚动页面，否则惯性滚动会和转场互相拉扯，地址栏也跟着伸缩。屏内的长内容照常上下滑。 */
+  html.js .cinema-sticky,
+  html.js .v3-nav-wrap,
+  html.js .v3-scene-dots { touch-action: pan-x pinch-zoom; }
+  html.js .cinema-sticky [data-scene-scroll] { touch-action: pan-x pan-y pinch-zoom; }
 }
 
 /* ==========================================================================
@@ -3337,6 +3352,21 @@ html:not(.js) .v3-scene-dots {
 }
 
 @media (max-width: 900px) {
+  /* 背后的画面每帧都在动，手机上实时模糊来不及算，玻璃会跟着闪。这里用接近不透明的底色，高光和投影不变。 */
+  .lg-glass,
+  html.lg-svg-refract .lg-refract,
+  .v3-nav .v3-nav-end .lang > div {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .v3-nav,
+  .v3-nav.is-deep {
+    --lg-tint: rgba(11, 15, 23, 0.9);
+  }
+  .v3-nav .v3-nav-end .lang > div {
+    background: rgba(12, 16, 26, 0.96);
+  }
+
   .v3-nav-links-shell {
     display: none;
   }
@@ -3404,6 +3434,7 @@ html:not(.js) .v3-scene-dots {
 
   /* 手机端同样保持七屏一划一屏舞台；每屏顶部留足 92px+ 绝不被导航盖住，超长屏内部可滚 */
   .v3-scene-dots {
+    --lg-tint: rgba(13, 18, 28, 0.72);
     right: 6px;
     padding: 7px 3px;
     gap: 5px;
@@ -3436,7 +3467,6 @@ html:not(.js) .v3-scene-dots {
     inset: -3% -10%;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
-    filter: blur(7px);
   }
   .soft-col[data-col='0'],
   .soft-col[data-col='4'] {
@@ -3454,13 +3484,6 @@ html:not(.js) .v3-scene-dots {
   }
   .library-overlay {
     padding: 92px 26px 24px 18px;
-    background: linear-gradient(180deg, transparent 22%, rgba(8, 10, 16, 0.74) 64%, rgba(8, 10, 16, 0.94) 100%);
-  }
-  .library-overlay.is-filename-phase {
-    background: linear-gradient(0deg, rgba(8, 10, 16, 0.52) 0%, rgba(8, 10, 16, 0) 28%);
-  }
-  .library-shade {
-    display: none;
   }
   .smart-wall-layer {
     padding: 94px 28px 36px 16px;

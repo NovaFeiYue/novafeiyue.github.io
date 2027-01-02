@@ -540,9 +540,13 @@ function initSceneDirector() {
     cinema.style.height = `${SCENE_COUNT * metrics.vh}px`
   }
 
+  // 地址栏收起后视口比一屏高，末屏滚不到整数位置，按实际能滚到的最远处算
+  const scrollYOf = (pos: number) =>
+    Math.min(Math.round(pos * metrics.vh), document.documentElement.scrollHeight - window.innerHeight)
+
   const syncScrollBarToScene = (idx: number) => {
     programmaticScrollUntil = performance.now() + 380
-    window.scrollTo({ top: Math.round(idx * metrics.vh), behavior: 'auto' })
+    window.scrollTo({ top: scrollYOf(idx), behavior: 'auto' })
   }
 
   const paintScenePos = (pos: number) => {
@@ -648,8 +652,15 @@ function initSceneDirector() {
 
   const springBack = (dest: number) => {
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0 }
-    if (Math.abs(scenePos - dest) < 0.001) {
+    // 手指接住没播完的转场再松开，落定的可能不是出发那一屏
+    const settle = () => {
+      animActive = false
       paintScenePos(dest)
+      if (dest !== currentScene) onSceneSettled(dest)
+      else document.documentElement.dataset.transitioning = '0'
+    }
+    if (Math.abs(scenePos - dest) < 0.001) {
+      settle()
       return
     }
     animActive = true
@@ -662,11 +673,7 @@ function initSceneDirector() {
       const t = clamp((now - start) / dur)
       paintScenePos(lerp(from, dest, easeOutCubic(t)))
       if (t < 1) animRaf = requestAnimationFrame(step)
-      else {
-        animActive = false
-        paintScenePos(dest)
-        document.documentElement.dataset.transitioning = '0'
-      }
+      else settle()
     }
     animRaf = requestAnimationFrame(step)
   }
@@ -816,10 +823,11 @@ function initSceneDirector() {
   let touchLastT = 0
   let touchPrevT = 0
   let touchOrigin = 0
+  let touchFrom = 0
 
   const isTouchExcluded = (target: EventTarget | null) => {
     if (!(target instanceof Element)) return false
-    return Boolean(target.closest('.gw-pair-wrap, [data-lang-menu], .menu'))
+    return Boolean(target.closest('[data-lang-menu], .menu'))
   }
 
   window.addEventListener('touchstart', e => {
@@ -847,15 +855,23 @@ function initSceneDirector() {
         touchActive = false
         return
       }
-      if (Math.abs(totalDy) < 8) return
       const dir = totalDy > 0 ? 1 : -1
-      if (canInnerScroll(e.target, dir)) {
+      const inner = !animActive && canInnerScroll(e.target, dir)
+      if (Math.abs(totalDy) < 8) {
+        // 一开始就拦下。浏览器先滚起来就再也拦不住，会和转场抢滚动
+        if (e.cancelable && Math.abs(totalDy) > Math.abs(totalDx) && (animActive || !(inner || canInnerScroll(e.target, -dir)))) e.preventDefault()
+        return
+      }
+      if (inner) {
         touchActive = false
         return
       }
-      markScenesReady([touchOrigin + dir])
+      markScenesReady([Math.round(scenePos) + dir])
       touchEngaged = true
+      // 从画面现在的位置接着拖。转场播到一半被接住时，按整屏算会跳一大截
       if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; animActive = false }
+      touchOrigin = Math.round(scenePos)
+      touchFrom = scenePos
     }
 
     e.preventDefault()
@@ -865,7 +881,7 @@ function initSceneDirector() {
     touchLastT = performance.now()
 
     const offset = clamp(totalDy / (metrics.vh * 0.78), -0.42, 0.42)
-    paintScenePos(clamp(touchOrigin + offset, 0, SCENE_COUNT - 1))
+    paintScenePos(clamp(touchFrom + offset, 0, SCENE_COUNT - 1))
   }, { passive: false })
 
   const endTouch = () => {
@@ -905,7 +921,7 @@ function initSceneDirector() {
   window.addEventListener('scroll', () => {
     const now = performance.now()
     if (now < programmaticScrollUntil || animActive || touchEngaged) return
-    if (Math.abs(window.scrollY - currentScene * metrics.vh) <= 8) return
+    if (Math.abs(window.scrollY - scrollYOf(currentScene)) <= 8) return
     if (now - lastContentPointerAt < 450) {
       syncScrollBarToScene(currentScene)
       return
@@ -958,7 +974,7 @@ function initSceneDirector() {
     if (!Number.isInteger(idx)) return
     if (idx === targetScene) {
       lastContentPointerAt = performance.now()
-      if (!animActive && Math.abs(window.scrollY - currentScene * metrics.vh) > 8) {
+      if (!animActive && Math.abs(window.scrollY - scrollYOf(currentScene)) > 8) {
         syncScrollBarToScene(currentScene)
       }
       return
@@ -983,8 +999,9 @@ function initSceneDirector() {
     lastResizeW = w
     lastResizeH = h
     measure()
-    paintScenePos(currentScene)
-    syncScrollBarToScene(currentScene)
+    // 转场和拖动中途只按新尺寸重画，不跳回整屏
+    paintScenePos(scenePos)
+    if (!animActive && !touchEngaged) syncScrollBarToScene(currentScene)
   }, { passive: true })
 
   window.addEventListener('pageshow', event => {

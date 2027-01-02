@@ -401,6 +401,16 @@ img { display: block; max-width: 100%; height: auto; }
 
 @media (max-width: 900px) {
   .bar { top: 10px; }
+  /* 顶栏固定在滚动的内容上面。手机上用接近不透明的底色，不做实时模糊，免得滚动时闪。 */
+  .bar-in,
+  .bar .menu > div,
+  .bar [data-lang-menu] > div {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .bar-in,
+  .bar-in.is-deep { --lg-tint: rgba(12, 16, 25, 0.92); }
+  .bar [data-lang-menu] > div { background: rgba(14, 18, 28, 0.96); }
   .bar-in { width: 100%; justify-content: space-between; padding: 6px 8px 6px 14px; }
   .bar-links-shell { display: none; }
   .menu { display: block; position: relative; }
@@ -423,7 +433,7 @@ img { display: block; max-width: 100%; height: auto; }
     position: absolute; right: 0; top: calc(100% + 10px);
     min-width: 204px; padding: 8px;
     border-radius: 18px;
-    --lg-tint: rgba(14, 18, 28, 0.88);
+    --lg-tint: rgba(14, 18, 28, 0.96);
   }
   .menu > div a {
     display: block; padding: 11px 14px;

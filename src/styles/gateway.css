@@ -115,6 +115,13 @@ html.gw-html:not([data-gw-scene="0"]) .lang-hint {
   overflow: clip;
   will-change: opacity;
 }
+/* 切屏由脚本接管，不让浏览器同时滚动页面。屏内的长内容照常上下滑。 */
+@media (prefers-reduced-motion: no-preference) {
+  html.gw-html .gw-stage,
+  html.gw-html .bar,
+  html.gw-html .gw-scene-dots { touch-action: pan-x pinch-zoom; }
+  html.gw-html .gw-scene { touch-action: pan-x pan-y pinch-zoom; }
+}
 /* 透明时保留合成层，来回切换不必重画整张背景。非当前屏的交互由 inert 禁用。 */
 html.js .gw-scene.is-scene-inert:not(.is-moving) { opacity: 0; }
 html.js .gw-inner { will-change: transform; }

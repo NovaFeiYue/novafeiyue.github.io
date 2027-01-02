@@ -357,9 +357,19 @@ header.header button[data-open-modal] {
   header.header {
     padding: 0.55rem 10px !important;
   }
+  /* 顶栏固定在滚动的正文上面。手机上用接近不透明的底色，不做实时模糊，免得滚动时闪。 */
+  header.header > .header,
+  :root[data-theme='light'] header.header > .header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   header.header > .header {
     padding: 0 56px 0 14px;
     gap: 6px;
+    background: rgba(14, 18, 28, 0.94);
+  }
+  :root[data-theme='light'] header.header > .header {
+    background: rgba(255, 255, 255, 0.96);
   }
   html:not([data-has-sidebar]) header.header > .header {
     padding: 0 10px 0 14px;

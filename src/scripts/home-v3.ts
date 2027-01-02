@@ -697,6 +697,8 @@ function initSceneDirector(payload: HomeV3Payload) {
   let wallSeqPhase = 2
   let wallSeqRaf = 0
   let wallSeqHoldTimer = 0
+  const WALL_START = 0.05
+  const WALL_VISIBLE_FROM = 0.08 // 和 paintScenePos 里海报墙开始淡入的位置一致
 
   const applyWallSequence = (prog: number) => {
     wallSeqProg = clamp(prog, 0, 1)
@@ -762,12 +764,40 @@ function initSceneDirector(payload: HomeV3Payload) {
     }
   }
 
+  // 墙看得见时改变明暗都要渐变过去。整面墙一帧变亮或变暗，在手机上就是满屏闪一下。
+  const easeWall = (to: number, duration: number, done?: () => void) => {
+    stopWallSequence()
+    const from = wallSeqProg
+    const start = performance.now()
+    const step = (now: number) => {
+      wallSeqRaf = 0
+      const t = clamp((now - start) / duration)
+      applyWallSequence(lerp(from, to, t))
+      if (t < 1) wallSeqRaf = requestAnimationFrame(step)
+      else done?.()
+    }
+    if (from === to) done?.()
+    else wallSeqRaf = requestAnimationFrame(step)
+  }
+
+  const lightWall = () => {
+    if (scenePos < WALL_VISIBLE_FROM) { stopWallSequence(); applyWallSequence(1) }
+    else easeWall(1, 420)
+  }
+
+  // 从首屏往下走，趁墙还没露出来先换成文件名阶段。露出来以后就不再动它。
+  const darkenHiddenWall = () => {
+    if (scenePos >= WALL_VISIBLE_FROM) return
+    stopWallSequence()
+    applyWallSequence(WALL_START)
+  }
+
   phaseBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
       if (currentScene !== 1) transitionTo(1, 820)
-      if (idx === 0) playWallSequence(0.08, 1100)
-      else if (idx === 1) playWallSequence(0.45, 320)
-      else { stopWallSequence(); applyWallSequence(1) }
+      if (idx === 0) easeWall(0.08, 320, () => playWallSequence(0.08, 1100))
+      else if (idx === 1) easeWall(0.45, 320, () => playWallSequence(0.45, 320))
+      else lightWall()
     })
   })
 
@@ -986,9 +1016,13 @@ function initSceneDirector(payload: HomeV3Payload) {
     }
   }
 
+  // 地址栏收起后视口比一屏高，末屏滚不到整数位置。按实际能滚到的最远处算，否则会当成被人滚走，反复重播末屏转场。
+  const scrollYOf = (pos: number) =>
+    Math.min(Math.round(pos * metrics.vh), document.documentElement.scrollHeight - window.innerHeight)
+
   const syncScrollBarToScene = (scene: number) => {
     programmaticScrollUntil = performance.now() + 140
-    const targetY = Math.round(scene * metrics.vh)
+    const targetY = scrollYOf(scene)
     if (Math.abs(window.scrollY - targetY) > 2) {
       window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior })
     }
@@ -1015,11 +1049,10 @@ function initSceneDirector(payload: HomeV3Payload) {
     // 各屏幕内自动播放调度
     if (scene === 1) {
       // 从首屏进海报墙：自动播「文件名飘起 → 逐张亮起 → 完整墙」；从智能片单退回则直接保持完整海报墙
-      if (prevScene === 0) playWallSequence(0.05, 620)
-      else { stopWallSequence(); applyWallSequence(1) }
-    } else if (scene > 1) {
-      stopWallSequence()
-      applyWallSequence(1)
+      if (prevScene === 0 && wallSeqProg <= WALL_START) playWallSequence(WALL_START, 620)
+      else if (wallSeqProg < 1) lightWall()
+    } else if (scene > 1 && wallSeqProg < 1 && !wallSeqRaf) {
+      lightWall()
     }
 
     window.dispatchEvent(new CustomEvent('fyms:scene-change', { detail: { scene, prevScene } }))
@@ -1046,13 +1079,8 @@ function initSceneDirector(payload: HomeV3Payload) {
     }
 
     // 切往海报墙之前确保墙面先处于文件名暗态，落地瞬间顺滑启动亮起
-    if (clamped === 1 && prevScene === 0) {
-      stopWallSequence()
-      applyWallSequence(0.05)
-    } else if (clamped >= 2) {
-      stopWallSequence()
-      applyWallSequence(1)
-    }
+    if (clamped === 1 && prevScene === 0) darkenHiddenWall()
+    else if (clamped >= 2) lightWall()
 
     animActive = true
     animOrigin = isReverse ? animTo : currentScene
@@ -1079,7 +1107,7 @@ function initSceneDirector(payload: HomeV3Payload) {
 
       // 动画尾段同步原生滚动条位置（不干扰拖拽）
       programmaticScrollUntil = now + 120
-      const syncY = Math.round(nextPos * metrics.vh)
+      const syncY = scrollYOf(nextPos)
       if (Math.abs(window.scrollY - syncY) > 1) {
         window.scrollTo({ top: syncY, behavior: 'instant' as ScrollBehavior })
       }
@@ -1116,8 +1144,19 @@ function initSceneDirector(payload: HomeV3Payload) {
 
   const springBack = (dest: number) => {
     if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0 }
-    if (Math.abs(scenePos - dest) < 0.001) {
+    // 手指接住没播完的转场再松开，落定的可能不是出发那一屏
+    const settle = () => {
+      animActive = false
       paintScenePos(dest)
+      if (dest !== currentScene) onSceneSettled(dest, currentScene)
+      else {
+        document.documentElement.dataset.transitioning = '0'
+        syncNavAndDots(dest)
+        syncScrollBarToScene(dest)
+      }
+    }
+    if (Math.abs(scenePos - dest) < 0.001) {
+      settle()
       return
     }
     animActive = true
@@ -1130,11 +1169,7 @@ function initSceneDirector(payload: HomeV3Payload) {
       const t = clamp((now - start) / dur)
       paintScenePos(lerp(from, dest, easeOutCubic(t)))
       if (t < 1) animRaf = requestAnimationFrame(step)
-      else {
-        animActive = false
-        paintScenePos(dest)
-        document.documentElement.dataset.transitioning = '0'
-      }
+      else settle()
     }
     animRaf = requestAnimationFrame(step)
   }
@@ -1297,10 +1332,11 @@ function initSceneDirector(payload: HomeV3Payload) {
   let touchLastT = 0
   let touchPrevT = 0
   let touchOrigin = 0
+  let touchFrom = 0
 
   const isTouchExcluded = (target: EventTarget | null) => {
     if (!(target instanceof Element)) return false
-    return Boolean(target.closest('[data-player-scrubber], [data-music-scrub], [data-hero-dock], .install-glass-slab pre, [data-lang-menu], .v3-menu'))
+    return Boolean(target.closest('[data-player-scrubber], [data-music-scrub], [data-lang-menu], .v3-menu'))
   }
 
   window.addEventListener('touchstart', e => {
@@ -1328,15 +1364,26 @@ function initSceneDirector(payload: HomeV3Payload) {
         touchActive = false
         return
       }
-      if (Math.abs(totalDy) < 8) return
       const dir = totalDy > 0 ? 1 : -1
-      if (canInnerScroll(e.target, dir)) {
+      const inner = !animActive && canInnerScroll(e.target, dir)
+      if (Math.abs(totalDy) < 8) {
+        // 一开始就拦下。浏览器先滚起来就再也拦不住，会和转场抢滚动
+        if (e.cancelable && Math.abs(totalDy) > Math.abs(totalDx) && (animActive || !(inner || canInnerScroll(e.target, -dir)))) e.preventDefault()
+        return
+      }
+      if (inner) {
         touchActive = false
         return
       }
-      if (touchOrigin === 0) wallStage.dataset.ready = ''
+      if (touchOrigin === 0) {
+        wallStage.dataset.ready = ''
+        if (dir > 0) darkenHiddenWall()
+      }
       touchEngaged = true
+      // 从画面现在的位置接着拖。转场播到一半被接住时，按整屏算会跳一大截
       if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; animActive = false }
+      touchOrigin = Math.round(scenePos)
+      touchFrom = scenePos
     }
 
     e.preventDefault()
@@ -1346,7 +1393,7 @@ function initSceneDirector(payload: HomeV3Payload) {
     touchLastT = performance.now()
 
     const offset = clamp(totalDy / (metrics.vh * 0.78), -0.42, 0.42)
-    paintScenePos(clamp(touchOrigin + offset, 0, SCENE_COUNT - 1))
+    paintScenePos(clamp(touchFrom + offset, 0, SCENE_COUNT - 1))
   }, { passive: false })
 
   const endTouch = () => {
@@ -1386,7 +1433,7 @@ function initSceneDirector(payload: HomeV3Payload) {
   window.addEventListener('scroll', () => {
     const now = performance.now()
     if (now < programmaticScrollUntil || animActive || touchEngaged) return
-    if (Math.abs(window.scrollY - currentScene * metrics.vh) <= 8) return
+    if (Math.abs(window.scrollY - scrollYOf(currentScene)) <= 8) return
     // 点击页内按钮触发浏览器 sticky scrollIntoView 时立即复位滚动条，绝不误切回首屏
     if (now - lastContentPointerAt < 450) {
       syncScrollBarToScene(currentScene)
@@ -1442,7 +1489,7 @@ function initSceneDirector(payload: HomeV3Payload) {
     if (!Number.isInteger(idx)) return
     if (idx === targetScene) {
       lastContentPointerAt = performance.now()
-      if (!animActive && Math.abs(window.scrollY - currentScene * metrics.vh) > 8) {
+      if (!animActive && Math.abs(window.scrollY - scrollYOf(currentScene)) > 8) {
         syncScrollBarToScene(currentScene)
       }
       return
@@ -1474,8 +1521,9 @@ function initSceneDirector(payload: HomeV3Payload) {
     lastResizeW = w
     lastResizeH = h
     measure()
-    paintScenePos(currentScene)
-    syncScrollBarToScene(currentScene)
+    // 转场和拖动中途只按新尺寸重画，不跳回整屏
+    paintScenePos(scenePos)
+    if (!animActive && !touchEngaged) syncScrollBarToScene(currentScene)
   }, { passive: true })
 
   window.addEventListener('pageshow', () => {

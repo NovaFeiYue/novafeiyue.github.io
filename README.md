@@ -32,7 +32,7 @@ npm run dev
 | `public/api/` | 接口参考用的 OpenAPI 文件，三种语言，由 FYMS 主仓库生成，不要在这里直接改 |
 | `scripts/` | 检查、同步插件文档、裁标题字体 |
 
-改了首页的分屏动效，构建后运行 `node scripts/check-flicker.mjs`，会自动来回滚动，查海报变成纯色块、整屏变空、闪过别的屏，约一分钟。要用到 Playwright，用法写在脚本开头。
+改了首页或网关产品页的分屏动效，构建后运行 `node scripts/check-flicker.mjs`。电脑部分自动来回滚动，查海报变成纯色块、整屏变空、闪过别的屏；手机部分用手指划动，查画面一帧内突变、停错屏、浏览器抢着滚页面，以及地址栏收起时画面跳动。全部跑完两三分钟，加 `--only phone` 或 `--only desktop` 只跑一部分。要用到 Playwright 的 Chromium 和 WebKit，用法写在脚本开头。
 
 一个站放了 FYMS 和网关两个产品，网址、侧栏和名字怎么分见 [docs/site-structure.md](docs/site-structure.md)。
 

@@ -31,9 +31,9 @@ const blurred = (name: string, width: number, sigma: number, saturate: number, b
   once(`${name}~${width}`, () => sharp(art(name)).resize(width).blur(sigma)
     .recomb(colorMatrix(saturate, brightness)).webp({ quality, smartSubsample: true }).toBuffer())
 
-/** 第三幕背后的虚化海报：连同底部压暗、圆角和投影一起虚化，四周留出晕开的边 */
-function softTile(id: string) {
-  return once(`${id}~soft`, async () => {
+/** 第三幕背后的虚化海报：连同底部压暗、圆角和投影一起虚化，四周留出晕开的边。手机上海报小，虚化程度要另取 */
+function softTile(id: string, sigma = 1) {
+  return once(`${id}~soft${sigma}`, async () => {
     const [width, height, margin] = [36, 54, 13]
     const W = width + margin * 2
     const H = height + margin * 2
@@ -45,7 +45,7 @@ function softTile(id: string) {
     const flat = await sharp(shadow)
       .composite([{ input: poster, left: margin, top: margin }, { input: shade, left: 0, top: 0 }])
       .png().toBuffer()
-    return sharp(flat).blur(1).webp({ quality: 50, alphaQuality: 40 }).toBuffer()
+    return sharp(flat).blur(sigma).webp({ quality: 50, alphaQuality: 40 }).toBuffer()
   })
 }
 
@@ -71,6 +71,7 @@ export async function previewStyles(films: { id: string }[], albums: string[], c
   for (const { id } of films) {
     styles.push(`[data-film-id="${id}"] .wall-tile-poster,.hero-poster-morph[data-film-id="${id}"],[data-smart-card="${id}"]>.smart-poster-art{background-image:${await preview(`${id}-poster`, 44)}}`)
     styles.push(`[data-soft-film="${id}"]{background-image:${await softTile(id)}}`)
+    styles.push(`@media(max-width:600px){[data-soft-film="${id}"]{background-image:${await softTile(id, 1.95)}}}`)
   }
   for (const [index, id] of albums.entries()) {
     styles.push(`[data-album="${index}"] .music-cover-stage,.album-dot[data-album-pick="${index}"]{background-image:${await preview(`${id}-cover`, 64)}}`)
@@ -81,7 +82,8 @@ export async function previewStyles(films: { id: string }[], albums: string[], c
   }
   styles.push(`.card-shadow i{background-image:${await shadow()}}`)
   styles.push(`.library-shade{background-image:${await shade(160, 90, gradientLine(160, 90, 12), [[0, '#080a10', 0.88], [0.28, '#080a10', 0.56], [0.62, '#080a10', 0]])}}`)
-  styles.push(`.is-filename-phase>.library-shade{background-image:${await shade(8, 200, gradientLine(8, 200, 0), [[0, '#080a10', 0.52], [0.28, '#080a10', 0]])}}`)
+  styles.push(`@media(max-width:900px){.library-shade{background-image:${await shade(8, 200, gradientLine(8, 200, 180), [[0, '#080a10', 0], [0.22, '#080a10', 0], [0.64, '#080a10', 0.74], [1, '#080a10', 0.94]])}}}`)
+  styles.push(`.library-shade.is-filename{background-image:${await shade(8, 200, gradientLine(8, 200, 0), [[0, '#080a10', 0.52], [0.28, '#080a10', 0]])}}`)
   styles.push(`.player-vignette{background-image:${await shade(8, 200, gradientLine(8, 200, 180), [[0, '#080c12', 0.56], [0.22, '#080c12', 0.08], [0.58, '#080c12', 0.04], [1, '#24102a', 0.84]])}}`)
   styles.push(`.player-base{background-image:${await preview('sundial-ch01', 96)}}`)
   styles.push(`.handoff-film-bg{background-image:${await blurred('layers/sundial-bg', 160, 1.4, 1.28, 0.62)}}`)
